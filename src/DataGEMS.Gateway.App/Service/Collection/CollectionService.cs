@@ -12,8 +12,10 @@ using DataGEMS.Gateway.App.Event;
 using DataGEMS.Gateway.App.Exception;
 using DataGEMS.Gateway.App.Query;
 using DataGEMS.Gateway.App.Service.AAI;
+using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Localization;
 using Microsoft.Extensions.Logging;
+using static DataGEMS.Gateway.App.Query.DatasetHttpQuery;
 
 namespace DataGEMS.Gateway.App.Service.Collection
 {
@@ -81,6 +83,23 @@ namespace DataGEMS.Gateway.App.Service.Collection
 			await _authorizationService.AuthorizeOrAffiliatedContextForce(new AffiliatedContextResource(userDatasetGroupRoles), permission);
 		}
 
+		private async Task<List<Guid>> FilterBrowsableDatasetIdsAsync(List<Guid> datasetsIds)
+		{
+			HashSet<Guid> requested = datasetsIds?.ToHashSet() ?? new HashSet<Guid>();
+			if (requested.Count == 0) return new List<Guid>();
+
+			QueryResult queryResult = await this._queryFactory.Query<DatasetHttpQuery>()
+				.Ids(requested.ToList())
+				.CollectAsync();
+
+			if (queryResult?.Items == null) return new List<Guid>();
+
+			return queryResult.Items
+				.Select(dataset => dataset.Id)
+				.Where(datasetId => requested.Contains(datasetId))
+				.ToList();
+		}
+
 		private async Task AutoAssignNewCollectionRoles(Guid collectionId)
 		{
 			if (_aaiConfig.AutoAssignGrantsOnNewCollection == null || _aaiConfig.AutoAssignGrantsOnNewCollection.Count == 0) return;
@@ -113,6 +132,8 @@ namespace DataGEMS.Gateway.App.Service.Collection
 			if (!model.Id.HasValue) await AuthorizeCreateForce();
 			else await AuthorizeEditForce(model.Id.Value);
 
+			model.Datasets = await FilterBrowsableDatasetIdsAsync(model.Datasets);
+
 			Data.Collection data = await PatchAndSave(new Model.CollectionPersist()
 			{
 				Id = model.Id,
@@ -120,13 +141,19 @@ namespace DataGEMS.Gateway.App.Service.Collection
 				Code = model.Code
 			});
 
-			await PatchAsync(new Model.CollectionDatasetPatch()
-			{
-				Id = data.Id,
-				Datasets = model.Datasets
-			});
-
 			if (!model.Id.HasValue) await AutoAssignNewCollectionRoles(data.Id);
+
+			//if the collection is new and there are no datasets dont try to add datasets to it
+			if (model.Datasets.Any() || model.Id != null) 
+			{
+				//otherwise
+				await PatchAsync(new Model.CollectionDatasetPatch()
+				{
+					Id = data.Id,
+					Datasets = model.Datasets
+				});
+			}
+
 			_eventBroker.EmitCollectionTouched(data.Id);
 
 			Model.Collection persisted = await _builderFactory.Builder<Model.Builder.CollectionBuilder>().Authorize(AuthorizationFlags.Any).Build(FieldSet.Build(fields, nameof(Model.Collection.Id)), data);
@@ -170,10 +197,21 @@ namespace DataGEMS.Gateway.App.Service.Collection
 		{
 			_logger.Debug(new MapLogEntry("persisting").And("type", nameof(Model.CollectionDatasetPatch)).And("model", model).And("fields", fields));
 
+			await AuthorizeEditForce(model.Id.Value);
+
+			model.Datasets = await FilterBrowsableDatasetIdsAsync(model.Datasets);
+
+			Data.Collection data = await this.PatchAsync(model);
+
+			Model.Collection persisted = await _builderFactory.Builder<Model.Builder.CollectionBuilder>().Build(FieldSet.Build(fields, nameof(Model.Collection.Id)), data);
+
+			return persisted;
+		}
+
+		private async Task<Data.Collection> PatchAsync(Model.CollectionDatasetPatch model)
+		{
 			Data.Collection data = await _dbContext.Collections.FindAsync(model.Id.Value);
 			if (data == null) throw new DGNotFoundException(_localizer["general_notFound", model.Id.Value, nameof(Model.Collection)]);
-
-			await AuthorizeEditForce(model.Id.Value);
 
 			List<DatasetCollection> existingItems = await _queryFactory.Query<DatasetCollectionQuery>().CollectionIds(model.Id.Value).Authorize(AuthorizationFlags.Any).CollectAsync();
 			await this._deleterFactory.Deleter<DatasetCollectionDeleter>().Delete(existingItems);
@@ -192,8 +230,7 @@ namespace DataGEMS.Gateway.App.Service.Collection
 			_eventBroker.EmitDatasetCollectionTouched(newItems.Select(x => new OnDatasetCollectionEventArgs.DatasetCollectionIdentifier() { CollectionId = x.CollectionId, DatasetId = x.DatasetId }).ToList());
 			_eventBroker.EmitCollectionTouched(data.Id);
 
-			Model.Collection persisted = await _builderFactory.Builder<Model.Builder.CollectionBuilder>().Build(FieldSet.Build(fields, nameof(Model.Collection.Id)), data);
-			return persisted;
+			return data;
 		}
 
 		public async Task<Model.Collection> AddAsync(Guid collectionId, Guid datasetId, IFieldSet fields = null)
@@ -201,6 +238,12 @@ namespace DataGEMS.Gateway.App.Service.Collection
 			_logger.Debug(new MapLogEntry("adding").And("collectionId", collectionId).And("datasetId", datasetId).And("fields", fields));
 
 			await AuthorizeEditForce(collectionId);
+			bool existsInDB = await _dbContext.Collections.AnyAsync(collection => collection.Id == collectionId);
+			if (!existsInDB) 
+				throw new DGNotFoundException(_localizer["general_notFound", collectionId, nameof(Model.Collection)]);
+
+			if ((await FilterBrowsableDatasetIdsAsync([datasetId])).Count == 0)
+				throw new DGNotFoundException(_localizer["general_notFound", datasetId, nameof(Model.Dataset)]);
 
 			bool existing = await _queryFactory.Query<DatasetCollectionQuery>().CollectionIds(collectionId).DatasetIds(datasetId).Authorize(AuthorizationFlags.None).AnyAsync();
 			if (!existing)
@@ -251,6 +294,10 @@ namespace DataGEMS.Gateway.App.Service.Collection
 		public async Task DeleteAsync(Guid id)
 		{
 			await AuthorizeDeleteForce(id);
+
+			bool existsInDB = await _dbContext.Collections.AnyAsync(collection => collection.Id == id);
+			if (!existsInDB)
+				throw new DGNotFoundException(_localizer["general_notFound", id, nameof(Model.Collection)]);
 
 			await this._deleterFactory.Deleter<Deleter.CollectionDeleter>().DeleteAndSave([id]);
 
