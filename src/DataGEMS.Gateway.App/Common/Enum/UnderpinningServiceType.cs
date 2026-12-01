@@ -14,5 +14,6 @@ namespace DataGEMS.Gateway.App.Common
 		DatasetPackaging = 8,
 		DatasetLinking = 9,
 		IntentDisambiguation = 10,
+		APGenerator = 11,
 	}
 }

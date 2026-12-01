@@ -103,6 +103,10 @@ namespace DataGEMS.Gateway.Api
 							.AddJsonFileInPaths("service-airflow.json", sharedConfigPath, "Configuration")
 							.AddJsonFileInPaths("service-airflow.override.json", sharedConfigPath, "Configuration")
 							.AddJsonFileInPaths($"service-airflow.{env.EnvironmentName}.json", sharedConfigPath, "Configuration")
+							//service ap generator
+							.AddJsonFileInPaths("service-ap-generator.json", sharedConfigPath, "Configuration")
+							.AddJsonFileInPaths("service-ap-generator.override.json", sharedConfigPath, "Configuration")
+							.AddJsonFileInPaths($"service-ap-generator.{env.EnvironmentName}.json", sharedConfigPath, "Configuration")
 							//service cross dataset discovery
 							.AddJsonFileInPaths("service-cross-dataset-discovery.json", sharedConfigPath, "Configuration")
 							.AddJsonFileInPaths("service-cross-dataset-discovery.override.json", sharedConfigPath, "Configuration")

@@ -35,6 +35,7 @@ using DataGEMS.Gateway.App.Service.Conversation;
 using DataGEMS.Gateway.App.Service.DataManagement;
 using DataGEMS.Gateway.App.Service.DatasetFileManagement;
 using DataGEMS.Gateway.App.Service.DatasetLinking;
+using DataGEMS.Gateway.App.Service.APGenerator;
 using DataGEMS.Gateway.App.Service.DatasetPackaging;
 using DataGEMS.Gateway.App.Service.DatasetRecommender;
 using DataGEMS.Gateway.App.Service.Discovery;
@@ -113,6 +114,7 @@ namespace DataGEMS.Gateway.Api
 				.AddDatasetPackagingServices(this._config.GetSection("DatasetPackagingService")) //Dataset Packaging API
 				.AddWorkflowProcessServices(this._config.GetSection("WorkflowProcess")) //Add Workflow Process Services
 				.AddIntentDisambiguationServices(this._config.GetSection("IntentDisambiguationService")) //Intent Disambiguation API
+				.AddAPGeneratorServices(this._config.GetSection("APGeneratorService")) //AP Generator API
 			;
 
 			services

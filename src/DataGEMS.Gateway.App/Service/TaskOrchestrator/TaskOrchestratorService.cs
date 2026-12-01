@@ -14,6 +14,7 @@ using DataGEMS.Gateway.App.LogTracking;
 using DataGEMS.Gateway.App.Model;
 using DataGEMS.Gateway.App.Model.Builder;
 using DataGEMS.Gateway.App.Query;
+using DataGEMS.Gateway.App.Service.APGenerator;
 using DataGEMS.Gateway.App.Service.Discovery.Model;
 using DataGEMS.Gateway.App.Service.TaskOrchestrator.Model;
 using Microsoft.EntityFrameworkCore;
@@ -46,6 +47,7 @@ namespace DataGEMS.Gateway.App.Service.TaskOrchestrator
 		private readonly EventBroker _eventBroker;
 		private readonly IAuthorizationService _authorizationService;
 		private readonly IStringLocalizer<DataGEMS.Gateway.Resources.MySharedResources> _localizer;
+		private readonly IAPGeneratorService _apGeneratorService;
 
 		public TaskOrchestratorService(IAccessTokenService accessTokenService,
 		IHttpClientFactory httpClientFactory,
@@ -63,7 +65,8 @@ namespace DataGEMS.Gateway.App.Service.TaskOrchestrator
 		Data.AppDbContext dbContext,
 		EventBroker eventBroker,
 		IAuthorizationService authorizationService,
-		IStringLocalizer<DataGEMS.Gateway.Resources.MySharedResources> localizer)
+		IStringLocalizer<DataGEMS.Gateway.Resources.MySharedResources> localizer,
+		IAPGeneratorService apGeneratorService)
 		{
 			this._accessTokenService = accessTokenService;
 			this._httpClientFactory = httpClientFactory;
@@ -82,6 +85,31 @@ namespace DataGEMS.Gateway.App.Service.TaskOrchestrator
 			this._eventBroker = eventBroker;
 			this._authorizationService = authorizationService;
 			this._localizer = localizer;
+			this._apGeneratorService = apGeneratorService;
+		}
+
+		public async Task<string> DocumentKeywordSearchAsync(GenericDocumentKeywordSearch search, IFieldSet fields = null)
+		{
+			if (!await this._authorizationContentResolver.HasPermission(Permission.PowerSearchDataset))
+			{
+				List<Guid> datasetIds = await this._authorizationContentResolver.EffectiveContextAffiliatedDatasets(Permission.PowerSearchDataset);
+				if (search.DatasetId != null && !datasetIds.Contains(search.DatasetId.Value)) throw new DGUnauthorizedException(this._errors.Forbidden.Code, this._errors.Forbidden.Message);
+			}
+			string token = await this._accessTokenService.GetExchangeAccessTokenAsync(this._requestAccessToken.AccessToken, this._config.Scope);
+			if (token == null) throw new DGApplicationException(this._errors.TokenExchange.Code, this._errors.TokenExchange.Message);
+			AnalyticalPattern apRequest = await this._apGeneratorService.DocumentKeywordSearchAsync(search, fields);
+			string apRequestJson = this._jsonHandlingService.ToJsonSafe(apRequest);
+			string requestUrl = $"{this._config.BaseUrl}{this._config.GenericDocumentKeywordSearchEndpoint}";
+			this._logger.Debug("Sending request to {url} with body {body}", requestUrl, apRequestJson);
+			HttpRequestMessage httpRequest = new HttpRequestMessage(HttpMethod.Post, requestUrl)
+			{
+				Content = new StringContent(apRequestJson, Encoding.UTF8, "application/json")
+			};
+			httpRequest.Headers.Add(HeaderNames.Accept, "application/json");
+			httpRequest.Headers.Authorization = new AuthenticationHeaderValue("Bearer", token);
+			httpRequest.Headers.Add(this._logTrackingCorrelationConfig.HeaderName, this._logCorrelationScope.CorrelationId);
+			string content = await this.SendRequest(httpRequest);
+			return content;
 		}
 
 		public async Task<AdHocQuery> AdHocQueryAsync(AdHocQueryEvaluate evaluate, IFieldSet fields = null)

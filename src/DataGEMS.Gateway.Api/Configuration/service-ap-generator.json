@@ -1,0 +1,7 @@
+{
+  "APGeneratorService": {
+    "Scope": "datagems",
+    "BaseUrl": "%{APGeneratorBaseUrl}%",
+    "GenericDocumentKeywordSearchEndpoint": "api/v1/generic-document/keyword-search"
+  }
+}
