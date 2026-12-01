@@ -12,6 +12,7 @@ namespace DataGEMS.Gateway.App.Service.TaskOrchestrator
 		Task<List<Guid>> DatasetRecommendationAsync(Guid seedDatasetId, int n);
 		Task<QueryDisambiguationViewModel> QueryDisambiguationAsync(DisambiguationInfo info, IFieldSet fields = null);
 		Task<Dataset> UpdateDatasetAsync(DatasetPersist model, IFieldSet fields = null);
+		Task<DocumentKeywordSearchResult> DocumentKeywordSearchAsync(GenericDocumentKeywordSearch search, IFieldSet fields = null);
 	}
 
 	public class DisambiguationInfo

@@ -263,6 +263,52 @@ namespace DataGEMS.Gateway.Api.Controllers
 			return new SearchResult<IntentDisambiguation>(conversationId, results);
 		}
 
+		[HttpPost("document/keywords")]
+		[Authorize]
+		[ModelStateValidationFilter]
+		[ValidationFilter(typeof(DocumentKeywordSearchLookup.DocumentKeywordSearchLookupValidator), "lookup")]
+		[SwaggerOperation(Summary = "Searches the selected document files of a dataset for the candidate keywords")]
+		[SwaggerResponse(statusCode: 200, description: "Matching results", type: typeof(SearchResult<DocumentKeywordSearchResult>))]
+		[SwaggerResponse(statusCode: 400, description: "Validation problem with the request")]
+		[SwaggerResponse(statusCode: 401, description: "The request is not authenticated")]
+		[SwaggerResponse(statusCode: 403, description: "The requested operation is not permitted based on granted permissions")]
+		[SwaggerResponse(statusCode: 500, description: "Internal error")]
+		[SwaggerResponse(statusCode: 503, description: "An underpinning service indicated failure")]
+		[Consumes(System.Net.Mime.MediaTypeNames.Application.Json)]
+		[Produces(System.Net.Mime.MediaTypeNames.Application.Json)]
+		public async Task<SearchResult<DocumentKeywordSearchResult>> DocumentKeywordSearchAsync(
+			[FromBody]
+			[SwaggerRequestBody(description: "The document keyword search options", Required = true)]
+			DocumentKeywordSearchLookup lookup)
+		{
+			this._logger.Debug(new MapLogEntry("document keyword search").And("request", lookup));
+
+			GenericDocumentKeywordSearch search = lookup.ToSearch();
+
+			DocumentKeywordSearchResult results = await this._taskOrchestratorService.DocumentKeywordSearchAsync(search);
+
+			this._accountingService.AccountFor(KnownActions.Invoke, KnownResources.DocumentKeywordSearch.AsAccountable());
+
+			Guid? conversationId = await this.UpdateConversation(
+				lookup.ConversationOptions?.ConversationId,
+				lookup.ConversationOptions?.AutoCreateConversation,
+				String.Join(", ", lookup.CandidateKeywords),
+				null,
+				new App.Common.Conversation.DocumentKeywordSearchQueryConversationEntry()
+				{
+					Version = GenericDocumentKeywordSearch.ModelVersion,
+					TrackAs = lookup.ConversationOptions?.TrackAs,
+					Payload = search
+				},
+				new App.Common.Conversation.DocumentKeywordSearchResponseConversationEntry()
+				{
+					Version = DocumentKeywordSearchResult.ModelVersion,
+					Payload = results
+				});
+
+			return new SearchResult<DocumentKeywordSearchResult>(conversationId, results);
+		}
+
 		[HttpPost("disambiguate-query")]
 		[Authorize]
 		[ModelStateValidationFilter]

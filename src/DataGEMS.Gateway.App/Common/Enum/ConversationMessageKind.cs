@@ -33,5 +33,9 @@ namespace DataGEMS.Gateway.App.Common
 		IntentDisambiguation = 12,
 		[Description("Intent Disambiguation Response")]
 		IntentDisambiguationResponse = 13,
+		[Description("Document Keyword Search Query")]
+		DocumentKeywordSearchQuery = 14,
+		[Description("Document Keyword Search Response")]
+		DocumentKeywordSearchResponse = 15,
 	}
 }

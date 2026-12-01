@@ -20,6 +20,8 @@ namespace DataGEMS.Gateway.App.Common.Conversation
 	[SubTypeConverterMap(ConversationMessageKind.QueryDisambiguationResponse, typeof(QueryDisambiguationResponseConversationEntry))]
 	[SubTypeConverterMap(ConversationMessageKind.IntentDisambiguation, typeof(IntentDisambiguationConversationEntry))]
 	[SubTypeConverterMap(ConversationMessageKind.IntentDisambiguationResponse, typeof(IntentDisambiguationResponseConversationEntry))]
+	[SubTypeConverterMap(ConversationMessageKind.DocumentKeywordSearchQuery, typeof(DocumentKeywordSearchQueryConversationEntry))]
+	[SubTypeConverterMap(ConversationMessageKind.DocumentKeywordSearchResponse, typeof(DocumentKeywordSearchResponseConversationEntry))]
 	public abstract class ConversationEntry
 	{
 		public abstract ConversationMessageKind Kind { get; }

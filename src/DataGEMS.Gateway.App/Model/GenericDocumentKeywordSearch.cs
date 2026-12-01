@@ -8,6 +8,8 @@ namespace DataGEMS.Gateway.App.Model
 {
 	public class GenericDocumentKeywordSearch
 	{
+		//GOTCHA: Any changes to this model should cause the version to change
+		public static string ModelVersion = "V1";
 		public Guid? DatasetId { get; set; }
 		public List<Guid> FileObjectIds { get; set; }
 		public List<string> CandidateKeywords { get; set; }

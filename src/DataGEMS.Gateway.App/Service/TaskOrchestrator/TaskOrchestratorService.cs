@@ -88,7 +88,7 @@ namespace DataGEMS.Gateway.App.Service.TaskOrchestrator
 			this._apGeneratorService = apGeneratorService;
 		}
 
-		public async Task<string> DocumentKeywordSearchAsync(GenericDocumentKeywordSearch search, IFieldSet fields = null)
+		public async Task<DocumentKeywordSearchResult> DocumentKeywordSearchAsync(GenericDocumentKeywordSearch search, IFieldSet fields = null)
 		{
 			if (!await this._authorizationContentResolver.HasPermission(Permission.PowerSearchDataset))
 			{
@@ -109,7 +109,7 @@ namespace DataGEMS.Gateway.App.Service.TaskOrchestrator
 			httpRequest.Headers.Authorization = new AuthenticationHeaderValue("Bearer", token);
 			httpRequest.Headers.Add(this._logTrackingCorrelationConfig.HeaderName, this._logCorrelationScope.CorrelationId);
 			string content = await this.SendRequest(httpRequest);
-			return content;
+			return this._jsonHandlingService.FromJsonSafe<DocumentKeywordSearchResult>(content);
 		}
 
 		public async Task<AdHocQuery> AdHocQueryAsync(AdHocQueryEvaluate evaluate, IFieldSet fields = null)
