@@ -35,6 +35,8 @@ namespace DataGEMS.Gateway.App.Model
 		public List<Model.Collection> Collections { get; set; }
 		public List<String> Permissions { get; set; }
 		public FeatureStatus Features { get; set; }
+		public long? ContentSizeBytes { get; set; }
+		public List<String> EncodingFormats{ get; set; }
 		public string UploadedBy { get; set; }
 	}
 
@@ -172,7 +174,7 @@ namespace DataGEMS.Gateway.App.Model
 						.FailOn(nameof(DatasetPersist.Keywords)).FailWith(this._localizer["validation_required", nameof(DatasetPersist.Keywords)]),
 					//FieldOfScience must always be set
 					this.Spec()
-						.Must(() => item.FieldOfScience != null || item.FieldOfScience.Count > 0)
+						.Must(() => item.FieldOfScience != null && item.FieldOfScience.Count > 0)
 						.FailOn(nameof(DatasetPersist.FieldOfScience)).FailWith(this._localizer["validation_required", nameof(DatasetPersist.FieldOfScience)]),
 					//DatePublished must always be set
 					this.Spec()

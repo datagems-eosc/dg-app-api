@@ -65,6 +65,8 @@ namespace DataGEMS.Gateway.App.Model.Builder
 				Model.Dataset m = new Model.Dataset();
 				if (fields.HasField(nameof(Model.Dataset.Id))) m.Id = d.Id;
 				if (fields.HasField(nameof(Model.Dataset.Name))) m.Name = d.Name;
+				if (fields.HasField(nameof(Model.Dataset.ContentSizeBytes))) m.ContentSizeBytes = d.ContentSizeBytes;
+				if (fields.HasField(nameof(Model.Dataset.EncodingFormats))) m.EncodingFormats = d.EncodingFormats;
 				if (fields.HasField(nameof(Model.Dataset.Description))) m.Description = d.Description;
 				if (fields.HasField(nameof(Model.Dataset.License))) m.License = d.License;
 				if (fields.HasField(nameof(Model.Dataset.Url))) m.Url = d.Url;
