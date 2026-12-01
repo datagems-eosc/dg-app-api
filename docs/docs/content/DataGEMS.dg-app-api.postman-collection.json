@@ -68,14 +68,86 @@
                   ]
                 },
                 "url": {
-                  "raw": "{{baseUrlIdp}}/oauth/realms/dev/protocol/openid-connect/token",
+                  "raw": "{{baseUrlIdp}}/oauth/realms/{{idp-realm}}/protocol/openid-connect/token",
                   "host": [
                     "{{baseUrlIdp}}"
                   ],
                   "path": [
                     "oauth",
                     "realms",
-                    "dev",
+                    "{{idp-realm}}",
+                    "protocol",
+                    "openid-connect",
+                    "token"
+                  ]
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "user-Admin Access Token swagger client",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "exec": [
+                      "var resp = JSON.parse(responseBody);\r",
+                      "postman.setEnvironmentVariable(\"userAccessToken\", resp.access_token);\r",
+                      "postman.setEnvironmentVariable(\"userRefreshToken\", resp.refresh_token);"
+                    ],
+                    "type": "text/javascript",
+                    "packages": {},
+                    "requests": {}
+                  }
+                }
+              ],
+              "request": {
+                "method": "POST",
+                "header": [],
+                "body": {
+                  "mode": "urlencoded",
+                  "urlencoded": [
+                    {
+                      "key": "grant_type",
+                      "value": "password",
+                      "type": "text",
+                      "uuid": "f75c8cb5-19be-4808-bc30-ff8b3b72e9f6"
+                    },
+                    {
+                      "key": "client_id",
+                      "value": "swagger-client",
+                      "type": "text",
+                      "uuid": "a3e1c6ef-33c7-4f1d-9c20-a3629d8bf239"
+                    },
+                    {
+                      "key": "username",
+                      "value": "{{user-Admin-username}}",
+                      "type": "text",
+                      "uuid": "e15eaa3b-8fe5-4af9-9630-df2fd9e1ba60"
+                    },
+                    {
+                      "key": "password",
+                      "value": "{{user-Admin-pass}}",
+                      "type": "text",
+                      "uuid": "ca084733-d473-4e06-bfd9-7cb2083f6afa"
+                    },
+                    {
+                      "key": "scope",
+                      "value": "datagems",
+                      "type": "text",
+                      "uuid": "0ed878b1-53ef-425e-be9d-634742e3d10e"
+                    }
+                  ]
+                },
+                "url": {
+                  "raw": "{{baseUrlIdp}}/oauth/realms/{{idp-realm}}/protocol/openid-connect/token",
+                  "host": [
+                    "{{baseUrlIdp}}"
+                  ],
+                  "path": [
+                    "oauth",
+                    "realms",
+                    "{{idp-realm}}",
                     "protocol",
                     "openid-connect",
                     "token"
@@ -140,14 +212,14 @@
                   ]
                 },
                 "url": {
-                  "raw": "{{baseUrlIdp}}/oauth/realms/dev/protocol/openid-connect/token",
+                  "raw": "{{baseUrlIdp}}/oauth/realms/{{idp-realm}}/protocol/openid-connect/token",
                   "host": [
                     "{{baseUrlIdp}}"
                   ],
                   "path": [
                     "oauth",
                     "realms",
-                    "dev",
+                    "{{idp-realm}}",
                     "protocol",
                     "openid-connect",
                     "token"
@@ -349,21 +421,21 @@
                     },
                     {
                       "key": "scope",
-                      "value": "dg-app-api",
+                      "value": "datagems",
                       "type": "text",
                       "uuid": "0ed878b1-53ef-425e-be9d-634742e3d10e"
                     }
                   ]
                 },
                 "url": {
-                  "raw": "{{baseUrlIdp}}/oauth/realms/dev/protocol/openid-connect/token",
+                  "raw": "{{baseUrlIdp}}/oauth/realms/{{idp-realm}}/protocol/openid-connect/token",
                   "host": [
                     "{{baseUrlIdp}}"
                   ],
                   "path": [
                     "oauth",
                     "realms",
-                    "dev",
+                    "{{idp-realm}}",
                     "protocol",
                     "openid-connect",
                     "token"
@@ -438,14 +510,12 @@
                 {
                   "listen": "test",
                   "script": {
-                    "exec": [
-                      "var resp = JSON.parse(responseBody);\r",
-                      "postman.setEnvironmentVariable(\"userAccessToken\", resp.access_token);\r",
-                      ""
-                    ],
                     "type": "text/javascript",
-                    "packages": {},
-                    "requests": {}
+                    "exec": [
+                      "var resp = JSON.parse(responseBody);",
+                      "postman.setEnvironmentVariable(\"userAccessToken\", resp.access_token);",
+                      ""
+                    ]
                   }
                 }
               ],
@@ -454,8 +524,7 @@
                 "header": [
                   {
                     "key": "Authorization",
-                    "value": "Basic {{dgAppApiBase64Auth}}",
-                    "type": "text"
+                    "value": "Basic {{dgAppApiBase64Auth}}"
                   }
                 ],
                 "body": {
@@ -463,125 +532,23 @@
                   "urlencoded": [
                     {
                       "key": "grant_type",
-                      "value": "urn:ietf:params:oauth:grant-type:token-exchange",
-                      "type": "text",
-                      "uuid": "f75c8cb5-19be-4808-bc30-ff8b3b72e9f6"
+                      "value": "urn:ietf:params:oauth:grant-type:token-exchange"
                     },
                     {
                       "key": "subject_token_type",
-                      "value": "urn:ietf:params:oauth:token-type:access_token",
-                      "type": "text",
-                      "uuid": "a3e1c6ef-33c7-4f1d-9c20-a3629d8bf239"
+                      "value": "urn:ietf:params:oauth:token-type:access_token"
                     },
                     {
                       "key": "subject_token",
-                      "value": "{{userAccessToken}}",
-                      "type": "text",
-                      "uuid": "e15eaa3b-8fe5-4af9-9630-df2fd9e1ba60"
+                      "value": "{{userAccessToken}}"
                     },
                     {
                       "key": "requested_token_type",
-                      "value": "urn:ietf:params:oauth:token-type:access_token",
-                      "type": "text",
-                      "uuid": "e0318318-6dc8-4fae-a0bd-33da67621b4d"
+                      "value": "urn:ietf:params:oauth:token-type:access_token"
                     },
                     {
                       "key": "scope",
-                      "value": "datagems",
-                      "type": "text",
-                      "uuid": "c777b814-2fb9-49bf-8f11-1d651c5399d7"
-                    },
-                    {
-                      "key": "subject_token",
-                      "value": "eyJhbGciOiJSUzI1NiIsInR5cCIgOiAiSldUIiwia2lkIiA6ICJyajRqaXViektlZEw0b1d2Q3ZLZXJUM2Jub2V4QTQ5SVVuN0I3OVg4TV9ZIn0.eyJleHAiOjE3NzM5MDgyNTcsImlhdCI6MTc3MzkwNzk1NywianRpIjoib2ZydHJvOmUxN2MxOTQyLWU1NzYtNGFjYy04YzAzLTQ1YjU1YmFiM2MxZiIsImlzcyI6Imh0dHBzOi8vZGF0YWdlbXMtZGV2LnNjYXlsZS5lcy9vYXV0aC9yZWFsbXMvZGV2IiwiYXVkIjpbImRnLWFwcC1hcGkiLCJhY2NvdW50aW5nX3dlYmFwcCIsImFjY291bnQiXSwic3ViIjoiYzdjYjU2N2EtM2RjNC00YTY4LThiODktOWI5MGFkODZhZTI1IiwidHlwIjoiQmVhcmVyIiwiYXpwIjoiZGctYXBwLXVpIiwic2lkIjoiZWRkMWM3NzgtNWQxYi00MDA1LTk1MzYtYzQ5ODUxZDRkYTg4IiwiYWNyIjoiMSIsImFsbG93ZWQtb3JpZ2lucyI6WyJodHRwczovL2xvY2FsaG9zdDo0MDAwIiwiaHR0cHM6Ly9sb2NhbGhvc3Q6MzAwMCIsImh0dHBzOi8vZGF0YWdlbXMtZnJvbnRlbmQuaWRlZ28uaW8iLCJodHRwczovL2RhdGFnZW1zLWRldi5zY2F5bGUuZXMiLCJodHRwOi8vbG9jYWxob3N0OjMwMDAiLCJodHRwOi8vbG9jYWxob3N0OjQwMDAiXSwicmVhbG1fYWNjZXNzIjp7InJvbGVzIjpbImRlZmF1bHQtcm9sZXMtZGV2IiwiZGdfdXNlciIsImRnX2NvbC1tYW5hZ2UiLCJvZmZsaW5lX2FjY2VzcyIsInVtYV9hdXRob3JpemF0aW9uIl19LCJyZXNvdXJjZV9hY2Nlc3MiOnsiYWNjb3VudGluZ193ZWJhcHAiOnsicm9sZXMiOlsidXNlciJdfSwiYWNjb3VudCI6eyJyb2xlcyI6WyJtYW5hZ2UtYWNjb3VudCIsIm1hbmFnZS1hY2NvdW50LWxpbmtzIiwidmlldy1wcm9maWxlIl19fSwic2NvcGUiOiJvcGVuaWQgcHJvZmlsZSBkZy1hcHAtYXBpIGVtYWlsIG9mZmxpbmVfYWNjZXNzIiwiZW1haWxfdmVyaWZpZWQiOnRydWUsIm5hbWUiOiJkZyB1c2VyLTEiLCJwcmVmZXJyZWRfdXNlcm5hbWUiOiJkZy11c2VyLTEiLCJnaXZlbl9uYW1lIjoiZGciLCJmYW1pbHlfbmFtZSI6InVzZXItMSIsImVtYWlsIjoiZGctdXNlci0xQGRhdGFnZW1zLmV1In0.VGbMXRBlDGH3Kq-SM_b7-jahaUdzh7IklETZz6TzVr6hIni1Gl8pBfewic1lOa2RyoF9KDpFBGSKYcmsmAuCyprXU4KFzgR3NA1q37sU5x45_j91WTb6kIzQpXM2cJ_QPkUdEexKDrhXJkt-9QSuq8ztFWOfi3wK4orkFEIlnqFeovdmCp0sDQ4ReUw_VEfWQRA--EcllYzzl14S3n0jBpxAnmw3kj7yBZNeI12XeRZXE0xYZSpyyJnJKwCUOqEQs6qWCO-vB-p-QzZw7igSDlJaNshZPnZTMGsnOxbLEa_AhqqhYZbOEuQPtO5khniKcRNJ46tn1bLln2wuu4XlRA",
-                      "type": "text",
-                      "uuid": "5e249ff4-6a4f-4316-8ffc-49606505d75b",
-                      "disabled": true
-                    }
-                  ]
-                },
-                "url": {
-                  "raw": "{{baseUrlIdp}}/oauth/realms/dev/protocol/openid-connect/token",
-                  "host": [
-                    "{{baseUrlIdp}}"
-                  ],
-                  "path": [
-                    "oauth",
-                    "realms",
-                    "dev",
-                    "protocol",
-                    "openid-connect",
-                    "token"
-                  ]
-                }
-              },
-              "response": []
-            },
-            {
-              "name": "exchange Access Token Copy",
-              "event": [
-                {
-                  "listen": "test",
-                  "script": {
-                    "exec": [
-                      "var resp = JSON.parse(responseBody);\r",
-                      "postman.setEnvironmentVariable(\"userAccessToken\", resp.access_token);\r",
-                      ""
-                    ],
-                    "type": "text/javascript",
-                    "packages": {},
-                    "requests": {}
-                  }
-                }
-              ],
-              "request": {
-                "method": "POST",
-                "header": [
-                  {
-                    "key": "Authorization",
-                    "value": "Basic {{dgAppApiBase64Auth}}",
-                    "type": "text"
-                  }
-                ],
-                "body": {
-                  "mode": "urlencoded",
-                  "urlencoded": [
-                    {
-                      "key": "grant_type",
-                      "value": "urn:ietf:params:oauth:grant-type:token-exchange",
-                      "type": "text",
-                      "uuid": "f75c8cb5-19be-4808-bc30-ff8b3b72e9f6"
-                    },
-                    {
-                      "key": "subject_token_type",
-                      "value": "urn:ietf:params:oauth:token-type:access_token",
-                      "type": "text",
-                      "uuid": "a3e1c6ef-33c7-4f1d-9c20-a3629d8bf239"
-                    },
-                    {
-                      "key": "subject_token",
-                      "value": "eyJhbGciOiJSUzI1NiIsInR5cCIgOiAiSldUIiwia2lkIiA6ICJyajRqaXViektlZEw0b1d2Q3ZLZXJUM2Jub2V4QTQ5SVVuN0I3OVg4TV9ZIn0.eyJleHAiOjE3Nzg1ODQwOTcsImlhdCI6MTc3ODU4Mzc5NywiYXV0aF90aW1lIjoxNzc3OTc3MzkxLCJqdGkiOiJvZnJ0cnQ6MzBjMTg0NjAtZDVmZi00ZTMzLWFhZTctZjcyZjAzZGFlMDk1IiwiaXNzIjoiaHR0cHM6Ly9kYXRhZ2Vtcy1kZXYuc2NheWxlLmVzL29hdXRoL3JlYWxtcy9kZXYiLCJhdWQiOlsiZGctYXBwLWFwaSIsImFjY291bnRpbmdfd2ViYXBwIiwiYWNjb3VudCJdLCJzdWIiOiI2MjU5MTdmYy1kMzk1LTQ5MjItODdjNi02MDhhOTE1YjJhODgiLCJ0eXAiOiJCZWFyZXIiLCJhenAiOiJkZy1hcHAtdWkiLCJzaWQiOiJlMzVjNzc5My1lNTgwLTQ3ZTYtOGVhNC02MjkzNzlhNDQyMGEiLCJhY3IiOiIxIiwiYWxsb3dlZC1vcmlnaW5zIjpbImh0dHBzOi8vbG9jYWxob3N0OjQwMDAiLCJodHRwczovL2xvY2FsaG9zdDozMDAwIiwiaHR0cHM6Ly9kYXRhZ2Vtcy1mcm9udGVuZC5pZGVnby5pbyIsImh0dHBzOi8vZGF0YWdlbXMtZGV2LnNjYXlsZS5lcyIsImh0dHA6Ly9sb2NhbGhvc3Q6MzAwMCIsImh0dHA6Ly9sb2NhbGhvc3Q6NDAwMCJdLCJyZWFsbV9hY2Nlc3MiOnsicm9sZXMiOlsiZGVmYXVsdC1yb2xlcy1kZXYiLCJkZ191c2VyIiwib2ZmbGluZV9hY2Nlc3MiLCJ1bWFfYXV0aG9yaXphdGlvbiJdfSwicmVzb3VyY2VfYWNjZXNzIjp7ImFjY291bnRpbmdfd2ViYXBwIjp7InJvbGVzIjpbImFkbWluIiwidXNlciJdfSwiYWNjb3VudCI6eyJyb2xlcyI6WyJtYW5hZ2UtYWNjb3VudCIsIm1hbmFnZS1hY2NvdW50LWxpbmtzIiwidmlldy1wcm9maWxlIl19fSwic2NvcGUiOiJvcGVuaWQgcHJvZmlsZSBkZy1hcHAtYXBpIGVtYWlsIG9mZmxpbmVfYWNjZXNzIiwiZW1haWxfdmVyaWZpZWQiOnRydWUsIm5hbWUiOiJHZW9yZ2lvcyBQYXBhbmlrb3MiLCJwcmVmZXJyZWRfdXNlcm5hbWUiOiJncGFwYW5pa29zQGNpdGUtc2EuZ3IiLCJnaXZlbl9uYW1lIjoiR2Vvcmdpb3MiLCJmYW1pbHlfbmFtZSI6IlBhcGFuaWtvcyIsImVtYWlsIjoiZ3BhcGFuaWtvc0BjaXRlLXNhLmdyIn0.pdzQB6uTq1qeNHa7LVqeAtpVASv7UGFDZDpuWm4CAf60SINmHj8odosHPX5ihdtY7FjGg9V9LEvCZYI2uOdLbLbNJEZ5aIh6PZ-sSimq2MOjo3o4tZ7fLK9sSD5iRUZG20YsbSAMU7PTzYJB_Wa_jTNnP98h9FQtKOFagvXDqQiDK9ee0QKc2j3RUH1BMZZuKUzERfuZTpTbggoKJAw37PklZvwrBKrLL4VUc987r87JFJjkaCvD4U18ZGXtzz-P6ig6_B6IqFhk6dfwWnqjkFPf2gxu8qZJWjehMaTGB7TwEURbFfSslywtK2AxHYQcQwFXnfYEGSH2DSI_hl7xIQ",
-                      "type": "text",
-                      "uuid": "e15eaa3b-8fe5-4af9-9630-df2fd9e1ba60"
-                    },
-                    {
-                      "key": "requested_token_type",
-                      "value": "urn:ietf:params:oauth:token-type:access_token",
-                      "type": "text",
-                      "uuid": "e0318318-6dc8-4fae-a0bd-33da67621b4d"
-                    },
-                    {
-                      "key": "scope",
-                      "value": "datagems",
-                      "type": "text",
-                      "uuid": "c777b814-2fb9-49bf-8f11-1d651c5399d7"
-                    },
-                    {
-                      "key": "subject_token",
-                      "value": "eyJhbGciOiJSUzI1NiIsInR5cCIgOiAiSldUIiwia2lkIiA6ICJyajRqaXViektlZEw0b1d2Q3ZLZXJUM2Jub2V4QTQ5SVVuN0I3OVg4TV9ZIn0.eyJleHAiOjE3NzM5MDgyNTcsImlhdCI6MTc3MzkwNzk1NywianRpIjoib2ZydHJvOmUxN2MxOTQyLWU1NzYtNGFjYy04YzAzLTQ1YjU1YmFiM2MxZiIsImlzcyI6Imh0dHBzOi8vZGF0YWdlbXMtZGV2LnNjYXlsZS5lcy9vYXV0aC9yZWFsbXMvZGV2IiwiYXVkIjpbImRnLWFwcC1hcGkiLCJhY2NvdW50aW5nX3dlYmFwcCIsImFjY291bnQiXSwic3ViIjoiYzdjYjU2N2EtM2RjNC00YTY4LThiODktOWI5MGFkODZhZTI1IiwidHlwIjoiQmVhcmVyIiwiYXpwIjoiZGctYXBwLXVpIiwic2lkIjoiZWRkMWM3NzgtNWQxYi00MDA1LTk1MzYtYzQ5ODUxZDRkYTg4IiwiYWNyIjoiMSIsImFsbG93ZWQtb3JpZ2lucyI6WyJodHRwczovL2xvY2FsaG9zdDo0MDAwIiwiaHR0cHM6Ly9sb2NhbGhvc3Q6MzAwMCIsImh0dHBzOi8vZGF0YWdlbXMtZnJvbnRlbmQuaWRlZ28uaW8iLCJodHRwczovL2RhdGFnZW1zLWRldi5zY2F5bGUuZXMiLCJodHRwOi8vbG9jYWxob3N0OjMwMDAiLCJodHRwOi8vbG9jYWxob3N0OjQwMDAiXSwicmVhbG1fYWNjZXNzIjp7InJvbGVzIjpbImRlZmF1bHQtcm9sZXMtZGV2IiwiZGdfdXNlciIsImRnX2NvbC1tYW5hZ2UiLCJvZmZsaW5lX2FjY2VzcyIsInVtYV9hdXRob3JpemF0aW9uIl19LCJyZXNvdXJjZV9hY2Nlc3MiOnsiYWNjb3VudGluZ193ZWJhcHAiOnsicm9sZXMiOlsidXNlciJdfSwiYWNjb3VudCI6eyJyb2xlcyI6WyJtYW5hZ2UtYWNjb3VudCIsIm1hbmFnZS1hY2NvdW50LWxpbmtzIiwidmlldy1wcm9maWxlIl19fSwic2NvcGUiOiJvcGVuaWQgcHJvZmlsZSBkZy1hcHAtYXBpIGVtYWlsIG9mZmxpbmVfYWNjZXNzIiwiZW1haWxfdmVyaWZpZWQiOnRydWUsIm5hbWUiOiJkZyB1c2VyLTEiLCJwcmVmZXJyZWRfdXNlcm5hbWUiOiJkZy11c2VyLTEiLCJnaXZlbl9uYW1lIjoiZGciLCJmYW1pbHlfbmFtZSI6InVzZXItMSIsImVtYWlsIjoiZGctdXNlci0xQGRhdGFnZW1zLmV1In0.VGbMXRBlDGH3Kq-SM_b7-jahaUdzh7IklETZz6TzVr6hIni1Gl8pBfewic1lOa2RyoF9KDpFBGSKYcmsmAuCyprXU4KFzgR3NA1q37sU5x45_j91WTb6kIzQpXM2cJ_QPkUdEexKDrhXJkt-9QSuq8ztFWOfi3wK4orkFEIlnqFeovdmCp0sDQ4ReUw_VEfWQRA--EcllYzzl14S3n0jBpxAnmw3kj7yBZNeI12XeRZXE0xYZSpyyJnJKwCUOqEQs6qWCO-vB-p-QzZw7igSDlJaNshZPnZTMGsnOxbLEa_AhqqhYZbOEuQPtO5khniKcRNJ46tn1bLln2wuu4XlRA",
-                      "type": "text",
-                      "uuid": "5e249ff4-6a4f-4316-8ffc-49606505d75b",
-                      "disabled": true
+                      "value": "datagems"
                     }
                   ]
                 },
@@ -620,7 +587,7 @@
                 ],
                 "body": {
                   "mode": "raw",
-                  "raw": "{\r\n    \"project\": { \"fields\": [\"id\", \"code\", \"name\", \"permissions.browseCollection\", \"permissions.editCollection\", \"datasetCount\", \"datasets.id\", \"datasets.code\", \"datasets.name\", \"datasets.permissions.browseDataset\" ] },\r\n    \"page\":{\r\n        \"Offset\": 0,\r\n        \"Size\": 10\r\n    },\r\n    \"Order\":{\r\n        \"Items\": [\"+code\"]\r\n    },\r\n    \"Metadata\":{\r\n        \"CountAll\": true\r\n    }//,\r\n    //\"ids\": [\"d30d5eae-013c-4c03-908f-6a0c3db0a3d2\"]\r\n    //,\r\n    //,\"like\": \"%test%\"\r\n}",
+                  "raw": "{\r\n    \"project\": { \"fields\": [\"id\", \"code\", \"name\", \"permissions.browseCollection\", \"permissions.editCollection\", \"datasetCount\", \"datasets.id\", \"datasets.code\", \"datasets.name\", \"datasets.permissions.browseDataset\", \"datasets.permissions.searchDataset\", \"datasets.permissions.BrowseDatasetFiles\", \"datasets.permissions.DownloadDatasetFile\", \"datasets.permissions.editDataset\" ] },\r\n    \"page\":{\r\n        \"Offset\": 0,\r\n        \"Size\": 200\r\n    },\r\n    \"Order\":{\r\n        \"Items\": [\"+code\"]\r\n    },\r\n    \"Metadata\":{\r\n        \"CountAll\": true\r\n    }\r\n    // \"ids\": [\r\n    //     \"c09b4ca6-f435-485e-acfe-537e92413039\",\r\n    //     \"70445ac9-2419-4d02-9058-85f48eb41d8d\",\r\n    //     \"41749353-c17b-4e89-8c5c-c69a4cd661f1\",\r\n    //     \"b5450f04-dc9b-408f-bde9-8fd632be692d\"       \r\n    // ],\r\n    //,\r\n    //,\"like\": \"%test%\"\r\n}",
                   "options": {
                     "raw": {
                       "language": "json"
@@ -665,14 +632,14 @@
                   }
                 },
                 "url": {
-                  "raw": "{{baseUrl}}/api/collection/ed2d7d01-b484-494f-a606-aebc0c38851f?f=id&f=code",
+                  "raw": "{{baseUrl}}/api/collection/ecc5086d-10fe-44a0-84bf-906f49ccc433?f=id&f=code",
                   "host": [
                     "{{baseUrl}}"
                   ],
                   "path": [
                     "api",
                     "collection",
-                    "ed2d7d01-b484-494f-a606-aebc0c38851f"
+                    "ecc5086d-10fe-44a0-84bf-906f49ccc433"
                   ],
                   "query": [
                     {
@@ -701,7 +668,7 @@
                 ],
                 "body": {
                   "mode": "raw",
-                  "raw": "{\r\n    \"id\": null,\r\n    \"code\": \"collection-test-4\",\r\n    \"name\": \"collection-test-4\"\r\n}",
+                  "raw": "{\r\n    \"id\": null,\r\n    \"code\": \"Public\",\r\n    \"name\": \"Public\"\r\n}",
                   "options": {
                     "raw": {
                       "language": "json"
@@ -822,7 +789,7 @@
                 ],
                 "body": {
                   "mode": "raw",
-                  "raw": "{\r\n    \"id\": \"d30d5eae-013c-4c03-908f-6a0c3db0a3d2\",\r\n    \"datasets\": [\"58a99483-1a50-45a7-b8da-6c036b4235ad\"]\r\n}",
+                  "raw": "{\r\n    \"id\": \"ee4355f0-5f6b-4406-a35c-287bcc5bd0ff\",\r\n    \"datasets\": [\r\n\"b590ff14-b5f3-4aa2-950f-6e2e47544633\",\r\n\"b4a9ecc7-03d3-4f3e-b6a9-56a9566f0263\",\r\n\"98521b66-80a9-4a48-a9ef-d63831eb3e18\",\r\n\"21310389-f082-4c45-8077-39404c766f6f\",\r\n\"5b0b80ec-927a-452e-aa8f-de3fc3508f6f\",\r\n\"657a968c-12c3-4a2b-8957-1a0750e9ccfc\",\r\n\"670df25d-6efa-483e-919c-85c91fb8426b\",\r\n\"38d48fb2-5a59-4fc2-9fac-8d39a4cdf00d\",\r\n\"67931803-bc33-4b1c-a787-1c91954e0300\",\r\n\"75587055-e100-4c10-b77c-ee67daee3738\",\r\n\"c4670d24-7161-4e38-b640-49db9248db87\",\r\n\"99d9f9ad-762a-4202-bddb-602777c12449\",\r\n\"d331fe5f-b0ea-4d2a-99e6-edb758001b70\",\r\n\"7fd7b299-6320-4055-98be-1e31efb0963a\",\r\n\"59c43aa5-0f9b-479f-96e6-6bdbe564042c\",\r\n\"0a4af172-8e2c-4857-9ea9-06a4d817f3b6\",\r\n\"43d329c6-be5c-4c02-a080-bbdaf85edabd\",\r\n\"cf3b920b-0ef0-4d30-ab04-ff4149cadc71\",\r\n\"92c5e669-ffa6-48c8-a91b-49663bedc08c\",\r\n\"cbb778ba-1856-4515-9f53-12abc6324cd5\",\r\n\"0523eab9-fd4a-4345-9c65-5e483d6595d2\",\r\n\"d0cde148-0dc6-48ba-a88b-1b09bace3452\",\r\n\"567c5d11-ddde-46b2-a27c-26f4d06f5b23\",\r\n\"734c344d-7d89-4fd6-a12e-5ca22d6b6959\",\r\n\"5616f039-0fc8-4101-becc-fa82979d569a\",\r\n\"ecc5086d-10fe-44a0-84bf-906f49ccc433\"\r\n    ]\r\n\r\n}",
                   "options": {
                     "raw": {
                       "language": "json"
@@ -1155,7 +1122,7 @@
                 ],
                 "body": {
                   "mode": "raw",
-                  "raw": "{\r\n    \"ids\": [\"b18c6013-3b87-40f1-933d-9a952ae1572d\"],\r\n    \"project\": { \"fields\": [\"id\", \"name\", \"user.id\", \"user.name\", \"datasets.dataset.id\", \"datasets.dataset.code\", \"messages.kind\", \"messages.data\", \"messages.createdAt\" ] },\r\n    \"page\":{\r\n        \"Offset\": 0,\r\n        \"Size\": 10\r\n    },\r\n    \"Order\":{\r\n        \"Items\": [\"+name\"]\r\n    },\r\n    \"Metadata\":{\r\n        \"CountAll\": true\r\n    }\r\n}",
+                  "raw": "{\r\n    //\"ids\": [\"b18c6013-3b87-40f1-933d-9a952ae1572d\"],\r\n    \"project\": { \"fields\": [\"id\", \"name\", \"user.id\", \"user.name\", \"datasets.dataset.id\", \"datasets.dataset.code\", \"messages.kind\", \"messages.data\", \"messages.createdAt\" ] },\r\n    \"page\":{\r\n        \"Offset\": 0,\r\n        \"Size\": 10\r\n    },\r\n    \"Order\":{\r\n        \"Items\": [\"+name\"]\r\n    },\r\n    \"Metadata\":{\r\n        \"CountAll\": true\r\n    }\r\n}",
                   "options": {
                     "raw": {
                       "language": "json"
@@ -1201,14 +1168,14 @@
                   }
                 },
                 "url": {
-                  "raw": "{{baseUrl}}/api/conversation/20a8b54f-49fb-464f-81ae-1f6bec22bf05?f=id&f=isActive&f=name&f=user.id&f=user.name&f=datasets.dataset.id&f=datasets.dataset.code&f=messages.kind&f=messages.data&f=messages.createdAt",
+                  "raw": "{{baseUrl}}/api/conversation/73497b24-8f7f-46a5-bb9a-f5b3795698ac?f=id&f=isActive&f=name&f=user.id&f=user.name&f=datasets.dataset.id&f=datasets.dataset.code&f=messages.kind&f=messages.data&f=messages.createdAt",
                   "host": [
                     "{{baseUrl}}"
                   ],
                   "path": [
                     "api",
                     "conversation",
-                    "20a8b54f-49fb-464f-81ae-1f6bec22bf05"
+                    "73497b24-8f7f-46a5-bb9a-f5b3795698ac"
                   ],
                   "query": [
                     {
@@ -1709,13 +1676,12 @@
                 "header": [
                   {
                     "key": "Authorization",
-                    "value": "Bearer {{userAccessToken}}",
-                    "type": "text"
+                    "value": "Bearer {{userAccessToken}}"
                   }
                 ],
                 "body": {
                   "mode": "raw",
-                  "raw": "{\r\n    \"project\": { \r\n        \"fields\": [\"id\" ] \r\n        // \"fields\": [\"id\", \"code\", \"name\", \"description\", \"license\", \"url\", \"version\", \"headline\", \"keywords\", \"fieldsOfScience\", \"language\", \"country\", \"datePublished\", \"size\", \"mimeType\", \"ArchivedAt\", \"ConformsTo\", \"CiteAs\", \"Doi\" ] \r\n    }, //, \"profileraw\"\r\n    \"page\":{\r\n        \"Offset\": 0,\r\n        \"Size\": 100\r\n    },\r\n    // \"mimeTypes\":[\r\n    //     \"text/csv\",\r\n    //     \"text/sql\"\r\n    // ],\r\n    //\"ids\": [\r\n    //    \"8930240b-a0e8-46e7-ace8-aab2b42fcc01\"\r\n    //],\r\n    \"Order\":{\r\n        \"Items\": [\"-name\"]\r\n    },\r\n    \"Metadata\":{\r\n        \"CountAll\": true\r\n    }\r\n}",
+                  "raw": "{\r\n    \"project\": { \r\n        \"fields\": [\"id\", \"name\", \"description\", \"features\" ] \r\n        // \"fields\": [\"id\", \"code\", \"name\", \"description\", \"license\", \"url\", \"version\", \"headline\", \"keywords\", \"fieldsOfScience\", \"language\", \"country\", \"datePublished\", \"size\", \"mimeType\", \"ArchivedAt\", \"ConformsTo\", \"CiteAs\", \"Doi\",\"collections.id\",\"collections.name\" ] \r\n    }, //, \"profileraw\"\r\n    \"page\":{\r\n        \"Offset\": 0,\r\n        \"Size\": 100\r\n    },\r\n    \"like\": \"Era5land\",\r\n    //\"CollectionIds\": [\"c09b4ca6-f435-485e-acfe-537e92413039\"],\r\n    // \"mimeTypes\":[\r\n    //     \"text/csv\",\r\n    //     \"text/sql\"\r\n    // ],\r\n    // \"ids\": [\r\n    //     \"796be480-09df-4a75-a1d3-f213dd6ee93b\"\r\n    // ],\r\n//    \"ids\": [\r\n//      \"1e163034-b64e-41d4-b722-ca7a7e0940b7\"\r\n//    ],\r\n    \"Order\":{\r\n        \"Items\": [\"+name\"]\r\n    },\r\n    \"Metadata\":{\r\n        \"CountAll\": true\r\n    }\r\n}",
                   "options": {
                     "raw": {
                       "language": "json"
@@ -1746,8 +1712,7 @@
                 "header": [
                   {
                     "key": "Authorization",
-                    "value": "Bearer {{userAccessToken}}",
-                    "type": "text"
+                    "value": "Bearer {{userAccessToken}}"
                   }
                 ],
                 "body": {
@@ -1760,27 +1725,143 @@
                   }
                 },
                 "url": {
-                  "raw": "{{baseUrl}}/api/dataset/b551f361-3f61-4ccf-a001-7c28d065c30d?f=id&f=name&f=features",
+                  "raw": "{{baseUrl}}/api/dataset/b573d56a-6e74-4b7b-bbce-e1c4ea847572?f=Id&f=Name&f=Description&f=License&f=Url&f=Headline&f=Keywords&f=FieldOfScience&f=Language&f=Country&f=DatePublished&f=CiteAs&f=Status&f=Doi&f=ProfileRaw",
                   "host": [
                     "{{baseUrl}}"
                   ],
                   "path": [
                     "api",
                     "dataset",
-                    "b551f361-3f61-4ccf-a001-7c28d065c30d"
+                    "b573d56a-6e74-4b7b-bbce-e1c4ea847572"
                   ],
                   "query": [
                     {
                       "key": "f",
-                      "value": "id"
+                      "value": "Id"
                     },
                     {
                       "key": "f",
-                      "value": "name"
+                      "value": "Name"
                     },
                     {
                       "key": "f",
-                      "value": "features"
+                      "value": "Description"
+                    },
+                    {
+                      "key": "f",
+                      "value": "License"
+                    },
+                    {
+                      "key": "f",
+                      "value": "Url"
+                    },
+                    {
+                      "key": "f",
+                      "value": "Headline"
+                    },
+                    {
+                      "key": "f",
+                      "value": "Keywords"
+                    },
+                    {
+                      "key": "f",
+                      "value": "FieldOfScience"
+                    },
+                    {
+                      "key": "f",
+                      "value": "Language"
+                    },
+                    {
+                      "key": "f",
+                      "value": "Country"
+                    },
+                    {
+                      "key": "f",
+                      "value": "DatePublished"
+                    },
+                    {
+                      "key": "f",
+                      "value": "CiteAs"
+                    },
+                    {
+                      "key": "f",
+                      "value": "Status"
+                    },
+                    {
+                      "key": "f",
+                      "value": "Doi"
+                    },
+                    {
+                      "key": "f",
+                      "value": "ProfileRaw"
+                    }
+                  ]
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "Dataset - Get Properties",
+              "protocolProfileBehavior": {
+                "disableBodyPruning": true
+              },
+              "request": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{userAccessToken}}"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": {
+                  "raw": "{{baseUrl}}/api/dataset/ecc5086d-10fe-44a0-84bf-906f49ccc433/properties?f=Dataset.Name&f=Distributions.Name&f=Distributions.Kind&f=RecordSets.Name&f=RecordSets.Fields.Name&f=RecordSets.Fields.DataType",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "dataset",
+                    "ecc5086d-10fe-44a0-84bf-906f49ccc433",
+                    "properties"
+                  ],
+                  "query": [
+                    {
+                      "key": "f",
+                      "value": "Dataset.Name"
+                    },
+                    {
+                      "key": "f",
+                      "value": "Distributions.Name"
+                    },
+                    {
+                      "key": "f",
+                      "value": "Distributions.Kind"
+                    },
+                    {
+                      "key": "f",
+                      "value": "RecordSets.Name"
+                    },
+                    {
+                      "key": "f",
+                      "value": "RecordSets.Fields.Name"
+                    },
+                    {
+                      "key": "f",
+                      "value": "RecordSets.Fields.DataType"
+                    },
+                    {
+                      "key": "f",
+                      "value": "RecordSets.DataQuality.Errors.Description",
+                      "disabled": true
                     }
                   ]
                 }
@@ -1794,13 +1875,12 @@
                 "header": [
                   {
                     "key": "Authorization",
-                    "value": "Bearer {{userAccessToken}}",
-                    "type": "text"
+                    "value": "Bearer {{userAccessToken}}"
                   }
                 ],
                 "body": {
                   "mode": "raw",
-                  "raw": "{\r\n    \"name\": \"dataset-test-A\",\r\n    \"Description\": \"dataset-test-A\",\r\n    \"License\": \"dataset-test-A\",\r\n    \"Url\": \"https://dataset-test-A.gr\",\r\n    \"Headline\": \"dataset-test-A\",\r\n    \"Keywords\": [\"dataset-test-A\"],\r\n    \"FieldOfScience\": [\"dataset-test-A\"],\r\n    \"Language\": [\"dataset-test-A\"],\r\n    \"Country\": [\"dataset-test-A\"],\r\n    \"DatePublished\": \"2025-10-22\",\r\n    \"CiteAs\": \"dataset-test-A\",\r\n    \"doi\": \"dataset-test-A\",\r\n    \"DataLocations\": [\r\n        {\r\n            \"Kind\": 0,\r\n            \"Location\": \"/s3/gw-service/dataset_upload/test1.be608ae31c564fbcaf29c145128c7353.csv\"\r\n        },\r\n        {\r\n            \"Kind\": 0,\r\n            \"Location\": \"/s3/gw-service/dataset_upload/test2.0fbe1bc0f7d24f90b500bc3340ad4c45.csv\"\r\n        }\r\n    ]\r\n}",
+                  "raw": "{\r\n    \"name\": \"dataset-test-A\",\r\n    \"Description\": \"dataset-test-A\",\r\n    \"License\": \"dataset-test-A\",\r\n    \"Url\": \"https://dataset-test-A.gr\",\r\n    \"Headline\": \"dataset-test-A\",\r\n    \"Keywords\": [\"dataset-test-A\"],\r\n    \"FieldOfScience\": [\"dataset-test-A\"],\r\n    \"Language\": [\"dataset-test-A\"],\r\n    \"Country\": [\"dataset-test-A\"],\r\n    \"DatePublished\": \"2025-10-22\",\r\n    \"CiteAs\": \"dataset-test-A\",\r\n    \"doi\": \"dataset-test-A\",\r\n    \"DataLocations\": [\r\n        {\r\n            \"Kind\": 0,\r\n            \"Location\": \"/s3/gw-service/dataset_upload/test.50657fdd09c040bba434c94cb586c318.csv\"\r\n        }\r\n    ]\r\n}",
                   "options": {
                     "raw": {
                       "language": "json"
@@ -2165,7 +2245,7 @@
                   }
                 ],
                 "url": {
-                  "raw": "{{baseUrl}}/api/search/dataset/9b25bc46-8bd3-4f7f-94b4-52dbc38c130f/recommend?n=5&f=id&f=name",
+                  "raw": "{{baseUrl}}/api/search/dataset/9b25bc46-8bd3-4f7f-94b4-52dbc38c130f/recommend?n=6&f=id&f=name",
                   "host": [
                     "{{baseUrl}}"
                   ],
@@ -2179,7 +2259,7 @@
                   "query": [
                     {
                       "key": "n",
-                      "value": "5"
+                      "value": "6"
                     },
                     {
                       "key": "f",
@@ -2201,13 +2281,12 @@
                 "header": [
                   {
                     "key": "Authorization",
-                    "value": "Bearer {{userAccessToken}}",
-                    "type": "text"
+                    "value": "Bearer {{userAccessToken}}"
                   }
                 ],
                 "body": {
                   "mode": "raw",
-                  "raw": "{\r\n    \"conversationOptions\":{\r\n        //\"conversationId\": \"90f41f6e-8940-409d-a3a3-7a18eb0ab08a\",\r\n        \"autoCreateConversation\": false\r\n    },\r\n    \"project\": { \"fields\": [\"question\", \"data\", \"status\", \"entries\" ] },\r\n    \"query\": \"what is the average temperature in zurich in 2020\",\r\n    //\"query\": \"In what age did pythagora died?\",\r\n    //\"query\": \"something not sensical, waiting for an error to be returned\",\r\n    \"datasetIds\": [ \"8930240b-a0e8-46e7-ace8-aab2b42fcc01\" ]\r\n}",
+                  "raw": "{\r\n    \"conversationOptions\":{\r\n        //\"conversationId\": \"90f41f6e-8940-409d-a3a3-7a18eb0ab08a\",\r\n        \"autoCreateConversation\": false\r\n    },\r\n    \"project\": { \"fields\": [\"question\", \"data\", \"status\", \"entries\" ] },\r\n    \"query\": \"what is the average temperature in city of Zurich in 2020\",\r\n    \"datasetIds\": [\"729f8932-8300-4ac5-a71e-b41904ca7433\", \"3166e649-54c1-4ebf-904e-de9a46cb1b18\"]\r\n    //\"query\": \"what is the average temperature in zurich in 2020\",\r\n    //\"query\": \"In what age did pythagora died?\",\r\n    //\"query\": \"something not sensical, waiting for an error to be returned\",\r\n    //\"datasetIds\": [ \"8930240b-a0e8-46e7-ace8-aab2b42fcc01\" ]\r\n}",
                   "options": {
                     "raw": {
                       "language": "json"
@@ -2334,7 +2413,7 @@
                     ],
                     "body": {
                       "mode": "raw",
-                      "raw": "{\r\n    \"id\": \"f9c4037d-9c8d-40b0-a310-5bd46e49118f\",\r\n    //\"like\": \"Every\",\r\n    \"project\": { \"fields\": [\"id\", \"name\" ] },\r\n    //\"order\": { \"items\": [\"+name\"] },\r\n    \"metadata\": { \"countAll\": true },\r\n    //\"page\": {\"offset\": 0, \"size\": 10}\r\n}",
+                      "raw": "{\r\n    //\"id\": \"f9c4037d-9c8d-40b0-a310-5bd46e49118f\",\r\n    //\"like\": \"Every\",\r\n    \"project\": { \"fields\": [\"id\", \"name\", \"semantics\" ] },\r\n    //\"order\": { \"items\": [\"+name\"] },\r\n    \"metadata\": { \"countAll\": true }\r\n    //\"page\": {\"offset\": 0, \"size\": 10}\r\n}",
                       "options": {
                         "raw": {
                           "language": "json"
@@ -3039,8 +3118,7 @@
                 "header": [
                   {
                     "key": "Authorization",
-                    "value": "Bearer {{userAccessToken}}",
-                    "type": "text"
+                    "value": "Bearer {{userAccessToken}}"
                   }
                 ],
                 "body": {
@@ -3053,7 +3131,7 @@
                   }
                 },
                 "url": {
-                  "raw": "{{baseUrl}}/api/user/settings/key/personalSettings?f=id&f=key&f=user.id&f=user.name&f=value&f=createdAt&f=updatedAt&f=etag",
+                  "raw": "{{baseUrl}}/api/user/settings/key/setting_key_test_4?f=id&f=key&f=user.id&f=user.name&f=value&f=createdAt&f=updatedAt&f=etag",
                   "host": [
                     "{{baseUrl}}"
                   ],
@@ -3062,7 +3140,7 @@
                     "user",
                     "settings",
                     "key",
-                    "personalSettings"
+                    "setting_key_test_4"
                   ],
                   "query": [
                     {
@@ -3112,8 +3190,7 @@
                 "header": [
                   {
                     "key": "Authorization",
-                    "value": "Bearer {{userAccessToken}}",
-                    "type": "text"
+                    "value": "Bearer {{userAccessToken}}"
                   }
                 ],
                 "body": {
@@ -3126,7 +3203,7 @@
                   }
                 },
                 "url": {
-                  "raw": "{{baseUrl}}/api/user/settings/id/e3127507-9726-42b3-9d55-72aa300be60b?f=id&f=key&f=user.id&f=user.name&f=value&f=createdAt&f=updatedAt&f=etag",
+                  "raw": "{{baseUrl}}/api/user/settings/id/d31515c2-e1dd-4700-aa2f-7820c827e839?f=id&f=key&f=user.id&f=user.name&f=value&f=createdAt&f=updatedAt&f=etag",
                   "host": [
                     "{{baseUrl}}"
                   ],
@@ -3135,7 +3212,7 @@
                     "user",
                     "settings",
                     "id",
-                    "e3127507-9726-42b3-9d55-72aa300be60b"
+                    "d31515c2-e1dd-4700-aa2f-7820c827e839"
                   ],
                   "query": [
                     {
@@ -3182,13 +3259,12 @@
                 "header": [
                   {
                     "key": "Authorization",
-                    "value": "Bearer {{userAccessToken}}",
-                    "type": "text"
+                    "value": "Bearer {{userAccessToken}}"
                   }
                 ],
                 "body": {
                   "mode": "raw",
-                  "raw": "{\r\n    \"id\": null,\r\n    \"eTag\": null,\r\n    \"key\": \"setting_key_test\",\r\n    \"value\": \"another test value\"\r\n}",
+                  "raw": "{\r\n    //\"id\": \"1bf36593-164c-4201-8f05-11b6602207f1\",\r\n    //\"eTag\": \"1794845664\",\r\n    \"key\": \"setting_key_test_5\",\r\n    \"value\": \"another test value updated\"\r\n}",
                   "options": {
                     "raw": {
                       "language": "json"
@@ -3287,8 +3363,7 @@
                 "header": [
                   {
                     "key": "Authorization",
-                    "value": "Bearer {{userAccessToken}}",
-                    "type": "text"
+                    "value": "Bearer {{userAccessToken}}"
                   }
                 ],
                 "body": {
@@ -3301,7 +3376,7 @@
                   }
                 },
                 "url": {
-                  "raw": "{{baseUrl}}/api/user/settings/key/setting_key_test",
+                  "raw": "{{baseUrl}}/api/user/settings/key/setting_key_test_3",
                   "host": [
                     "{{baseUrl}}"
                   ],
@@ -3310,7 +3385,7 @@
                     "user",
                     "settings",
                     "key",
-                    "setting_key_test"
+                    "setting_key_test_3"
                   ]
                 }
               },
@@ -3839,7 +3914,7 @@
                 ],
                 "body": {
                   "mode": "raw",
-                  "raw": "{\r\n    \"datasetIds\": [\"07382b91-5bc5-42f9-8391-33adc2460c19\"]\r\n    //\"roles\": [\"dg_ds-browse\"]\r\n}",
+                  "raw": "{\r\n    //\"datasetIds\": [\"b94c08ff-ec66-408c-bf3f-10de463dbb3c\"],\r\n    //\"roles\": [\"dg_ds-browse\"]\r\n    \"targetKinds\": [0]\r\n}",
                   "options": {
                     "raw": {
                       "language": "json"
@@ -3939,7 +4014,7 @@
                   }
                 ],
                 "url": {
-                  "raw": "{{baseUrl}}/api/principal/me/context-grants/dataset?id=729f8932-8300-4ac5-a71e-b41904ca7433",
+                  "raw": "{{baseUrl}}/api/principal/me/context-grants/dataset?id=b94c08ff-ec66-408c-bf3f-10de463dbb3c",
                   "host": [
                     "{{baseUrl}}"
                   ],
@@ -3953,7 +4028,7 @@
                   "query": [
                     {
                       "key": "id",
-                      "value": "729f8932-8300-4ac5-a71e-b41904ca7433"
+                      "value": "b94c08ff-ec66-408c-bf3f-10de463dbb3c"
                     }
                   ]
                 }
@@ -4162,7 +4237,7 @@
                   }
                 ],
                 "url": {
-                  "raw": "{{baseUrl}}/api/principal/context-grants/user/16a5380f-4787-44dd-a552-c7095f2d12d1/dataset/da70868b-9464-4415-8a11-e1af8f919179/role/dg_ds-power-search",
+                  "raw": "{{baseUrl}}/api/principal/context-grants/user/c7cb567a-3dc4-4a68-8b89-9b90ad86ae25/dataset/da70868b-9464-4415-8a11-e1af8f919179/role/dg_ds-power-search",
                   "host": [
                     "{{baseUrl}}"
                   ],
@@ -4171,7 +4246,7 @@
                     "principal",
                     "context-grants",
                     "user",
-                    "16a5380f-4787-44dd-a552-c7095f2d12d1",
+                    "c7cb567a-3dc4-4a68-8b89-9b90ad86ae25",
                     "dataset",
                     "da70868b-9464-4415-8a11-e1af8f919179",
                     "role",
@@ -4188,12 +4263,11 @@
                 "header": [
                   {
                     "key": "Authorization",
-                    "value": "Bearer {{userAccessToken}}",
-                    "type": "text"
+                    "value": "Bearer {{userAccessToken}}"
                   }
                 ],
                 "url": {
-                  "raw": "{{baseUrl}}/api/principal/context-grants/group/f9c4037d-9c8d-40b0-a310-5bd46e49118f/dataset/58a99483-1a50-45a7-b8da-6c036b4235ad/role/dg_ds-browse",
+                  "raw": "{{baseUrl}}/api/principal/context-grants/group/3176f15c-b0f1-4197-9549-0fc21750274a/dataset/a36dde9d-7f95-40ff-8a9b-f687d0a72318/role/dg_ds-download",
                   "host": [
                     "{{baseUrl}}"
                   ],
@@ -4202,11 +4276,11 @@
                     "principal",
                     "context-grants",
                     "group",
-                    "f9c4037d-9c8d-40b0-a310-5bd46e49118f",
+                    "3176f15c-b0f1-4197-9549-0fc21750274a",
                     "dataset",
-                    "58a99483-1a50-45a7-b8da-6c036b4235ad",
+                    "a36dde9d-7f95-40ff-8a9b-f687d0a72318",
                     "role",
-                    "dg_ds-browse"
+                    "dg_ds-download"
                   ]
                 }
               },
@@ -4317,7 +4391,7 @@
                   }
                 ],
                 "url": {
-                  "raw": "{{baseUrl}}/api/principal/context-grants/group/f9c4037d-9c8d-40b0-a310-5bd46e49118f/collection/d30d5eae-013c-4c03-908f-6a0c3db0a3d2/role/dg_col-browse",
+                  "raw": "{{baseUrl}}/api/principal/context-grants/group/5d995728-d2e5-4d40-8d3b-a6aa4ce0a6f1/collection/ee4355f0-5f6b-4406-a35c-287bcc5bd0ff/role/dg_col-browse",
                   "host": [
                     "{{baseUrl}}"
                   ],
@@ -4326,9 +4400,9 @@
                     "principal",
                     "context-grants",
                     "group",
-                    "f9c4037d-9c8d-40b0-a310-5bd46e49118f",
+                    "5d995728-d2e5-4d40-8d3b-a6aa4ce0a6f1",
                     "collection",
-                    "d30d5eae-013c-4c03-908f-6a0c3db0a3d2",
+                    "ee4355f0-5f6b-4406-a35c-287bcc5bd0ff",
                     "role",
                     "dg_col-browse"
                   ]
@@ -4410,8 +4484,7 @@
                 "header": [
                   {
                     "key": "Authorization",
-                    "value": "Bearer {{userAccessToken}}",
-                    "type": "text"
+                    "value": "Bearer {{userAccessToken}}"
                   }
                 ],
                 "body": {
@@ -4420,14 +4493,9 @@
                     {
                       "key": "file1",
                       "type": "file",
-                      "uuid": "01f6a5d8-20d8-4b5f-89eb-d51b0102f3d4",
-                      "src": "/C:/Users/gpapanikos/Downloads/test1.csv"
-                    },
-                    {
-                      "key": "file2",
-                      "type": "file",
-                      "uuid": "9b796100-eeef-450b-9277-7caa7b189f31",
-                      "src": "/C:/Users/gpapanikos/Downloads/test2.csv"
+                      "src": [
+                        "/C:/Users/gpapanikos/Downloads/New folder (86)/test.csv"
+                      ]
                     }
                   ]
                 },
@@ -4527,7 +4595,7 @@
                   "raw": ""
                 },
                 "url": {
-                  "raw": "{{baseUrl}}/api/storage/browse/dataset/9b25bc46-8bd3-4f7f-94b4-52dbc38c130f",
+                  "raw": "{{baseUrl}}/api/storage/browse/dataset/b94c08ff-ec66-408c-bf3f-10de463dbb3c",
                   "host": [
                     "{{baseUrl}}"
                   ],
@@ -4536,7 +4604,7 @@
                     "storage",
                     "browse",
                     "dataset",
-                    "9b25bc46-8bd3-4f7f-94b4-52dbc38c130f"
+                    "b94c08ff-ec66-408c-bf3f-10de463dbb3c"
                   ]
                 }
               },
@@ -4595,7 +4663,7 @@
                 ],
                 "body": {
                   "mode": "raw",
-                  "raw": "{\r\n    \"DatasetIds\": [\"9b25bc46-8bd3-4f7f-94b4-52dbc38c130f\"],\r\n    \"Query\": \"I am a query\"\r\n}\r\n",
+                  "raw": "{\r\n    //\"DatasetIds\": [\"d84d1a2e-127d-4393-91d0-afb7e4fd9c68\"],\r\n    //\"DatasetIds\": [\"07382b91-5bc5-42f9-8391-33adc2460c19\",\"1f6fba0c-9aea-4345-b5a3-457c924f9e0c\",\"d5c34990-9acf-4349-91d4-924f58565922\",\"d84d1a2e-127d-4393-91d0-afb7e4fd9c68\"],\r\n    \"DatasetIds\": [\"d5c34990-9acf-4349-91d4-924f58565922\",\"d84d1a2e-127d-4393-91d0-afb7e4fd9c68\"],\r\n    //\"Query\": \"How has the perception of tea changed over time\",\r\n    \"Query\": \"explain the meaning of tea\",\r\n    \"IncludedFeatures\": null\r\n}\r\n",
                   "options": {
                     "raw": {
                       "language": "json"
@@ -4688,7 +4756,7 @@
                 ],
                 "body": {
                   "mode": "raw",
-                  "raw": "{\r\n    \"Ids\": [\"f10650a9-1366-46c2-829b-2eb07b2fa92f\"],\r\n    \"Project\": {\r\n        \"Fields\": [\"Id\"]\r\n    }\r\n}",
+                  "raw": "{\r\n    \"Ids\": [\"9a273707-b399-4a28-a5b3-2d2af3b21270\"],\r\n    \"Project\": {\r\n        \"Fields\": [\"Id\"]\r\n    }\r\n}",
                   "options": {
                     "raw": {
                       "language": "json"
@@ -4734,7 +4802,7 @@
                   }
                 },
                 "url": {
-                  "raw": "{{baseUrl}}/api/search/ad-hoc/f10650a9-1366-46c2-829b-2eb07b2fa92f?f=Id&f=AnalyticalPattern",
+                  "raw": "{{baseUrl}}/api/search/ad-hoc/9a273707-b399-4a28-a5b3-2d2af3b21270?f=Id&f=AnalyticalPattern",
                   "host": [
                     "{{baseUrl}}"
                   ],
@@ -4742,7 +4810,7 @@
                     "api",
                     "search",
                     "ad-hoc",
-                    "f10650a9-1366-46c2-829b-2eb07b2fa92f"
+                    "9a273707-b399-4a28-a5b3-2d2af3b21270"
                   ],
                   "query": [
                     {
@@ -4782,7 +4850,7 @@
                   }
                 },
                 "url": {
-                  "raw": "{{baseUrl}}/api/search/ad-hoc/3fddfe61-4b75-425d-947f-d8d7da8f1ba4/preview/100",
+                  "raw": "{{baseUrl}}/api/search/ad-hoc/9a273707-b399-4a28-a5b3-2d2af3b21270/preview/2",
                   "host": [
                     "{{baseUrl}}"
                   ],
@@ -4790,9 +4858,9 @@
                     "api",
                     "search",
                     "ad-hoc",
-                    "3fddfe61-4b75-425d-947f-d8d7da8f1ba4",
+                    "9a273707-b399-4a28-a5b3-2d2af3b21270",
                     "preview",
-                    "100"
+                    "2"
                   ]
                 }
               },
@@ -4822,7 +4890,7 @@
                   }
                 },
                 "url": {
-                  "raw": "{{baseUrl}}/api/storage/download/ad-hoc-query/3fddfe61-4b75-425d-947f-d8d7da8f1ba4",
+                  "raw": "{{baseUrl}}/api/storage/download/ad-hoc-query/9a273707-b399-4a28-a5b3-2d2af3b21270",
                   "host": [
                     "{{baseUrl}}"
                   ],
@@ -4831,11 +4899,253 @@
                     "storage",
                     "download",
                     "ad-hoc-query",
-                    "3fddfe61-4b75-425d-947f-d8d7da8f1ba4"
+                    "9a273707-b399-4a28-a5b3-2d2af3b21270"
                   ]
                 }
               },
               "response": []
+            }
+          ]
+        },
+        {
+          "name": "Process",
+          "item": [
+            {
+              "name": "Process Confiig - Get",
+              "protocolProfileBehavior": {
+                "disableBodyPruning": true
+              },
+              "request": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{userAccessToken}}"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": {
+                  "raw": "{{baseUrl}}/api/workflow-process/config",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "workflow-process",
+                    "config"
+                  ]
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "Process - Onboard",
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{userAccessToken}}"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\r\n    \"name\": \"dataset-test-A\",\r\n    \"Description\": \"dataset-test-A\",\r\n    \"License\": \"dataset-test-A\",\r\n    \"Url\": \"https://dataset-test-A.gr\",\r\n    \"Headline\": \"dataset-test-A\",\r\n    \"Keywords\": [\"dataset-test-A\"],\r\n    \"FieldOfScience\": [\"dataset-test-A\"],\r\n    \"Language\": [\"dataset-test-A\"],\r\n    \"Country\": [\"dataset-test-A\"],\r\n    \"DatePublished\": \"2025-10-22\",\r\n    \"CiteAs\": \"dataset-test-A\",\r\n    \"doi\": \"dataset-test-A\",\r\n    \"DataLocations\": [\r\n        {\r\n            \"Kind\": 0,\r\n            \"Location\": \"/s3/gw-service/dataset_upload/test.4472fdc0084d4c40adc48829ac844876.csv\"\r\n        }\r\n    ]\r\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": {
+                  "raw": "{{baseUrl}}/api/workflow-process/onboard?f=id&f=code&f=name&f=size&f=collections.id&f=collections.code&f=collections.name&f=collections.datasetCount&f=permissions.browseDataset&f=permissions.editDataset",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "workflow-process",
+                    "onboard"
+                  ],
+                  "query": [
+                    {
+                      "key": "f",
+                      "value": "id"
+                    },
+                    {
+                      "key": "f",
+                      "value": "code"
+                    },
+                    {
+                      "key": "f",
+                      "value": "name"
+                    },
+                    {
+                      "key": "f",
+                      "value": "size"
+                    },
+                    {
+                      "key": "f",
+                      "value": "collections.id"
+                    },
+                    {
+                      "key": "f",
+                      "value": "collections.code"
+                    },
+                    {
+                      "key": "f",
+                      "value": "collections.name"
+                    },
+                    {
+                      "key": "f",
+                      "value": "collections.datasetCount"
+                    },
+                    {
+                      "key": "f",
+                      "value": "permissions.browseDataset"
+                    },
+                    {
+                      "key": "f",
+                      "value": "permissions.editDataset"
+                    }
+                  ]
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "Process - Query",
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{userAccessToken}}"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\r\n    \"project\": { \r\n        \"fields\": [\"id\", \"ProcessId\", \"User.id\", \"User.name\", \"Dataset.id\", \"Dataset.name\", \"Status\", \"CreatedAt\", \"UpdatedAt\", \"Steps\" ] \r\n        // \"fields\": [\"id\", \"code\", \"name\", \"description\", \"license\", \"url\", \"version\", \"headline\", \"keywords\", \"fieldsOfScience\", \"language\", \"country\", \"datePublished\", \"size\", \"mimeType\", \"ArchivedAt\", \"ConformsTo\", \"CiteAs\", \"Doi\",\"collections.id\",\"collections.name\" ] \r\n    }, //, \"profileraw\"\r\n    \"page\":{\r\n        \"Offset\": 0,\r\n        \"Size\": 200\r\n    },\r\n    \"ids\": [\r\n       \"a3adafa9-3196-47ae-8a87-27a0c3f1d35a\"\r\n    ],\r\n    \"Order\":{\r\n        \"Items\": [\"-name\"]\r\n    },\r\n    \"Metadata\":{\r\n        \"CountAll\": true\r\n    }\r\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": {
+                  "raw": "{{baseUrl}}/api/workflow-process/query",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "workflow-process",
+                    "query"
+                  ]
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "Process Step - Query",
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{userAccessToken}}"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\r\n    \"project\": { \r\n        \"fields\": [\"id\", \"StepId\", \"WorkflowTaskInstanceDetails\", \"Status\", \"CreatedAt\", \"UpdatedAt\" ] \r\n        // \"fields\": [\"id\", \"code\", \"name\", \"description\", \"license\", \"url\", \"version\", \"headline\", \"keywords\", \"fieldsOfScience\", \"language\", \"country\", \"datePublished\", \"size\", \"mimeType\", \"ArchivedAt\", \"ConformsTo\", \"CiteAs\", \"Doi\",\"collections.id\",\"collections.name\" ] \r\n    }, //, \"profileraw\"\r\n    \"page\":{\r\n        \"Offset\": 0,\r\n        \"Size\": 200\r\n    },\r\n    \"ProcessIds\": [\"e203625a-74a2-41aa-9489-41b4469d17e2\"],\r\n    // \"ids\": [\r\n    //    \"e203625a-74a2-41aa-9489-41b4469d17e2\"\r\n    // ],\r\n    \"Order\":{\r\n        \"Items\": [\"-updatedAt\"]\r\n    },\r\n    \"Metadata\":{\r\n        \"CountAll\": true\r\n    }\r\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": {
+                  "raw": "{{baseUrl}}/api/workflow-process/step/query",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "workflow-process",
+                    "step",
+                    "query"
+                  ]
+                }
+              },
+              "response": [
+                {
+                  "name": "Process Step - Query",
+                  "originalRequest": {
+                    "method": "POST",
+                    "header": [
+                      {
+                        "key": "Authorization",
+                        "value": "Bearer {{userAccessToken}}"
+                      }
+                    ],
+                    "body": {
+                      "mode": "raw",
+                      "raw": "{\r\n    \"project\": { \r\n        \"fields\": [\"id\", \"StepId\", \"WorkflowTaskInstanceDetails\", \"Status\", \"CreatedAt\", \"UpdatedAt\" ] \r\n        // \"fields\": [\"id\", \"code\", \"name\", \"description\", \"license\", \"url\", \"version\", \"headline\", \"keywords\", \"fieldsOfScience\", \"language\", \"country\", \"datePublished\", \"size\", \"mimeType\", \"ArchivedAt\", \"ConformsTo\", \"CiteAs\", \"Doi\",\"collections.id\",\"collections.name\" ] \r\n    }, //, \"profileraw\"\r\n    \"page\":{\r\n        \"Offset\": 0,\r\n        \"Size\": 200\r\n    },\r\n    \"ProcessIds\": [\"e203625a-74a2-41aa-9489-41b4469d17e2\"],\r\n    // \"ids\": [\r\n    //    \"e203625a-74a2-41aa-9489-41b4469d17e2\"\r\n    // ],\r\n    \"Order\":{\r\n        \"Items\": [\"-updatedAt\"]\r\n    },\r\n    \"Metadata\":{\r\n        \"CountAll\": true\r\n    }\r\n}",
+                      "options": {
+                        "raw": {
+                          "language": "json"
+                        }
+                      }
+                    },
+                    "url": {
+                      "raw": "{{baseUrl}}/api/workflow-process/step/query",
+                      "host": [
+                        "{{baseUrl}}"
+                      ],
+                      "path": [
+                        "api",
+                        "workflow-process",
+                        "step",
+                        "query"
+                      ]
+                    }
+                  },
+                  "_postman_previewlanguage": "json",
+                  "header": [
+                    {
+                      "key": ":status",
+                      "value": "200"
+                    },
+                    {
+                      "key": "content-length",
+                      "value": "64606"
+                    },
+                    {
+                      "key": "content-type",
+                      "value": "application/json; charset=utf-8"
+                    },
+                    {
+                      "key": "date",
+                      "value": "Tue, 10 Nov 2026 16:41:13 GMT"
+                    },
+                    {
+                      "key": "server",
+                      "value": "Kestrel"
+                    }
+                  ],
+                  "cookie": [],
+                  "body": "{\n  \"items\": [\n    {\n      \"id\": \"9357689b-0de5-45b0-8ad5-41b59232f02b\",\n      \"stepId\": \"ed906ed4-5445-4df6-af9f-ffc4dde5300f\",\n      \"workflowTaskInstanceDetails\": \"{\\\"event\\\": \\\"execute\\\", \\\"dag_id\\\": \\\"CDD_INGEST\\\", \\\"task_id\\\": \\\"fetch_ingestion_file\\\", \\\"run_id\\\": \\\"f2301e33-a38f-4f1c-b14d-725e6e5ecaa0\\\", \\\"try_number\\\": 1, \\\"map_index\\\": -1, \\\"exception\\\": null, \\\"logs\\\": []}\\n{\\\"event\\\": \\\"success\\\", \\\"dag_id\\\": \\\"CDD_INGEST\\\", \\\"task_id\\\": \\\"fetch_ingestion_file\\\", \\\"run_id\\\": \\\"f2301e33-a38f-4f1c-b14d-725e6e5ecaa0\\\", \\\"try_number\\\": 1, \\\"map_index\\\": -1, \\\"exception\\\": null, \\\"logs\\\": [{\\\"level\\\": \\\"INFO\\\", \\\"dag_id\\\": \\\"CDD_INGEST\\\", \\\"run_id\\\": \\\"f2301e33-a38f-4f1c-b14d-725e6e5ecaa0\\\", \\\"message\\\": \\\"request url\\\", \\\"payload\\\": \\\"http://dg-dataset-profiler-api-service.athenarc.svc.cluster.local:8000/profiler/cdd_profile_path/35a40151-1d91-44f7-80f8-af5d4804ee11\\\", \\\"task_id\\\": \\\"fetch_ingestion_file\\\", \\\"sequence\\\": 1, \\\"map_index\\\": -1, \\\"timestamp\\\": \\\"2026-11-10T13:36:48.498409+00:00\\\", \\\"try_number\\\": 1, \\\"task_reschedule_count\\\": 0}, {\\\"level\\\": \\\"INFO\\\", \\\"dag_id\\\": \\\"CDD_INGEST\\\", \\\"run_id\\\": \\\"f2301e33-a38f-4f1c-b14d-725e6e5ecaa0\\\", \\\"message\\\": \\\"server response\\\", \\\"payload\\\": {\\\"cdd_profile_path\\\": \\\"/s3/cdd_profile/35a40151-1d91-44f7-80f8-af5d4804ee11.json\\\"}, \\\"task_id\\\": \\\"fetch_ingestion_file\\\", \\\"sequence\\\": 2, \\\"map_index\\\": -1, \\\"timestamp\\\": \\\"2026-11-10T13:36:48.537030+00:00\\\", \\\"try_number\\\": 1, \\\"task_reschedule_count\\\": 0}]}\\n{\\\"event\\\": \\\"execute\\\", \\\"dag_id\\\": \\\"CDD_INGEST\\\", \\\"task_id\\\": \\\"begin_ingestion\\\", \\\"run_id\\\": \\\"f2301e33-a38f-4f1c-b14d-725e6e5ecaa0\\\", \\\"try_number\\\": 1, \\\"map_index\\\": -1, \\\"exception\\\": null, \\\"logs\\\": []}\\n{\\\"event\\\": \\\"success\\\", \\\"dag_id\\\": \\\"CDD_INGEST\\\", \\\"task_id\\\": \\\"begin_ingestion\\\", \\\"run_id\\\": \\\"f2301e33-a38f-4f1c-b14d-725e6e5ecaa0\\\", \\\"try_number\\\": 1, \\\"map_index\\\": -1, \\\"exception\\\": null, \\\"logs\\\": [{\\\"level\\\": \\\"INFO\\\", \\\"dag_id\\\": \\\"CDD_INGEST\\\", \\\"run_id\\\": \\\"f2301e33-a38f-4f1c-b14d-725e6e5ecaa0\\\", \\\"message\\\": \\\"request url\\\", \\\"payload\\\": \\\"https://datagems-dev.scayle.es/cross-dataset-discovery/ingest/?path_to_profile=%2Fs3%2Fcdd_profile%2F35a40151-1d91-44f7-80f8-af5d4804ee11.json\\\", \\\"task_id\\\": \\\"begin_ingestion\\\", \\\"sequence\\\": 1, \\\"map_index\\\": -1, \\\"timestamp\\\": \\\"2026-11-10T13:37:14.045042+00:00\\\", \\\"try_number\\\": 1, \\\"task_reschedule_count\\\": 0}, {\\\"level\\\": \\\"INFO\\\", \\\"dag_id\\\": \\\"CDD_INGEST\\\", \\\"run_id\\\": \\\"f2301e33-a38f-4f1c-b14d-725e6e5ecaa0\\\", \\\"message\\\": \\\"server response\\\", \\\"payload\\\": {\\\"job_id\\\": \\\"82c962c1-6feb-4f93-8438-f087f92ef151\\\", \\\"status\\\": \\\"pending\\\", \\\"dataset_id\\\": \\\"35a40151-1d91-44f7-80f8-af5d4804ee11\\\"}, \\\"task_id\\\": \\\"begin_ingestion\\\", \\\"sequence\\\": 2, \\\"map_index\\\": -1, \\\"timestamp\\\": \\\"2026-11-10T13:37:14.717860+00:00\\\", \\\"try_number\\\": 1, \\\"task_reschedule_count\\\": 0}]}\\n{\\\"event\\\": \\\"execute\\\", \\\"dag_id\\\": \\\"CDD_INGEST\\\", \\\"task_id\\\": \\\"wait_for_completion\\\", \\\"run_id\\\": \\\"f2301e33-a38f-4f1c-b14d-725e6e5ecaa0\\\", \\\"try_number\\\": 1, \\\"map_index\\\": -1, \\\"exception\\\": null, \\\"logs\\\": []}\\n{\\\"event\\\": \\\"success\\\", \\\"dag_id\\\": \\\"CDD_INGEST\\\", \\\"task_id\\\": \\\"wait_for_completion\\\", \\\"run_id\\\": \\\"f2301e33-a38f-4f1c-b14d-725e6e5ecaa0\\\", \\\"try_number\\\": 1, \\\"map_index\\\": -1, \\\"exception\\\": null, \\\"logs\\\": [{\\\"level\\\": \\\"INFO\\\", \\\"dag_id\\\": \\\"CDD_INGEST\\\", \\\"run_id\\\": \\\"f2301e33-a38f-4f1c-b14d-725e6e5ecaa0\\\", \\\"message\\\": \\\"request url\\\", \\\"payload\\\": \\\"https://datagems-dev.scayle.es/cross-dataset-discovery/ingest/82c962c1-6feb-4f93-8438-f087f92ef151\\\", \\\"task_id\\\": \\\"wait_for_completion\\\", \\\"sequence\\\": 1, \\\"map_index\\\": -1, \\\"timestamp\\\": \\\"2026-11-10T13:37:39.733306+00:00\\\", \\\"try_number\\\": 1, \\\"task_reschedule_count\\\": 0}, {\\\"level\\\": \\\"INFO\\\", \\\"dag_id\\\": \\\"CDD_INGEST\\\", \\\"run_id\\\": \\\"f2301e33-a38f-4f1c-b14d-725e6e5ecaa0\\\", \\\"message\\\": \\\"server response\\\", \\\"payload\\\": {\\\"error\\\": null, \\\"job_id\\\": \\\"82c962c1-6feb-4f93-8438-f087f92ef151\\\", \\\"status\\\": \\\"completed\\\", \\\"replace\\\": false, \\\"dataset_id\\\": \\\"35a40151-1d91-44f7-80f8-af5d4804ee11\\\", \\\"started_at\\\": \\\"2026-11-10T13:37:14.437636Z\\\", \\\"finished_at\\\": \\\"2026-11-10T13:37:16.154428Z\\\", \\\"profile_path\\\": \\\"/s3/cdd_profile/35a40151-1d91-44f7-80f8-af5d4804ee11.json\\\", \\\"requested_by\\\": \\\"a35281e0-641e-41d9-b3ee-b94bf11d866f\\\", \\\"deleted_count\\\": null, \\\"items_indexed\\\": 52, \\\"items_submitted\\\": 52, \\\"points_in_qdrant\\\": 52}, \\\"task_id\\\": \\\"wait_for_completion\\\", \\\"sequence\\\": 2, \\\"map_index\\\": -1, \\\"timestamp\\\": \\\"2026-11-10T13:37:39.865263+00:00\\\", \\\"try_number\\\": 1, \\\"task_reschedule_count\\\": 0}]}\\n\",\n      \"status\": 2,\n      \"createdAt\": \"2026-11-10T13:08:52.626367Z\",\n      \"updatedAt\": \"2026-11-10T13:37:40.205985Z\"\n    },\n    {\n      \"id\": \"2bc0cff8-5679-4eb7-8dc6-4af9d9b0fdf6\",\n      \"stepId\": \"ebb8dffb-8f5f-447b-9986-8753ae8db398\",\n      \"workflowTaskInstanceDetails\": \"{\\\"event\\\": \\\"execute\\\", \\\"dag_id\\\": \\\"DATASET_RECOMMENDATION_REGISTERING\\\", \\\"task_id\\\": \\\"import_dataset\\\", \\\"run_id\\\": \\\"99a71085-c5ac-4c0a-a4ba-29b7195f94f4\\\", \\\"try_number\\\": 1, \\\"map_index\\\": -1, \\\"exception\\\": null, \\\"logs\\\": []}\\n{\\\"event\\\": \\\"success\\\", \\\"dag_id\\\": \\\"DATASET_RECOMMENDATION_REGISTERING\\\", \\\"task_id\\\": \\\"import_dataset\\\", \\\"run_id\\\": \\\"99a71085-c5ac-4c0a-a4ba-29b7195f94f4\\\", \\\"try_number\\\": 1, \\\"map_index\\\": -1, \\\"exception\\\": null, \\\"logs\\\": [{\\\"level\\\": \\\"INFO\\\", \\\"dag_id\\\": \\\"DATASET_RECOMMENDATION_REGISTERING\\\", \\\"run_id\\\": \\\"99a71085-c5ac-4c0a-a4ba-29b7195f94f4\\\", \\\"message\\\": \\\"Server response\\\", \\\"payload\\\": {\\\"status\\\": \\\"success\\\", \\\"message\\\": \\\"Dataset 35a40151-1d91-44f7-80f8-af5d4804ee11 successfully added and recommendations updated.\\\"}, \\\"task_id\\\": \\\"import_dataset\\\", \\\"sequence\\\": 1, \\\"map_index\\\": -1, \\\"timestamp\\\": \\\"2026-11-10T13:36:18.240550+00:00\\\", \\\"try_number\\\": 1, \\\"task_reschedule_count\\\": 0}]}\\n\",\n      \"status\": 2,\n      \"createdAt\": \"2026-11-10T13:08:52.626367Z\",\n      \"updatedAt\": \"2026-11-10T13:36:18.745009Z\"\n    },\n    {\n      \"id\": \"48bd5ed5-39e6-4d16-bc15-b1365f5c9382\",\n      \"stepId\": \"bc5ed9e1-ac8c-47b4-b986-7b28165bdc82\",\n      \"workflowTaskInstanceDetails\": \"{\\\"event\\\": \\\"execute\\\", \\\"dag_id\\\": \\\"DATASET_PACKAGING\\\", \\\"task_id\\\": \\\"import_dataset\\\", \\\"run_id\\\": \\\"71cc5ff0-d044-45c1-bfc1-50a08d552ed4\\\", \\\"try_number\\\": 1, \\\"map_index\\\": -1, \\\"exception\\\": null, \\\"logs\\\": []}\\n{\\\"event\\\": \\\"success\\\", \\\"dag_id\\\": \\\"DATASET_PACKAGING\\\", \\\"task_id\\\": \\\"import_dataset\\\", \\\"run_id\\\": \\\"71cc5ff0-d044-45c1-bfc1-50a08d552ed4\\\", \\\"try_number\\\": 1, \\\"map_index\\\": -1, \\\"exception\\\": null, \\\"logs\\\": [{\\\"level\\\": \\\"INFO\\\", \\\"dag_id\\\": \\\"DATASET_PACKAGING\\\", \\\"run_id\\\": \\\"71cc5ff0-d044-45c1-bfc1-50a08d552ed4\\\", \\\"message\\\": \\\"Server response\\\", \\\"payload\\\": {\\\"status\\\": \\\"ok\\\"}, \\\"task_id\\\": \\\"import_dataset\\\", \\\"sequence\\\": 1, \\\"map_index\\\": -1, \\\"timestamp\\\": \\\"2026-11-10T13:35:12.367913+00:00\\\", \\\"try_number\\\": 1, \\\"task_reschedule_count\\\": 0}]}\\n\",\n      \"status\": 2,\n      \"createdAt\": \"2026-11-10T13:08:52.626367Z\",\n      \"updatedAt\": \"2026-11-10T13:35:12.918348Z\"\n    },\n    {\n      \"id\": \"2e65ccb2-3991-464c-be5e-3aa757696502\",\n      \"stepId\": \"01f82bae-761b-47bd-9c61-641892cc0279\",\n      \"workflowTaskInstanceDetails\": \"{\\\"event\\\": \\\"execute\\\", \\\"dag_id\\\": \\\"DATASET_LINKING_REPORT\\\", \\\"task_id\\\": \\\"start_report_job\\\", \\\"run_id\\\": \\\"6a881b5d-e0ec-44ae-952f-ff148d40e2c3\\\", \\\"try_number\\\": 1, \\\"map_index\\\": -1, \\\"exception\\\": null, \\\"logs\\\": []}\\n{\\\"event\\\": \\\"success\\\", \\\"dag_id\\\": \\\"DATASET_LINKING_REPORT\\\", \\\"task_id\\\": \\\"start_report_job\\\", \\\"run_id\\\": \\\"6a881b5d-e0ec-44ae-952f-ff148d40e2c3\\\", \\\"try_number\\\": 1, \\\"map_index\\\": -1, \\\"exception\\\": null, \\\"logs\\\": [{\\\"level\\\": \\\"INFO\\\", \\\"dag_id\\\": \\\"DATASET_LINKING_REPORT\\\", \\\"run_id\\\": \\\"6a881b5d-e0ec-44ae-952f-ff148d40e2c3\\\", \\\"message\\\": \\\"payload\\\", \\\"payload\\\": {\\\"keyword_method\\\": \\\"jaccard\\\"}, \\\"task_id\\\": \\\"start_report_job\\\", \\\"sequence\\\": 1, \\\"map_index\\\": -1, \\\"timestamp\\\": \\\"2026-11-10T13:26:17.364346+00:00\\\", \\\"try_number\\\": 1, \\\"task_reschedule_count\\\": 0}, {\\\"level\\\": \\\"INFO\\\", \\\"dag_id\\\": \\\"DATASET_LINKING_REPORT\\\", \\\"run_id\\\": \\\"6a881b5d-e0ec-44ae-952f-ff148d40e2c3\\\", \\\"message\\\": \\\"Server response\\\", \\\"payload\\\": {\\\"job_id\\\": \\\"0a3b00a8-9c5b-4f3d-a864-5e3d330f5d0f\\\", \\\"status\\\": \\\"queued\\\"}, \\\"task_id\\\": \\\"start_report_job\\\", \\\"sequence\\\": 2, \\\"map_index\\\": -1, \\\"timestamp\\\": \\\"2026-11-10T13:26:17.585626+00:00\\\", \\\"try_number\\\": 1, \\\"task_reschedule_count\\\": 0}]}\\n{\\\"event\\\": \\\"execute\\\", \\\"dag_id\\\": \\\"DATASET_LINKING_REPORT\\\", \\\"task_id\\\": \\\"wait_to_complete_report\\\", \\\"run_id\\\": \\\"6a881b5d-e0ec-44ae-952f-ff148d40e2c3\\\", \\\"try_number\\\": 1, \\\"map_index\\\": -1, \\\"exception\\\": null, \\\"logs\\\": []}\\n{\\\"event\\\": \\\"execute\\\", \\\"dag_id\\\": \\\"DATASET_LINKING_REPORT\\\", \\\"task_id\\\": \\\"wait_to_complete_report\\\", \\\"run_id\\\": \\\"6a881b5d-e0ec-44ae-952f-ff148d40e2c3\\\", \\\"try_number\\\": 1, \\\"map_index\\\": -1, \\\"exception\\\": null, \\\"logs\\\": []}\\n{\\\"event\\\": \\\"execute\\\", \\\"dag_id\\\": \\\"DATASET_LINKING_REPORT\\\", \\\"task_id\\\": \\\"wait_to_complete_report\\\", \\\"run_id\\\": \\\"6a881b5d-e0ec-44ae-952f-ff148d40e2c3\\\", \\\"try_number\\\": 1, \\\"map_index\\\": -1, \\\"exception\\\": null, \\\"logs\\\": []}\\n{\\\"event\\\": \\\"execute\\\", \\\"dag_id\\\": \\\"DATASET_LINKING_REPORT\\\", \\\"task_id\\\": \\\"wait_to_complete_report\\\", \\\"run_id\\\": \\\"6a881b5d-e0ec-44ae-952f-ff148d40e2c3\\\", \\\"try_number\\\": 1, \\\"map_index\\\": -1, \\\"exception\\\": null, \\\"logs\\\": []}\\n{\\\"event\\\": \\\"execute\\\", \\\"dag_id\\\": \\\"DATASET_LINKING_REPORT\\\", \\\"task_id\\\": \\\"wait_to_complete_report\\\", \\\"run_id\\\": \\\"6a881b5d-e0ec-44ae-952f-ff148d40e2c3\\\", \\\"try_number\\\": 1, \\\"map_index\\\": -1, \\\"exception\\\": null, \\\"logs\\\": []}\\n{\\\"event\\\": \\\"execute\\\", \\\"dag_id\\\": \\\"DATASET_LINKING_REPORT\\\", \\\"task_id\\\": \\\"wait_to_complete_report\\\", \\\"run_id\\\": \\\"6a881b5d-e0ec-44ae-952f-ff148d40e2c3\\\", \\\"try_number\\\": 1, \\\"map_index\\\": -1, \\\"exception\\\": null, \\\"logs\\\": []}\\n{\\\"event\\\": \\\"execute\\\", \\\"dag_id\\\": \\\"DATASET_LINKING_REPORT\\\", \\\"task_id\\\": \\\"wait_to_complete_report\\\", \\\"run_id\\\": \\\"6a881b5d-e0ec-44ae-952f-ff148d40e2c3\\\", \\\"try_number\\\": 1, \\\"map_index\\\": -1, \\\"exception\\\": null, \\\"logs\\\": []}\\n{\\\"event\\\": \\\"execute\\\", \\\"dag_id\\\": \\\"DATASET_LINKING_REPORT\\\", \\\"task_id\\\": \\\"wait_to_complete_report\\\", \\\"run_id\\\": \\\"6a881b5d-e0ec-44ae-952f-ff148d40e2c3\\\", \\\"try_number\\\": 1, \\\"map_index\\\": -1, \\\"exception\\\": null, \\\"logs\\\": []}\\n{\\\"event\\\": \\\"execute\\\", \\\"dag_id\\\": \\\"DATASET_LINKING_REPORT\\\", \\\"task_id\\\": \\\"wait_to_complete_report\\\", \\\"run_id\\\": \\\"6a881b5d-e0ec-44ae-952f-ff148d40e2c3\\\", \\\"try_number\\\": 1, \\\"map_index\\\": -1, \\\"exception\\\": null, \\\"logs\\\": []}\\n{\\\"event\\\": \\\"execute\\\", \\\"dag_id\\\": \\\"DATASET_LINKING_REPORT\\\", \\\"task_id\\\": \\\"wait_to_complete_report\\\", \\\"run_id\\\": \\\"6a881b5d-e0ec-44ae-952f-ff148d40e2c3\\\", \\\"try_number\\\": 1, \\\"map_index\\\": -1, \\\"exception\\\": null, \\\"logs\\\": []}\\n{\\\"event\\\": \\\"execute\\\", \\\"dag_id\\\": \\\"DATASET_LINKING_REPORT\\\", \\\"task_id\\\": \\\"wait_to_complete_report\\\", \\\"run_id\\\": \\\"6a881b5d-e0ec-44ae-952f-ff148d40e2c3\\\", \\\"try_number\\\": 1, \\\"map_index\\\": -1, \\\"exception\\\": null, \\\"logs\\\": []}\\n{\\\"event\\\": \\\"success\\\", \\\"dag_id\\\": \\\"DATASET_LINKING_REPORT\\\", \\\"task_id\\\": \\\"wait_to_complete_report\\\", \\\"run_id\\\": \\\"6a881b5d-e0ec-44ae-952f-ff148d40e2c3\\\", \\\"try_number\\\": 1, \\\"map_index\\\": -1, \\\"exception\\\": null, \\\"logs\\\": [{\\\"level\\\": \\\"INFO\\\", \\\"dag_id\\\": \\\"DATASET_LINKING_REPORT\\\", \\\"run_id\\\": \\\"6a881b5d-e0ec-44ae-952f-ff148d40e2c3\\\", \\\"message\\\": \\\"Profile 0a3b00a8-9c5b-4f3d-a864-5e3d330f5d0f status\\\", \\\"payload\\\": \\\"DatasetLinkingStatus.COMPLETED\\\", \\\"task_id\\\": \\\"wait_to_complete_report\\\", \\\"sequence\\\": 1, \\\"map_index\\\": -1, \\\"timestamp\\\": \\\"2026-11-10T13:34:26.969506+00:00\\\", \\\"try_number\\\": 1, \\\"task_reschedule_count\\\": 10}]}\\n\",\n      \"status\": 2,\n      \"createdAt\": \"2026-11-10T13:08:52.626367Z\",\n      \"updatedAt\": \"2026-11-10T13:34:27.338515Z\"\n    },\n    {\n      \"id\": \"51699974-9101-4a16-a4fd-0b39dcf7b103\",\n      \"stepId\": \"7d115bb4-21f2-4c70-af08-1cc066aeb033\",\n      \"workflowTaskInstanceDetails\": \"{\\\"event\\\": \\\"execute\\\", \\\"dag_id\\\": \\\"DATASET_PROFILING\\\", \\\"task_id\\\": \\\"trigger_profile\\\", \\\"run_id\\\": \\\"19fbe01c-cad4-447c-bf0d-13dcf8cbbcf2\\\", \\\"try_number\\\": 1, \\\"map_index\\\": -1, \\\"exception\\\": null, \\\"logs\\\": []}\\n{\\\"event\\\": \\\"success\\\", \\\"dag_id\\\": \\\"DATASET_PROFILING\\\", \\\"task_id\\\": \\\"trigger_profile\\\", \\\"run_id\\\": \\\"19fbe01c-cad4-447c-bf0d-13dcf8cbbcf2\\\", \\\"try_number\\\": 1, \\\"map_index\\\": -1, \\\"exception\\\": null, \\\"logs\\\": [{\\\"level\\\": \\\"INFO\\\", \\\"dag_id\\\": \\\"DATASET_PROFILING\\\", \\\"run_id\\\": \\\"19fbe01c-cad4-447c-bf0d-13dcf8cbbcf2\\\", \\\"message\\\": \\\"payload\\\", \\\"payload\\\": {\\\"only_light_profile\\\": false, \\\"profile_specification\\\": {\\\"id\\\": \\\"35a40151-1d91-44f7-80f8-af5d4804ee11\\\", \\\"name\\\": \\\"How to Publish FAIR Data\\\", \\\"cite_as\\\": \\\"Flamia Azevedo, Beatriz; Britto, Raphael; Vaz, Clara; Pais, Clarisse; Pereira, A. I.  2026, \\\\\\\"How to Publish FAIR Data\\\\\\\", https://doi.org/10.34620/DADOSIPB/9G8NPS, Universidade Polit\\\\u00e9cnica de Bragan\\\\u00e7a.\\\", \\\"country\\\": \\\"Portugal\\\", \\\"license\\\": \\\"QPL-1.0\\\", \\\"headline\\\": \\\"Good praction involving data publication\\\", \\\"keywords\\\": [\\\"dataset\\\", \\\"FAIR principles\\\", \\\"repositories\\\", \\\"good practices\\\"], \\\"languages\\\": [\\\"English\\\"], \\\"description\\\": \\\"This document provides practical guidance for publishing research data in full alignment with the FAIR principles. We examine key considerations across the entire data lifecycle\\\\u2014before, during, and after publication\\\\u2014focusing on data preparation, metadata enrichment, persistent identification, repository selection, interoperability, licensing, and provenance tracking.\\\", \\\"uploaded_by\\\": \\\"b84c14a5-2a3c-4d52-86e4-db0523e934b1\\\", \\\"published_url\\\": \\\"https://doi.org/10.34620/DADOSIPB/9G8NPS\\\", \\\"date_published\\\": \\\"2026-11-10\\\", \\\"data_connectors\\\": [{\\\"type\\\": \\\"RawDataPath\\\", \\\"dataset_id\\\": \\\"35a40151-1d91-44f7-80f8-af5d4804ee11\\\"}], \\\"fields_of_science\\\": [\\\"2.11\\\"]}}, \\\"task_id\\\": \\\"trigger_profile\\\", \\\"sequence\\\": 1, \\\"map_index\\\": -1, \\\"timestamp\\\": \\\"2026-11-10T13:18:08.469224+00:00\\\", \\\"try_number\\\": 1, \\\"task_reschedule_count\\\": 0}, {\\\"level\\\": \\\"INFO\\\", \\\"dag_id\\\": \\\"DATASET_PROFILING\\\", \\\"run_id\\\": \\\"19fbe01c-cad4-447c-bf0d-13dcf8cbbcf2\\\", \\\"message\\\": \\\"Server response\\\", \\\"payload\\\": {\\\"job_id\\\": \\\"c2ffeb23-a346-4535-b3cb-f590e13f5482\\\", \\\"status\\\": \\\"Job submitted\\\"}, \\\"task_id\\\": \\\"trigger_profile\\\", \\\"sequence\\\": 2, \\\"map_index\\\": -1, \\\"timestamp\\\": \\\"2026-11-10T13:18:08.523932+00:00\\\", \\\"try_number\\\": 1, \\\"task_reschedule_count\\\": 0}]}\\n{\\\"event\\\": \\\"execute\\\", \\\"dag_id\\\": \\\"DATASET_PROFILING\\\", \\\"task_id\\\": \\\"wait_to_complete_profiling\\\", \\\"run_id\\\": \\\"19fbe01c-cad4-447c-bf0d-13dcf8cbbcf2\\\", \\\"try_number\\\": 1, \\\"map_index\\\": -1, \\\"exception\\\": null, \\\"logs\\\": []}\\n{\\\"event\\\": \\\"execute\\\", \\\"dag_id\\\": \\\"DATASET_PROFILING\\\", \\\"task_id\\\": \\\"wait_to_complete_profiling\\\", \\\"run_id\\\": \\\"19fbe01c-cad4-447c-bf0d-13dcf8cbbcf2\\\", \\\"try_number\\\": 1, \\\"map_index\\\": -1, \\\"exception\\\": null, \\\"logs\\\": []}\\n{\\\"event\\\": \\\"success\\\", \\\"dag_id\\\": \\\"DATASET_PROFILING\\\", \\\"task_id\\\": \\\"wait_to_complete_profiling\\\", \\\"run_id\\\": \\\"19fbe01c-cad4-447c-bf0d-13dcf8cbbcf2\\\", \\\"try_number\\\": 1, \\\"map_index\\\": -1, \\\"exception\\\": null, \\\"logs\\\": [{\\\"level\\\": \\\"INFO\\\", \\\"dag_id\\\": \\\"DATASET_PROFILING\\\", \\\"run_id\\\": \\\"19fbe01c-cad4-447c-bf0d-13dcf8cbbcf2\\\", \\\"message\\\": \\\"Profile c2ffeb23-a346-4535-b3cb-f590e13f5482 status\\\", \\\"payload\\\": \\\"ProfileStatus.HEAVY_PROFILE_READY\\\", \\\"task_id\\\": \\\"wait_to_complete_profiling\\\", \\\"sequence\\\": 1, \\\"map_index\\\": -1, \\\"timestamp\\\": \\\"2026-11-10T13:21:50.593031+00:00\\\", \\\"try_number\\\": 1, \\\"task_reschedule_count\\\": 1}]}\\n{\\\"event\\\": \\\"execute\\\", \\\"dag_id\\\": \\\"DATASET_PROFILING\\\", \\\"task_id\\\": \\\"fetch_ready_profile\\\", \\\"run_id\\\": \\\"19fbe01c-cad4-447c-bf0d-13dcf8cbbcf2\\\", \\\"try_number\\\": 1, \\\"map_index\\\": -1, \\\"exception\\\": null, \\\"logs\\\": []}\\n{\\\"event\\\": \\\"success\\\", \\\"dag_id\\\": \\\"DATASET_PROFILING\\\", \\\"task_id\\\": \\\"fetch_ready_profile\\\", \\\"run_id\\\": \\\"19fbe01c-cad4-447c-bf0d-13dcf8cbbcf2\\\", \\\"try_number\\\": 1, \\\"map_index\\\": -1, \\\"exception\\\": null, \\\"logs\\\": [{\\\"level\\\": \\\"INFO\\\", \\\"dag_id\\\": \\\"DATASET_PROFILING\\\", \\\"run_id\\\": \\\"19fbe01c-cad4-447c-bf0d-13dcf8cbbcf2\\\", \\\"message\\\": \\\"server response\\\", \\\"payload\\\": {\\\"cdd_profile\\\": {\\\"path\\\": \\\"/s3/cdd_profile/35a40151-1d91-44f7-80f8-af5d4804ee11.json\\\"}, \\\"moma_profile_heavy\\\": {\\\"@id\\\": \\\"35a40151-1d91-44f7-80f8-af5d4804ee11\\\", \\\"doi\\\": \\\"\\\", \\\"url\\\": \\\"https://doi.org/10.34620/DADOSIPB/9G8NPS\\\", \\\"name\\\": \\\"How to Publish FAIR Data\\\", \\\"@type\\\": \\\"sc:Dataset\\\", \\\"access\\\": \\\"\\\", \\\"citeAs\\\": \\\"Flamia Azevedo, Beatriz; Britto, Raphael; Vaz, Clara; Pais, Clarisse; Pereira, A. I.  2026, \\\\\\\"How to Publish FAIR Data\\\\\\\", https://doi.org/10.34620/DADOSIPB/9G8NPS, Universidade Polit\\\\u00e9cnica de Bragan\\\\u00e7a.\\\", \\\"status\\\": \\\"loaded\\\", \\\"country\\\": \\\"Portugal\\\", \\\"license\\\": \\\"QPL-1.0\\\", \\\"version\\\": \\\"\\\", \\\"@context\\\": {\\\"cr\\\": \\\"http://mlcommons.org/croissant/\\\", \\\"dg\\\": \\\"https://datagems.eu/ns/\\\", \\\"sc\\\": \\\"https://schema.org/\\\", \\\"wd\\\": \\\"https://www.wikidata.org/wiki/\\\", \\\"dct\\\": \\\"http://purl.org/dc/terms/\\\", \\\"doi\\\": \\\"dg:doi\\\", \\\"key\\\": \\\"cr:key\\\", \\\"max\\\": \\\"dg:max\\\", \\\"md5\\\": \\\"cr:md5\\\", \\\"min\\\": \\\"dg:min\\\", \\\"rai\\\": \\\"http://mlcommons.org/croissant/RAI/\\\", \\\"data\\\": {\\\"@id\\\": \\\"cr:data\\\", \\\"@type\\\": \\\"@json\\\"}, \\\"mean\\\": \\\"dg:mean\\\", \\\"path\\\": \\\"cr:path\\\", \\\"@base\\\": \\\"https://datagems.eu/id/\\\", \\\"field\\\": \\\"cr:field\\\", \\\"range\\\": \\\"dg:range\\\", \\\"regex\\\": \\\"cr:regex\\\", \\\"@vocab\\\": \\\"https://schema.org/\\\", \\\"access\\\": \\\"dg:access\\\", \\\"citeAs\\\": \\\"cr:citeAs\\\", \\\"column\\\": \\\"cr:column\\\", \\\"format\\\": \\\"cr:format\\\", \\\"median\\\": \\\"dg:median\\\", \\\"sample\\\": \\\"dg:sample\\\", \\\"source\\\": \\\"cr:source\\\", \\\"status\\\": \\\"dg:status\\\", \\\"country\\\": \\\"dg:country\\\", \\\"extract\\\": \\\"cr:extract\\\", \\\"fileSet\\\": \\\"cr:fileSet\\\", \\\"replace\\\": \\\"cr:replace\\\", \\\"summary\\\": \\\"dg:summary\\\", \\\"dataType\\\": {\\\"@id\\\": \\\"cr:dataType\\\", \\\"@type\\\": \\\"@vocab\\\"}, \\\"examples\\\": \\\"cr:examples\\\", \\\"includes\\\": \\\"cr:includes\\\", \\\"jsonPath\\\": \\\"cr:jsonPath\\\", \\\"maxDepth\\\": \\\"dg:maxDepth\\\", \\\"numLines\\\": \\\"dg:numLines\\\", \\\"numWords\\\": \\\"dg:numWords\\\", \\\"repeated\\\": \\\"cr:repeated\\\", \\\"rowCount\\\": \\\"dg:rowCount\\\", \\\"subField\\\": \\\"cr:subField\\\", \\\"variance\\\": \\\"dg:variance\\\", \\\"@language\\\": \\\"en\\\", \\\"histogram\\\": \\\"dg:histogram\\\", \\\"jsonShape\\\": \\\"dg:jsonShape\\\", \\\"jsonTypes\\\": \\\"dg:jsonTypes\\\", \\\"recordSet\\\": \\\"cr:recordSet\\\", \\\"separator\\\": \\\"cr:separator\\\", \\\"topValues\\\": \\\"dg:topValues\\\", \\\"transform\\\": \\\"cr:transform\\\", \\\"conformsTo\\\": \\\"dct:conformsTo\\\", \\\"fileObject\\\": \\\"cr:fileObject\\\", \\\"pagesCount\\\": \\\"dg:pagesCount\\\", \\\"recordPath\\\": \\\"dg:recordPath\\\", \\\"references\\\": \\\"cr:references\\\", \\\"statistics\\\": \\\"dg:statistics\\\", \\\"uploadedBy\\\": \\\"dg:uploadedBy\\\", \\\"containedIn\\\": \\\"cr:containedIn\\\", \\\"dataQuality\\\": {\\\"@id\\\": \\\"dg:hasDataQuality\\\", \\\"@type\\\": \\\"@json\\\"}, \\\"generatedAt\\\": \\\"dg:generatedAt\\\", \\\"parentField\\\": \\\"cr:parentField\\\", \\\"recordCount\\\": \\\"dg:recordCount\\\", \\\"uniqueCount\\\": \\\"dg:uniqueCount\\\", \\\"creationDate\\\": \\\"dg:creationDate\\\", \\\"fileProperty\\\": \\\"cr:fileProperty\\\", \\\"missingCount\\\": \\\"dg:missingCount\\\", \\\"percentile05\\\": \\\"dg:percentile05\\\", \\\"percentile95\\\": \\\"dg:percentile95\\\", \\\"semanticType\\\": \\\"dg:semanticType\\\", \\\"isLiveDataset\\\": \\\"cr:isLiveDataset\\\", \\\"numCharacters\\\": \\\"dg:numCharacters\\\", \\\"numParagraphs\\\": \\\"dg:numParagraphs\\\", \\\"fieldOfScience\\\": \\\"dg:fieldOfScience\\\", \\\"modificationDate\\\": \\\"dg:modificationDate\\\", \\\"avgSentenceLength\\\": \\\"dg:avgSentenceLength\\\", \\\"missingPercentage\\\": \\\"dg:missingPercentage\\\", \\\"standardDeviation\\\": \\\"dg:standardDeviation\\\", \\\"fleschKincaidGrade\\\": \\\"dg:fleschKincaidGrade\\\", \\\"schemaConsistencyPercentage\\\": \\\"dg:schemaConsistencyPercentage\\\"}, \\\"headline\\\": \\\"Good praction involving data publication\\\", \\\"keywords\\\": [\\\"dataset\\\", \\\"FAIR principles\\\", \\\"repositories\\\", \\\"good practices\\\"], \\\"recordSet\\\": [{\\\"@id\\\": \\\"c5e173a2-ff01-4e61-8fd7-8306f7af9c83\\\", \\\"name\\\": \\\"WritePaper_FAIR_DataGEMS_ (2).b1d6c1c46f8b49b39e55bc3ab47d0ec6.559d5da8-07cd-4a46-b9a6-834ae265f525.pdf\\\", \\\"@type\\\": \\\"cr:RecordSet\\\", \\\"field\\\": [], \\\"title\\\": \\\"\\\", \\\"author\\\": \\\"\\\", \\\"source\\\": {\\\"@id\\\": \\\"388bc653-f49c-4f57-aaa6-1eaede070fe2\\\", \\\"@type\\\": \\\"cr:FileObject\\\"}, \\\"creator\\\": \\\"LaTeX with hyperref\\\", \\\"subject\\\": \\\"\\\", \\\"summary\\\": \\\"This document provides practical guidance for publishing research data in alignment with the FAIR principles\\\\u2014Findable, Accessible, Interoperable, and Reusable\\\\u2014within the Open Science framework. It explains why data publication supports transparency, reproducibility, and reuse, and outlines good practices across the data lifecycle, including README files, metadata, recommended data formats, data quality checks, controlled vocabularies, anonymization, persistent identifiers, data protection, licensing, and supplementary documentation. It also discusses repository selection and illustrates deposit and search workflows using the UCI Machine Learning Repository, Zenodo, and the Bragan\\\\u00e7a Polytechnic University institutional repository. The goal is to help researchers transform raw datasets into trustworthy, persistent, discoverable, and reusable digital research objects for both human and machine use.\\\", \\\"keywords\\\": [\\\"FAIR data\\\", \\\"Open Science\\\", \\\"research data publication\\\", \\\"metadata\\\", \\\"data repositories\\\", \\\"persistent identifiers\\\", \\\"data licensing\\\", \\\"anonymization\\\"], \\\"producer\\\": \\\"pdfTeX-1.40.29\\\", \\\"pagesCount\\\": 15, \\\"creationDate\\\": \\\"D:20261110115342Z\\\", \\\"modificationDate\\\": \\\"D:20261110115342Z\\\"}], \\\"archivedAt\\\": \\\"/s3/dataset/35a40151-1d91-44f7-80f8-af5d4804ee11\\\", \\\"conformsTo\\\": \\\"\\\", \\\"inLanguage\\\": [\\\"English\\\"], \\\"uploadedBy\\\": \\\"b84c14a5-2a3c-4d52-86e4-db0523e934b1\\\", \\\"description\\\": \\\"This document provides practical guidance for publishing research data in full alignment with the FAIR principles. We examine key considerations across the entire data lifecycle\\\\u2014before, during, and after publication\\\\u2014focusing on data preparation, metadata enrichment, persistent identification, repository selection, interoperability, licensing, and provenance tracking.\\\", \\\"distribution\\\": [{\\\"@id\\\": \\\"388bc653-f49c-4f57-aaa6-1eaede070fe2\\\", \\\"name\\\": \\\"WritePaper_FAIR_DataGEMS_ (2).b1d6c1c46f8b49b39e55bc3ab47d0ec6.559d5da8-07cd-4a46-b9a6-834ae265f525.pdf\\\", \\\"@type\\\": \\\"cr:FileObject\\\", \\\"sha256\\\": \\\"f968b0e305600a91c530f12511897662355e8037189575ee044d772fa65df835\\\", \\\"contentUrl\\\": \\\"/s3/dataset/35a40151-1d91-44f7-80f8-af5d4804ee11/WritePaper_FAIR_DataGEMS_ (2).b1d6c1c46f8b49b39e55bc3ab47d0ec6.559d5da8-07cd-4a46-b9a6-834ae265f525.pdf\\\", \\\"contentSize\\\": \\\"2510843 B\\\", \\\"description\\\": \\\"\\\", \\\"encodingFormat\\\": \\\"application/pdf\\\"}], \\\"datePublished\\\": \\\"2026-11-10\\\", \\\"fieldOfScience\\\": [\\\"2.11\\\"]}, \\\"moma_profile_light\\\": {\\\"@id\\\": \\\"35a40151-1d91-44f7-80f8-af5d4804ee11\\\", \\\"doi\\\": \\\"\\\", \\\"url\\\": \\\"https://doi.org/10.34620/DADOSIPB/9G8NPS\\\", \\\"name\\\": \\\"How to Publish FAIR Data\\\", \\\"@type\\\": \\\"sc:Dataset\\\", \\\"access\\\": \\\"\\\", \\\"citeAs\\\": \\\"Flamia Azevedo, Beatriz; Britto, Raphael; Vaz, Clara; Pais, Clarisse; Pereira, A. I.  2026, \\\\\\\"How to Publish FAIR Data\\\\\\\", https://doi.org/10.34620/DADOSIPB/9G8NPS, Universidade Polit\\\\u00e9cnica de Bragan\\\\u00e7a.\\\", \\\"status\\\": \\\"loaded\\\", \\\"country\\\": \\\"Portugal\\\", \\\"license\\\": \\\"QPL-1.0\\\", \\\"version\\\": \\\"\\\", \\\"@context\\\": {\\\"cr\\\": \\\"http://mlcommons.org/croissant/\\\", \\\"dg\\\": \\\"https://datagems.eu/ns/\\\", \\\"sc\\\": \\\"https://schema.org/\\\", \\\"wd\\\": \\\"https://www.wikidata.org/wiki/\\\", \\\"dct\\\": \\\"http://purl.org/dc/terms/\\\", \\\"doi\\\": \\\"dg:doi\\\", \\\"key\\\": \\\"cr:key\\\", \\\"max\\\": \\\"dg:max\\\", \\\"md5\\\": \\\"cr:md5\\\", \\\"min\\\": \\\"dg:min\\\", \\\"rai\\\": \\\"http://mlcommons.org/croissant/RAI/\\\", \\\"data\\\": {\\\"@id\\\": \\\"cr:data\\\", \\\"@type\\\": \\\"@json\\\"}, \\\"mean\\\": \\\"dg:mean\\\", \\\"path\\\": \\\"cr:path\\\", \\\"@base\\\": \\\"https://datagems.eu/id/\\\", \\\"field\\\": \\\"cr:field\\\", \\\"range\\\": \\\"dg:range\\\", \\\"regex\\\": \\\"cr:regex\\\", \\\"@vocab\\\": \\\"https://schema.org/\\\", \\\"access\\\": \\\"dg:access\\\", \\\"citeAs\\\": \\\"cr:citeAs\\\", \\\"column\\\": \\\"cr:column\\\", \\\"format\\\": \\\"cr:format\\\", \\\"median\\\": \\\"dg:median\\\", \\\"sample\\\": \\\"dg:sample\\\", \\\"source\\\": \\\"cr:source\\\", \\\"status\\\": \\\"dg:status\\\", \\\"country\\\": \\\"dg:country\\\", \\\"extract\\\": \\\"cr:extract\\\", \\\"fileSet\\\": \\\"cr:fileSet\\\", \\\"replace\\\": \\\"cr:replace\\\", \\\"summary\\\": \\\"dg:summary\\\", \\\"dataType\\\": {\\\"@id\\\": \\\"cr:dataType\\\", \\\"@type\\\": \\\"@vocab\\\"}, \\\"examples\\\": \\\"cr:examples\\\", \\\"includes\\\": \\\"cr:includes\\\", \\\"jsonPath\\\": \\\"cr:jsonPath\\\", \\\"maxDepth\\\": \\\"dg:maxDepth\\\", \\\"numLines\\\": \\\"dg:numLines\\\", \\\"numWords\\\": \\\"dg:numWords\\\", \\\"repeated\\\": \\\"cr:repeated\\\", \\\"rowCount\\\": \\\"dg:rowCount\\\", \\\"subField\\\": \\\"cr:subField\\\", \\\"variance\\\": \\\"dg:variance\\\", \\\"@language\\\": \\\"en\\\", \\\"histogram\\\": \\\"dg:histogram\\\", \\\"jsonShape\\\": \\\"dg:jsonShape\\\", \\\"jsonTypes\\\": \\\"dg:jsonTypes\\\", \\\"recordSet\\\": \\\"cr:recordSet\\\", \\\"separator\\\": \\\"cr:separator\\\", \\\"topValues\\\": \\\"dg:topValues\\\", \\\"transform\\\": \\\"cr:transform\\\", \\\"conformsTo\\\": \\\"dct:conformsTo\\\", \\\"fileObject\\\": \\\"cr:fileObject\\\", \\\"pagesCount\\\": \\\"dg:pagesCount\\\", \\\"recordPath\\\": \\\"dg:recordPath\\\", \\\"references\\\": \\\"cr:references\\\", \\\"statistics\\\": \\\"dg:statistics\\\", \\\"uploadedBy\\\": \\\"dg:uploadedBy\\\", \\\"containedIn\\\": \\\"cr:containedIn\\\", \\\"dataQuality\\\": {\\\"@id\\\": \\\"dg:hasDataQuality\\\", \\\"@type\\\": \\\"@json\\\"}, \\\"generatedAt\\\": \\\"dg:generatedAt\\\", \\\"parentField\\\": \\\"cr:parentField\\\", \\\"recordCount\\\": \\\"dg:recordCount\\\", \\\"uniqueCount\\\": \\\"dg:uniqueCount\\\", \\\"creationDate\\\": \\\"dg:creationDate\\\", \\\"fileProperty\\\": \\\"cr:fileProperty\\\", \\\"missingCount\\\": \\\"dg:missingCount\\\", \\\"percentile05\\\": \\\"dg:percentile05\\\", \\\"percentile95\\\": \\\"dg:percentile95\\\", \\\"semanticType\\\": \\\"dg:semanticType\\\", \\\"isLiveDataset\\\": \\\"cr:isLiveDataset\\\", \\\"numCharacters\\\": \\\"dg:numCharacters\\\", \\\"numParagraphs\\\": \\\"dg:numParagraphs\\\", \\\"fieldOfScience\\\": \\\"dg:fieldOfScience\\\", \\\"modificationDate\\\": \\\"dg:modificationDate\\\", \\\"avgSentenceLength\\\": \\\"dg:avgSentenceLength\\\", \\\"missingPercentage\\\": \\\"dg:missingPercentage\\\", \\\"standardDeviation\\\": \\\"dg:standardDeviation\\\", \\\"fleschKincaidGrade\\\": \\\"dg:fleschKincaidGrade\\\", \\\"schemaConsistencyPercentage\\\": \\\"dg:schemaConsistencyPercentage\\\"}, \\\"headline\\\": \\\"Good praction involving data publication\\\", \\\"keywords\\\": [\\\"dataset\\\", \\\"FAIR principles\\\", \\\"repositories\\\", \\\"good practices\\\"], \\\"archivedAt\\\": \\\"/s3/dataset/35a40151-1d91-44f7-80f8-af5d4804ee11\\\", \\\"conformsTo\\\": \\\"\\\", \\\"inLanguage\\\": [\\\"English\\\"], \\\"uploadedBy\\\": \\\"b84c14a5-2a3c-4d52-86e4-db0523e934b1\\\", \\\"description\\\": \\\"This document provides practical guidance for publishing research data in full alignment with the FAIR principles. We examine key considerations across the entire data lifecycle\\\\u2014before, during, and after publication\\\\u2014focusing on data preparation, metadata enrichment, persistent identification, repository selection, interoperability, licensing, and provenance tracking.\\\", \\\"distribution\\\": [{\\\"@id\\\": \\\"388bc653-f49c-4f57-aaa6-1eaede070fe2\\\", \\\"name\\\": \\\"WritePaper_FAIR_DataGEMS_ (2).b1d6c1c46f8b49b39e55bc3ab47d0ec6.559d5da8-07cd-4a46-b9a6-834ae265f525.pdf\\\", \\\"@type\\\": \\\"cr:FileObject\\\", \\\"sha256\\\": \\\"f968b0e305600a91c530f12511897662355e8037189575ee044d772fa65df835\\\", \\\"contentUrl\\\": \\\"/s3/dataset/35a40151-1d91-44f7-80f8-af5d4804ee11/WritePaper_FAIR_DataGEMS_ (2).b1d6c1c46f8b49b39e55bc3ab47d0ec6.559d5da8-07cd-4a46-b9a6-834ae265f525.pdf\\\", \\\"contentSize\\\": \\\"2510843 B\\\", \\\"description\\\": \\\"\\\", \\\"encodingFormat\\\": \\\"application/pdf\\\"}], \\\"datePublished\\\": \\\"2026-11-10\\\", \\\"fieldOfScience\\\": [\\\"2.11\\\"]}}, \\\"task_id\\\": \\\"fetch_ready_profile\\\", \\\"sequence\\\": 1, \\\"map_index\\\": -1, \\\"timestamp\\\": \\\"2026-11-10T13:23:35.255059+00:00\\\", \\\"try_number\\\": 1, \\\"task_reschedule_count\\\": 0}]}\\n{\\\"event\\\": \\\"execute\\\", \\\"dag_id\\\": \\\"DATASET_PROFILING\\\", \\\"task_id\\\": \\\"convert_Croissant_to_PG_JSON\\\", \\\"run_id\\\": \\\"19fbe01c-cad4-447c-bf0d-13dcf8cbbcf2\\\", \\\"try_number\\\": 1, \\\"map_index\\\": -1, \\\"exception\\\": null, \\\"logs\\\": []}\\n{\\\"event\\\": \\\"success\\\", \\\"dag_id\\\": \\\"DATASET_PROFILING\\\", \\\"task_id\\\": \\\"convert_Croissant_to_PG_JSON\\\", \\\"run_id\\\": \\\"19fbe01c-cad4-447c-bf0d-13dcf8cbbcf2\\\", \\\"try_number\\\": 1, \\\"map_index\\\": -1, \\\"exception\\\": null, \\\"logs\\\": [{\\\"level\\\": \\\"INFO\\\", \\\"dag_id\\\": \\\"DATASET_PROFILING\\\", \\\"run_id\\\": \\\"19fbe01c-cad4-447c-bf0d-13dcf8cbbcf2\\\", \\\"message\\\": \\\"payload\\\", \\\"payload\\\": {\\\"@id\\\": \\\"35a40151-1d91-44f7-80f8-af5d4804ee11\\\", \\\"doi\\\": \\\"\\\", \\\"url\\\": \\\"https://doi.org/10.34620/DADOSIPB/9G8NPS\\\", \\\"name\\\": \\\"How to Publish FAIR Data\\\", \\\"@type\\\": \\\"sc:Dataset\\\", \\\"access\\\": \\\"\\\", \\\"citeAs\\\": \\\"Flamia Azevedo, Beatriz; Britto, Raphael; Vaz, Clara; Pais, Clarisse; Pereira, A. I.  2026, \\\\\\\"How to Publish FAIR Data\\\\\\\", https://doi.org/10.34620/DADOSIPB/9G8NPS, Universidade Polit\\\\u00e9cnica de Bragan\\\\u00e7a.\\\", \\\"status\\\": \\\"loaded\\\", \\\"country\\\": \\\"Portugal\\\", \\\"license\\\": \\\"QPL-1.0\\\", \\\"version\\\": \\\"\\\", \\\"@context\\\": {\\\"cr\\\": \\\"http://mlcommons.org/croissant/\\\", \\\"dg\\\": \\\"https://datagems.eu/ns/\\\", \\\"sc\\\": \\\"https://schema.org/\\\", \\\"wd\\\": \\\"https://www.wikidata.org/wiki/\\\", \\\"dct\\\": \\\"http://purl.org/dc/terms/\\\", \\\"doi\\\": \\\"dg:doi\\\", \\\"key\\\": \\\"cr:key\\\", \\\"max\\\": \\\"dg:max\\\", \\\"md5\\\": \\\"cr:md5\\\", \\\"min\\\": \\\"dg:min\\\", \\\"rai\\\": \\\"http://mlcommons.org/croissant/RAI/\\\", \\\"data\\\": {\\\"@id\\\": \\\"cr:data\\\", \\\"@type\\\": \\\"@json\\\"}, \\\"mean\\\": \\\"dg:mean\\\", \\\"path\\\": \\\"cr:path\\\", \\\"@base\\\": \\\"https://datagems.eu/id/\\\", \\\"field\\\": \\\"cr:field\\\", \\\"range\\\": \\\"dg:range\\\", \\\"regex\\\": \\\"cr:regex\\\", \\\"@vocab\\\": \\\"https://schema.org/\\\", \\\"access\\\": \\\"dg:access\\\", \\\"citeAs\\\": \\\"cr:citeAs\\\", \\\"column\\\": \\\"cr:column\\\", \\\"format\\\": \\\"cr:format\\\", \\\"median\\\": \\\"dg:median\\\", \\\"sample\\\": \\\"dg:sample\\\", \\\"source\\\": \\\"cr:source\\\", \\\"status\\\": \\\"dg:status\\\", \\\"country\\\": \\\"dg:country\\\", \\\"extract\\\": \\\"cr:extract\\\", \\\"fileSet\\\": \\\"cr:fileSet\\\", \\\"replace\\\": \\\"cr:replace\\\", \\\"summary\\\": \\\"dg:summary\\\", \\\"dataType\\\": {\\\"@id\\\": \\\"cr:dataType\\\", \\\"@type\\\": \\\"@vocab\\\"}, \\\"examples\\\": \\\"cr:examples\\\", \\\"includes\\\": \\\"cr:includes\\\", \\\"jsonPath\\\": \\\"cr:jsonPath\\\", \\\"maxDepth\\\": \\\"dg:maxDepth\\\", \\\"numLines\\\": \\\"dg:numLines\\\", \\\"numWords\\\": \\\"dg:numWords\\\", \\\"repeated\\\": \\\"cr:repeated\\\", \\\"rowCount\\\": \\\"dg:rowCount\\\", \\\"subField\\\": \\\"cr:subField\\\", \\\"variance\\\": \\\"dg:variance\\\", \\\"@language\\\": \\\"en\\\", \\\"histogram\\\": \\\"dg:histogram\\\", \\\"jsonShape\\\": \\\"dg:jsonShape\\\", \\\"jsonTypes\\\": \\\"dg:jsonTypes\\\", \\\"recordSet\\\": \\\"cr:recordSet\\\", \\\"separator\\\": \\\"cr:separator\\\", \\\"topValues\\\": \\\"dg:topValues\\\", \\\"transform\\\": \\\"cr:transform\\\", \\\"conformsTo\\\": \\\"dct:conformsTo\\\", \\\"fileObject\\\": \\\"cr:fileObject\\\", \\\"pagesCount\\\": \\\"dg:pagesCount\\\", \\\"recordPath\\\": \\\"dg:recordPath\\\", \\\"references\\\": \\\"cr:references\\\", \\\"statistics\\\": \\\"dg:statistics\\\", \\\"uploadedBy\\\": \\\"dg:uploadedBy\\\", \\\"containedIn\\\": \\\"cr:containedIn\\\", \\\"dataQuality\\\": {\\\"@id\\\": \\\"dg:hasDataQuality\\\", \\\"@type\\\": \\\"@json\\\"}, \\\"generatedAt\\\": \\\"dg:generatedAt\\\", \\\"parentField\\\": \\\"cr:parentField\\\", \\\"recordCount\\\": \\\"dg:recordCount\\\", \\\"uniqueCount\\\": \\\"dg:uniqueCount\\\", \\\"creationDate\\\": \\\"dg:creationDate\\\", \\\"fileProperty\\\": \\\"cr:fileProperty\\\", \\\"missingCount\\\": \\\"dg:missingCount\\\", \\\"percentile05\\\": \\\"dg:percentile05\\\", \\\"percentile95\\\": \\\"dg:percentile95\\\", \\\"semanticType\\\": \\\"dg:semanticType\\\", \\\"isLiveDataset\\\": \\\"cr:isLiveDataset\\\", \\\"numCharacters\\\": \\\"dg:numCharacters\\\", \\\"numParagraphs\\\": \\\"dg:numParagraphs\\\", \\\"fieldOfScience\\\": \\\"dg:fieldOfScience\\\", \\\"modificationDate\\\": \\\"dg:modificationDate\\\", \\\"avgSentenceLength\\\": \\\"dg:avgSentenceLength\\\", \\\"missingPercentage\\\": \\\"dg:missingPercentage\\\", \\\"standardDeviation\\\": \\\"dg:standardDeviation\\\", \\\"fleschKincaidGrade\\\": \\\"dg:fleschKincaidGrade\\\", \\\"schemaConsistencyPercentage\\\": \\\"dg:schemaConsistencyPercentage\\\"}, \\\"headline\\\": \\\"Good praction involving data publication\\\", \\\"keywords\\\": [\\\"dataset\\\", \\\"FAIR principles\\\", \\\"repositories\\\", \\\"good practices\\\"], \\\"recordSet\\\": [{\\\"@id\\\": \\\"c5e173a2-ff01-4e61-8fd7-8306f7af9c83\\\", \\\"name\\\": \\\"WritePaper_FAIR_DataGEMS_ (2).b1d6c1c46f8b49b39e55bc3ab47d0ec6.559d5da8-07cd-4a46-b9a6-834ae265f525.pdf\\\", \\\"@type\\\": \\\"cr:RecordSet\\\", \\\"field\\\": [], \\\"title\\\": \\\"\\\", \\\"author\\\": \\\"\\\", \\\"source\\\": {\\\"@id\\\": \\\"388bc653-f49c-4f57-aaa6-1eaede070fe2\\\", \\\"@type\\\": \\\"cr:FileObject\\\"}, \\\"creator\\\": \\\"LaTeX with hyperref\\\", \\\"subject\\\": \\\"\\\", \\\"summary\\\": \\\"This document provides practical guidance for publishing research data in alignment with the FAIR principles\\\\u2014Findable, Accessible, Interoperable, and Reusable\\\\u2014within the Open Science framework. It explains why data publication supports transparency, reproducibility, and reuse, and outlines good practices across the data lifecycle, including README files, metadata, recommended data formats, data quality checks, controlled vocabularies, anonymization, persistent identifiers, data protection, licensing, and supplementary documentation. It also discusses repository selection and illustrates deposit and search workflows using the UCI Machine Learning Repository, Zenodo, and the Bragan\\\\u00e7a Polytechnic University institutional repository. The goal is to help researchers transform raw datasets into trustworthy, persistent, discoverable, and reusable digital research objects for both human and machine use.\\\", \\\"keywords\\\": [\\\"FAIR data\\\", \\\"Open Science\\\", \\\"research data publication\\\", \\\"metadata\\\", \\\"data repositories\\\", \\\"persistent identifiers\\\", \\\"data licensing\\\", \\\"anonymization\\\"], \\\"producer\\\": \\\"pdfTeX-1.40.29\\\", \\\"pagesCount\\\": 15, \\\"creationDate\\\": \\\"D:20261110115342Z\\\", \\\"modificationDate\\\": \\\"D:20261110115342Z\\\"}], \\\"archivedAt\\\": \\\"/s3/dataset/35a40151-1d91-44f7-80f8-af5d4804ee11\\\", \\\"conformsTo\\\": \\\"\\\", \\\"inLanguage\\\": [\\\"English\\\"], \\\"uploadedBy\\\": \\\"b84c14a5-2a3c-4d52-86e4-db0523e934b1\\\", \\\"description\\\": \\\"This document provides practical guidance for publishing research data in full alignment with the FAIR principles. We examine key considerations across the entire data lifecycle\\\\u2014before, during, and after publication\\\\u2014focusing on data preparation, metadata enrichment, persistent identification, repository selection, interoperability, licensing, and provenance tracking.\\\", \\\"distribution\\\": [{\\\"@id\\\": \\\"388bc653-f49c-4f57-aaa6-1eaede070fe2\\\", \\\"name\\\": \\\"WritePaper_FAIR_DataGEMS_ (2).b1d6c1c46f8b49b39e55bc3ab47d0ec6.559d5da8-07cd-4a46-b9a6-834ae265f525.pdf\\\", \\\"@type\\\": \\\"cr:FileObject\\\", \\\"sha256\\\": \\\"f968b0e305600a91c530f12511897662355e8037189575ee044d772fa65df835\\\", \\\"contentUrl\\\": \\\"/s3/dataset/35a40151-1d91-44f7-80f8-af5d4804ee11/WritePaper_FAIR_DataGEMS_ (2).b1d6c1c46f8b49b39e55bc3ab47d0ec6.559d5da8-07cd-4a46-b9a6-834ae265f525.pdf\\\", \\\"contentSize\\\": \\\"2510843 B\\\", \\\"description\\\": \\\"\\\", \\\"encodingFormat\\\": \\\"application/pdf\\\"}], \\\"datePublished\\\": \\\"2026-11-10\\\", \\\"fieldOfScience\\\": [\\\"2.11\\\"]}, \\\"task_id\\\": \\\"convert_Croissant_to_PG_JSON\\\", \\\"sequence\\\": 1, \\\"map_index\\\": -1, \\\"timestamp\\\": \\\"2026-11-10T13:24:25.954593+00:00\\\", \\\"try_number\\\": 1, \\\"task_reschedule_count\\\": 0}, {\\\"level\\\": \\\"INFO\\\", \\\"dag_id\\\": \\\"DATASET_PROFILING\\\", \\\"run_id\\\": \\\"19fbe01c-cad4-447c-bf0d-13dcf8cbbcf2\\\", \\\"message\\\": \\\"server response\\\", \\\"payload\\\": {\\\"edges\\\": [{\\\"to\\\": \\\"388bc653-f49c-4f57-aaa6-1eaede070fe2\\\", \\\"from\\\": \\\"35a40151-1d91-44f7-80f8-af5d4804ee11\\\", \\\"labels\\\": [\\\"distribution\\\"], \\\"properties\\\": {\\\"rank\\\": null, \\\"chunk\\\": null, \\\"weight\\\": null, \\\"mapping\\\": null, \\\"similarityScore\\\": null}}, {\\\"to\\\": \\\"c5e173a2-ff01-4e61-8fd7-8306f7af9c83\\\", \\\"from\\\": \\\"35a40151-1d91-44f7-80f8-af5d4804ee11\\\", \\\"labels\\\": [\\\"recordSet\\\"], \\\"properties\\\": {\\\"rank\\\": null, \\\"chunk\\\": null, \\\"weight\\\": null, \\\"mapping\\\": null, \\\"similarityScore\\\": null}}], \\\"nodes\\\": [{\\\"id\\\": \\\"35a40151-1d91-44f7-80f8-af5d4804ee11\\\", \\\"labels\\\": [\\\"sc:Dataset\\\"], \\\"properties\\\": {\\\"doi\\\": \\\"\\\", \\\"url\\\": \\\"https://doi.org/10.34620/DADOSIPB/9G8NPS\\\", \\\"name\\\": \\\"How to Publish FAIR Data\\\", \\\"type\\\": \\\"sc:Dataset\\\", \\\"access\\\": \\\"\\\", \\\"citeAs\\\": \\\"Flamia Azevedo, Beatriz; Britto, Raphael; Vaz, Clara; Pais, Clarisse; Pereira, A. I.  2026, \\\\\\\"How to Publish FAIR Data\\\\\\\", https://doi.org/10.34620/DADOSIPB/9G8NPS, Universidade Polit\\\\u00e9cnica de Bragan\\\\u00e7a.\\\", \\\"status\\\": \\\"loaded\\\", \\\"country\\\": \\\"Portugal\\\", \\\"license\\\": \\\"QPL-1.0\\\", \\\"version\\\": \\\"\\\", \\\"headline\\\": \\\"Good praction involving data publication\\\", \\\"keywords\\\": [\\\"dataset\\\", \\\"FAIR principles\\\", \\\"repositories\\\", \\\"good practices\\\"], \\\"archivedAt\\\": \\\"/s3/dataset/35a40151-1d91-44f7-80f8-af5d4804ee11\\\", \\\"conformsTo\\\": \\\"\\\", \\\"inLanguage\\\": [\\\"English\\\"], \\\"uploadedBy\\\": \\\"b84c14a5-2a3c-4d52-86e4-db0523e934b1\\\", \\\"description\\\": \\\"This document provides practical guidance for publishing research data in full alignment with the FAIR principles. We examine key considerations across the entire data lifecycle\\\\u2014before, during, and after publication\\\\u2014focusing on data preparation, metadata enrichment, persistent identification, repository selection, interoperability, licensing, and provenance tracking.\\\", \\\"datePublished\\\": \\\"2026-11-10\\\", \\\"fieldOfScience\\\": [\\\"2.11\\\"]}}, {\\\"id\\\": \\\"388bc653-f49c-4f57-aaa6-1eaede070fe2\\\", \\\"labels\\\": [\\\"PDF\\\", \\\"Data\\\", \\\"cr:FileObject\\\"], \\\"properties\\\": {\\\"name\\\": \\\"WritePaper_FAIR_DataGEMS_ (2).b1d6c1c46f8b49b39e55bc3ab47d0ec6.559d5da8-07cd-4a46-b9a6-834ae265f525.pdf\\\", \\\"type\\\": \\\"cr:FileObject\\\", \\\"sha256\\\": \\\"f968b0e305600a91c530f12511897662355e8037189575ee044d772fa65df835\\\", \\\"contentUrl\\\": \\\"/s3/dataset/35a40151-1d91-44f7-80f8-af5d4804ee11/WritePaper_FAIR_DataGEMS_ (2).b1d6c1c46f8b49b39e55bc3ab47d0ec6.559d5da8-07cd-4a46-b9a6-834ae265f525.pdf\\\", \\\"contentSize\\\": \\\"2510843 B\\\", \\\"description\\\": \\\"\\\", \\\"encodingFormat\\\": \\\"application/pdf\\\"}}, {\\\"id\\\": \\\"c5e173a2-ff01-4e61-8fd7-8306f7af9c83\\\", \\\"labels\\\": [\\\"cr:RecordSet\\\"], \\\"properties\\\": {\\\"name\\\": \\\"WritePaper_FAIR_DataGEMS_ (2).b1d6c1c46f8b49b39e55bc3ab47d0ec6.559d5da8-07cd-4a46-b9a6-834ae265f525.pdf\\\", \\\"title\\\": \\\"\\\", \\\"author\\\": \\\"\\\", \\\"creator\\\": \\\"LaTeX with hyperref\\\", \\\"subject\\\": \\\"\\\", \\\"summary\\\": \\\"This document provides practical guidance for publishing research data in alignment with the FAIR principles\\\\u2014Findable, Accessible, Interoperable, and Reusable\\\\u2014within the Open Science framework. It explains why data publication supports transparency, reproducibility, and reuse, and outlines good practices across the data lifecycle, including README files, metadata, recommended data formats, data quality checks, controlled vocabularies, anonymization, persistent identifiers, data protection, licensing, and supplementary documentation. It also discusses repository selection and illustrates deposit and search workflows using the UCI Machine Learning Repository, Zenodo, and the Bragan\\\\u00e7a Polytechnic University institutional repository. The goal is to help researchers transform raw datasets into trustworthy, persistent, discoverable, and reusable digital research objects for both human and machine use.\\\", \\\"keywords\\\": [\\\"FAIR data\\\", \\\"Open Science\\\", \\\"research data publication\\\", \\\"metadata\\\", \\\"data repositories\\\", \\\"persistent identifiers\\\", \\\"data licensing\\\", \\\"anonymization\\\"], \\\"producer\\\": \\\"pdfTeX-1.40.29\\\", \\\"pagesCount\\\": 15, \\\"creationDate\\\": \\\"D:20261110115342Z\\\", \\\"modificationDate\\\": \\\"D:20261110115342Z\\\"}}]}, \\\"task_id\\\": \\\"convert_Croissant_to_PG_JSON\\\", \\\"sequence\\\": 2, \\\"map_index\\\": -1, \\\"timestamp\\\": \\\"2026-11-10T13:24:26.111732+00:00\\\", \\\"try_number\\\": 1, \\\"task_reschedule_count\\\": 0}]}\\n{\\\"event\\\": \\\"execute\\\", \\\"dag_id\\\": \\\"DATASET_PROFILING\\\", \\\"task_id\\\": \\\"update_data_management_with_fetched_profile\\\", \\\"run_id\\\": \\\"19fbe01c-cad4-447c-bf0d-13dcf8cbbcf2\\\", \\\"try_number\\\": 1, \\\"map_index\\\": -1, \\\"exception\\\": null, \\\"logs\\\": []}\\n{\\\"event\\\": \\\"success\\\", \\\"dag_id\\\": \\\"DATASET_PROFILING\\\", \\\"task_id\\\": \\\"update_data_management_with_fetched_profile\\\", \\\"run_id\\\": \\\"19fbe01c-cad4-447c-bf0d-13dcf8cbbcf2\\\", \\\"try_number\\\": 1, \\\"map_index\\\": -1, \\\"exception\\\": null, \\\"logs\\\": [{\\\"level\\\": \\\"INFO\\\", \\\"dag_id\\\": \\\"DATASET_PROFILING\\\", \\\"run_id\\\": \\\"19fbe01c-cad4-447c-bf0d-13dcf8cbbcf2\\\", \\\"message\\\": \\\"payload\\\", \\\"payload\\\": {\\\"ap\\\": {\\\"edges\\\": [{\\\"to\\\": \\\"021cc958-6d7a-4653-81c1-43fd927613be\\\", \\\"from\\\": \\\"cdef1f13-4624-4186-bbb7-24b2c364222f\\\", \\\"labels\\\": [\\\"consist_of\\\"]}, {\\\"to\\\": \\\"021cc958-6d7a-4653-81c1-43fd927613be\\\", \\\"from\\\": \\\"35a40151-1d91-44f7-80f8-af5d4804ee11\\\", \\\"labels\\\": [\\\"input\\\"]}, {\\\"to\\\": \\\"7a186593-84e0-46f8-91d1-a3ec3b3cb969\\\", \\\"from\\\": \\\"6a6c04c3-9e4d-4c15-96d8-037a5e70cc00\\\", \\\"labels\\\": [\\\"request\\\"]}, {\\\"to\\\": \\\"cdef1f13-4624-4186-bbb7-24b2c364222f\\\", \\\"from\\\": \\\"7a186593-84e0-46f8-91d1-a3ec3b3cb969\\\", \\\"labels\\\": [\\\"is_accomplished\\\"]}, {\\\"to\\\": \\\"388bc653-f49c-4f57-aaa6-1eaede070fe2\\\", \\\"from\\\": \\\"35a40151-1d91-44f7-80f8-af5d4804ee11\\\", \\\"labels\\\": [\\\"distribution\\\"], \\\"properties\\\": {\\\"rank\\\": null, \\\"chunk\\\": null, \\\"weight\\\": null, \\\"mapping\\\": null, \\\"similarityScore\\\": null}}, {\\\"to\\\": \\\"c5e173a2-ff01-4e61-8fd7-8306f7af9c83\\\", \\\"from\\\": \\\"35a40151-1d91-44f7-80f8-af5d4804ee11\\\", \\\"labels\\\": [\\\"recordSet\\\"], \\\"properties\\\": {\\\"rank\\\": null, \\\"chunk\\\": null, \\\"weight\\\": null, \\\"mapping\\\": null, \\\"similarityScore\\\": null}}], \\\"nodes\\\": [{\\\"id\\\": \\\"cdef1f13-4624-4186-bbb7-24b2c364222f\\\", \\\"labels\\\": [\\\"Analytical_Pattern\\\"], \\\"properties\\\": {\\\"Name\\\": \\\"Update Dataset AP\\\", \\\"Process\\\": \\\"update\\\", \\\"StartTime\\\": \\\"13:25:03\\\", \\\"Description\\\": \\\"Analytical Pattern to update a dataset\\\", \\\"PublishedDate\\\": \\\"10-11-2026\\\"}}, {\\\"id\\\": \\\"021cc958-6d7a-4653-81c1-43fd927613be\\\", \\\"labels\\\": [\\\"DataModelManagement_Operator\\\"], \\\"properties\\\": {\\\"Name\\\": \\\"Update Operator\\\", \\\"Step\\\": 1, \\\"command\\\": \\\"update\\\", \\\"Software\\\": {}, \\\"StartTime\\\": \\\"13:25:03\\\", \\\"Description\\\": \\\"An operator to update a dataset into DataGEMS\\\", \\\"PublishedDate\\\": \\\"10-11-2026\\\"}}, {\\\"id\\\": \\\"6a6c04c3-9e4d-4c15-96d8-037a5e70cc00\\\", \\\"labels\\\": [\\\"User\\\"], \\\"properties\\\": {\\\"UserId\\\": \\\"b84c14a5-2a3c-4d52-86e4-db0523e934b1\\\"}}, {\\\"id\\\": \\\"7a186593-84e0-46f8-91d1-a3ec3b3cb969\\\", \\\"labels\\\": [\\\"Task\\\"], \\\"properties\\\": {\\\"Name\\\": \\\"Dataset Updating Task\\\", \\\"Description\\\": \\\"Task to update a dataset\\\"}}, {\\\"id\\\": \\\"35a40151-1d91-44f7-80f8-af5d4804ee11\\\", \\\"labels\\\": [\\\"sc:Dataset\\\"], \\\"properties\\\": {\\\"doi\\\": \\\"\\\", \\\"url\\\": \\\"https://doi.org/10.34620/DADOSIPB/9G8NPS\\\", \\\"name\\\": \\\"How to Publish FAIR Data\\\", \\\"type\\\": \\\"sc:Dataset\\\", \\\"access\\\": \\\"\\\", \\\"citeAs\\\": \\\"Flamia Azevedo, Beatriz; Britto, Raphael; Vaz, Clara; Pais, Clarisse; Pereira, A. I.  2026, \\\\\\\"How to Publish FAIR Data\\\\\\\", https://doi.org/10.34620/DADOSIPB/9G8NPS, Universidade Polit\\\\u00e9cnica de Bragan\\\\u00e7a.\\\", \\\"status\\\": \\\"loaded\\\", \\\"country\\\": \\\"Portugal\\\", \\\"license\\\": \\\"QPL-1.0\\\", \\\"version\\\": \\\"\\\", \\\"headline\\\": \\\"Good praction involving data publication\\\", \\\"keywords\\\": [\\\"dataset\\\", \\\"FAIR principles\\\", \\\"repositories\\\", \\\"good practices\\\"], \\\"archivedAt\\\": \\\"/s3/dataset/35a40151-1d91-44f7-80f8-af5d4804ee11\\\", \\\"conformsTo\\\": \\\"\\\", \\\"inLanguage\\\": [\\\"English\\\"], \\\"uploadedBy\\\": \\\"b84c14a5-2a3c-4d52-86e4-db0523e934b1\\\", \\\"description\\\": \\\"This document provides practical guidance for publishing research data in full alignment with the FAIR principles. We examine key considerations across the entire data lifecycle\\\\u2014before, during, and after publication\\\\u2014focusing on data preparation, metadata enrichment, persistent identification, repository selection, interoperability, licensing, and provenance tracking.\\\", \\\"datePublished\\\": \\\"2026-11-10\\\", \\\"fieldOfScience\\\": [\\\"2.11\\\"]}}, {\\\"id\\\": \\\"388bc653-f49c-4f57-aaa6-1eaede070fe2\\\", \\\"labels\\\": [\\\"PDF\\\", \\\"Data\\\", \\\"cr:FileObject\\\"], \\\"properties\\\": {\\\"name\\\": \\\"WritePaper_FAIR_DataGEMS_ (2).b1d6c1c46f8b49b39e55bc3ab47d0ec6.559d5da8-07cd-4a46-b9a6-834ae265f525.pdf\\\", \\\"type\\\": \\\"cr:FileObject\\\", \\\"sha256\\\": \\\"f968b0e305600a91c530f12511897662355e8037189575ee044d772fa65df835\\\", \\\"contentUrl\\\": \\\"/s3/dataset/35a40151-1d91-44f7-80f8-af5d4804ee11/WritePaper_FAIR_DataGEMS_ (2).b1d6c1c46f8b49b39e55bc3ab47d0ec6.559d5da8-07cd-4a46-b9a6-834ae265f525.pdf\\\", \\\"contentSize\\\": \\\"2510843 B\\\", \\\"description\\\": \\\"\\\", \\\"encodingFormat\\\": \\\"application/pdf\\\"}}, {\\\"id\\\": \\\"c5e173a2-ff01-4e61-8fd7-8306f7af9c83\\\", \\\"labels\\\": [\\\"cr:RecordSet\\\"], \\\"properties\\\": {\\\"name\\\": \\\"WritePaper_FAIR_DataGEMS_ (2).b1d6c1c46f8b49b39e55bc3ab47d0ec6.559d5da8-07cd-4a46-b9a6-834ae265f525.pdf\\\", \\\"title\\\": \\\"\\\", \\\"author\\\": \\\"\\\", \\\"creator\\\": \\\"LaTeX with hyperref\\\", \\\"subject\\\": \\\"\\\", \\\"summary\\\": \\\"This document provides practical guidance for publishing research data in alignment with the FAIR principles\\\\u2014Findable, Accessible, Interoperable, and Reusable\\\\u2014within the Open Science framework. It explains why data publication supports transparency, reproducibility, and reuse, and outlines good practices across the data lifecycle, including README files, metadata, recommended data formats, data quality checks, controlled vocabularies, anonymization, persistent identifiers, data protection, licensing, and supplementary documentation. It also discusses repository selection and illustrates deposit and search workflows using the UCI Machine Learning Repository, Zenodo, and the Bragan\\\\u00e7a Polytechnic University institutional repository. The goal is to help researchers transform raw datasets into trustworthy, persistent, discoverable, and reusable digital research objects for both human and machine use.\\\", \\\"keywords\\\": [\\\"FAIR data\\\", \\\"Open Science\\\", \\\"research data publication\\\", \\\"metadata\\\", \\\"data repositories\\\", \\\"persistent identifiers\\\", \\\"data licensing\\\", \\\"anonymization\\\"], \\\"producer\\\": \\\"pdfTeX-1.40.29\\\", \\\"pagesCount\\\": 15, \\\"creationDate\\\": \\\"D:20261110115342Z\\\", \\\"modificationDate\\\": \\\"D:20261110115342Z\\\"}}]}}, \\\"task_id\\\": \\\"update_data_management_with_fetched_profile\\\", \\\"sequence\\\": 1, \\\"map_index\\\": -1, \\\"timestamp\\\": \\\"2026-11-10T13:25:03.310904+00:00\\\", \\\"try_number\\\": 1, \\\"task_reschedule_count\\\": 0}, {\\\"level\\\": \\\"INFO\\\", \\\"dag_id\\\": \\\"DATASET_PROFILING\\\", \\\"run_id\\\": \\\"19fbe01c-cad4-447c-bf0d-13dcf8cbbcf2\\\", \\\"message\\\": \\\"server response\\\", \\\"payload\\\": {\\\"ap\\\": {\\\"edges\\\": [{\\\"to\\\": \\\"021cc958-6d7a-4653-81c1-43fd927613be\\\", \\\"from\\\": \\\"cdef1f13-4624-4186-bbb7-24b2c364222f\\\", \\\"labels\\\": [\\\"consist_of\\\"]}, {\\\"to\\\": \\\"021cc958-6d7a-4653-81c1-43fd927613be\\\", \\\"from\\\": \\\"35a40151-1d91-44f7-80f8-af5d4804ee11\\\", \\\"labels\\\": [\\\"input\\\"]}, {\\\"to\\\": \\\"7a186593-84e0-46f8-91d1-a3ec3b3cb969\\\", \\\"from\\\": \\\"6a6c04c3-9e4d-4c15-96d8-037a5e70cc00\\\", \\\"labels\\\": [\\\"request\\\"]}, {\\\"to\\\": \\\"cdef1f13-4624-4186-bbb7-24b2c364222f\\\", \\\"from\\\": \\\"7a186593-84e0-46f8-91d1-a3ec3b3cb969\\\", \\\"labels\\\": [\\\"is_accomplished\\\"]}, {\\\"to\\\": \\\"388bc653-f49c-4f57-aaa6-1eaede070fe2\\\", \\\"from\\\": \\\"35a40151-1d91-44f7-80f8-af5d4804ee11\\\", \\\"labels\\\": [\\\"distribution\\\"], \\\"properties\\\": {\\\"rank\\\": null, \\\"chunk\\\": null, \\\"weight\\\": null, \\\"mapping\\\": null, \\\"similarityScore\\\": null}}, {\\\"to\\\": \\\"c5e173a2-ff01-4e61-8fd7-8306f7af9c83\\\", \\\"from\\\": \\\"35a40151-1d91-44f7-80f8-af5d4804ee11\\\", \\\"labels\\\": [\\\"recordSet\\\"], \\\"properties\\\": {\\\"rank\\\": null, \\\"chunk\\\": null, \\\"weight\\\": null, \\\"mapping\\\": null, \\\"similarityScore\\\": null}}], \\\"nodes\\\": [{\\\"id\\\": \\\"cdef1f13-4624-4186-bbb7-24b2c364222f\\\", \\\"labels\\\": [\\\"Analytical_Pattern\\\"], \\\"properties\\\": {\\\"Name\\\": \\\"Update Dataset AP\\\", \\\"Process\\\": \\\"update\\\", \\\"StartTime\\\": \\\"13:25:03\\\", \\\"Description\\\": \\\"Analytical Pattern to update a dataset\\\", \\\"PublishedDate\\\": \\\"10-11-2026\\\"}}, {\\\"id\\\": \\\"021cc958-6d7a-4653-81c1-43fd927613be\\\", \\\"labels\\\": [\\\"DataModelManagement_Operator\\\"], \\\"properties\\\": {\\\"Name\\\": \\\"Update Operator\\\", \\\"Step\\\": 1, \\\"command\\\": \\\"update\\\", \\\"Software\\\": {}, \\\"StartTime\\\": \\\"13:25:03\\\", \\\"Description\\\": \\\"An operator to update a dataset into DataGEMS\\\", \\\"PublishedDate\\\": \\\"10-11-2026\\\"}}, {\\\"id\\\": \\\"6a6c04c3-9e4d-4c15-96d8-037a5e70cc00\\\", \\\"labels\\\": [\\\"User\\\"], \\\"properties\\\": {\\\"UserId\\\": \\\"b84c14a5-2a3c-4d52-86e4-db0523e934b1\\\"}}, {\\\"id\\\": \\\"7a186593-84e0-46f8-91d1-a3ec3b3cb969\\\", \\\"labels\\\": [\\\"Task\\\"], \\\"properties\\\": {\\\"Name\\\": \\\"Dataset Updating Task\\\", \\\"Description\\\": \\\"Task to update a dataset\\\"}}, {\\\"id\\\": \\\"35a40151-1d91-44f7-80f8-af5d4804ee11\\\", \\\"labels\\\": [\\\"sc:Dataset\\\"], \\\"properties\\\": {\\\"doi\\\": \\\"\\\", \\\"url\\\": \\\"https://doi.org/10.34620/DADOSIPB/9G8NPS\\\", \\\"name\\\": \\\"How to Publish FAIR Data\\\", \\\"type\\\": \\\"sc:Dataset\\\", \\\"access\\\": \\\"\\\", \\\"citeAs\\\": \\\"Flamia Azevedo, Beatriz; Britto, Raphael; Vaz, Clara; Pais, Clarisse; Pereira, A. I.  2026, \\\\\\\"How to Publish FAIR Data\\\\\\\", https://doi.org/10.34620/DADOSIPB/9G8NPS, Universidade Polit\\\\u00e9cnica de Bragan\\\\u00e7a.\\\", \\\"status\\\": \\\"loaded\\\", \\\"country\\\": \\\"Portugal\\\", \\\"license\\\": \\\"QPL-1.0\\\", \\\"version\\\": \\\"\\\", \\\"headline\\\": \\\"Good praction involving data publication\\\", \\\"keywords\\\": [\\\"dataset\\\", \\\"FAIR principles\\\", \\\"repositories\\\", \\\"good practices\\\"], \\\"archivedAt\\\": \\\"/s3/dataset/35a40151-1d91-44f7-80f8-af5d4804ee11\\\", \\\"conformsTo\\\": \\\"\\\", \\\"inLanguage\\\": [\\\"English\\\"], \\\"uploadedBy\\\": \\\"b84c14a5-2a3c-4d52-86e4-db0523e934b1\\\", \\\"description\\\": \\\"This document provides practical guidance for publishing research data in full alignment with the FAIR principles. We examine key considerations across the entire data lifecycle\\\\u2014before, during, and after publication\\\\u2014focusing on data preparation, metadata enrichment, persistent identification, repository selection, interoperability, licensing, and provenance tracking.\\\", \\\"datePublished\\\": \\\"2026-11-10\\\", \\\"fieldOfScience\\\": [\\\"2.11\\\"]}}, {\\\"id\\\": \\\"388bc653-f49c-4f57-aaa6-1eaede070fe2\\\", \\\"labels\\\": [\\\"PDF\\\", \\\"Data\\\", \\\"cr:FileObject\\\"], \\\"properties\\\": {\\\"name\\\": \\\"WritePaper_FAIR_DataGEMS_ (2).b1d6c1c46f8b49b39e55bc3ab47d0ec6.559d5da8-07cd-4a46-b9a6-834ae265f525.pdf\\\", \\\"type\\\": \\\"cr:FileObject\\\", \\\"sha256\\\": \\\"f968b0e305600a91c530f12511897662355e8037189575ee044d772fa65df835\\\", \\\"contentUrl\\\": \\\"/s3/dataset/35a40151-1d91-44f7-80f8-af5d4804ee11/WritePaper_FAIR_DataGEMS_ (2).b1d6c1c46f8b49b39e55bc3ab47d0ec6.559d5da8-07cd-4a46-b9a6-834ae265f525.pdf\\\", \\\"contentSize\\\": \\\"2510843 B\\\", \\\"description\\\": \\\"\\\", \\\"encodingFormat\\\": \\\"application/pdf\\\"}}, {\\\"id\\\": \\\"c5e173a2-ff01-4e61-8fd7-8306f7af9c83\\\", \\\"labels\\\": [\\\"cr:RecordSet\\\"], \\\"properties\\\": {\\\"name\\\": \\\"WritePaper_FAIR_DataGEMS_ (2).b1d6c1c46f8b49b39e55bc3ab47d0ec6.559d5da8-07cd-4a46-b9a6-834ae265f525.pdf\\\", \\\"title\\\": \\\"\\\", \\\"author\\\": \\\"\\\", \\\"creator\\\": \\\"LaTeX with hyperref\\\", \\\"subject\\\": \\\"\\\", \\\"summary\\\": \\\"This document provides practical guidance for publishing research data in alignment with the FAIR principles\\\\u2014Findable, Accessible, Interoperable, and Reusable\\\\u2014within the Open Science framework. It explains why data publication supports transparency, reproducibility, and reuse, and outlines good practices across the data lifecycle, including README files, metadata, recommended data formats, data quality checks, controlled vocabularies, anonymization, persistent identifiers, data protection, licensing, and supplementary documentation. It also discusses repository selection and illustrates deposit and search workflows using the UCI Machine Learning Repository, Zenodo, and the Bragan\\\\u00e7a Polytechnic University institutional repository. The goal is to help researchers transform raw datasets into trustworthy, persistent, discoverable, and reusable digital research objects for both human and machine use.\\\", \\\"keywords\\\": [\\\"FAIR data\\\", \\\"Open Science\\\", \\\"research data publication\\\", \\\"metadata\\\", \\\"data repositories\\\", \\\"persistent identifiers\\\", \\\"data licensing\\\", \\\"anonymization\\\"], \\\"producer\\\": \\\"pdfTeX-1.40.29\\\", \\\"pagesCount\\\": 15, \\\"creationDate\\\": \\\"D:20261110115342Z\\\", \\\"modificationDate\\\": \\\"D:20261110115342Z\\\"}}]}, \\\"code\\\": 200, \\\"message\\\": \\\"Dataset update completed\\\"}, \\\"task_id\\\": \\\"update_data_management_with_fetched_profile\\\", \\\"sequence\\\": 2, \\\"map_index\\\": -1, \\\"timestamp\\\": \\\"2026-11-10T13:25:04.424945+00:00\\\", \\\"try_number\\\": 1, \\\"task_reschedule_count\\\": 0}]}\\n{\\\"event\\\": \\\"execute\\\", \\\"dag_id\\\": \\\"DATASET_PROFILING\\\", \\\"task_id\\\": \\\"profile_cleanup\\\", \\\"run_id\\\": \\\"19fbe01c-cad4-447c-bf0d-13dcf8cbbcf2\\\", \\\"try_number\\\": 1, \\\"map_index\\\": -1, \\\"exception\\\": null, \\\"logs\\\": []}\\n{\\\"event\\\": \\\"success\\\", \\\"dag_id\\\": \\\"DATASET_PROFILING\\\", \\\"task_id\\\": \\\"profile_cleanup\\\", \\\"run_id\\\": \\\"19fbe01c-cad4-447c-bf0d-13dcf8cbbcf2\\\", \\\"try_number\\\": 1, \\\"map_index\\\": -1, \\\"exception\\\": null, \\\"logs\\\": [{\\\"level\\\": \\\"INFO\\\", \\\"dag_id\\\": \\\"DATASET_PROFILING\\\", \\\"run_id\\\": \\\"19fbe01c-cad4-447c-bf0d-13dcf8cbbcf2\\\", \\\"message\\\": \\\"payload\\\", \\\"payload\\\": {\\\"profile_job_id\\\": \\\"c2ffeb23-a346-4535-b3cb-f590e13f5482\\\"}, \\\"task_id\\\": \\\"profile_cleanup\\\", \\\"sequence\\\": 1, \\\"map_index\\\": -1, \\\"timestamp\\\": \\\"2026-11-10T13:25:46.704272+00:00\\\", \\\"try_number\\\": 1, \\\"task_reschedule_count\\\": 0}, {\\\"level\\\": \\\"INFO\\\", \\\"dag_id\\\": \\\"DATASET_PROFILING\\\", \\\"run_id\\\": \\\"19fbe01c-cad4-447c-bf0d-13dcf8cbbcf2\\\", \\\"message\\\": \\\"server response\\\", \\\"payload\\\": {\\\"detail\\\": \\\"SUCCESS\\\"}, \\\"task_id\\\": \\\"profile_cleanup\\\", \\\"sequence\\\": 2, \\\"map_index\\\": -1, \\\"timestamp\\\": \\\"2026-11-10T13:25:46.748205+00:00\\\", \\\"try_number\\\": 1, \\\"task_reschedule_count\\\": 0}]}\\n\",\n      \"status\": 2,\n      \"createdAt\": \"2026-11-10T13:08:52.626367Z\",\n      \"updatedAt\": \"2026-11-10T13:25:47.138646Z\"\n    },\n    {\n      \"id\": \"0eb46e50-a055-4a7e-9f4b-1d049acb05d3\",\n      \"stepId\": \"8352e21f-a84f-4d41-92c8-30dc05577235\",\n      \"workflowTaskInstanceDetails\": \"{\\\"event\\\": \\\"execute\\\", \\\"dag_id\\\": \\\"DATASET_ONBOARDING\\\", \\\"task_id\\\": \\\"stage_dataset_files\\\", \\\"run_id\\\": \\\"14e2df5a-d9c8-4238-b1ce-07b3949c2f30\\\", \\\"try_number\\\": 1, \\\"map_index\\\": -1, \\\"exception\\\": null, \\\"logs\\\": []}\\n{\\\"event\\\": \\\"success\\\", \\\"dag_id\\\": \\\"DATASET_ONBOARDING\\\", \\\"task_id\\\": \\\"stage_dataset_files\\\", \\\"run_id\\\": \\\"14e2df5a-d9c8-4238-b1ce-07b3949c2f30\\\", \\\"try_number\\\": 1, \\\"map_index\\\": -1, \\\"exception\\\": null, \\\"logs\\\": []}\\n{\\\"event\\\": \\\"execute\\\", \\\"dag_id\\\": \\\"DATASET_ONBOARDING\\\", \\\"task_id\\\": \\\"register_dataset\\\", \\\"run_id\\\": \\\"14e2df5a-d9c8-4238-b1ce-07b3949c2f30\\\", \\\"try_number\\\": 1, \\\"map_index\\\": -1, \\\"exception\\\": null, \\\"logs\\\": []}\\n{\\\"event\\\": \\\"success\\\", \\\"dag_id\\\": \\\"DATASET_ONBOARDING\\\", \\\"task_id\\\": \\\"register_dataset\\\", \\\"run_id\\\": \\\"14e2df5a-d9c8-4238-b1ce-07b3949c2f30\\\", \\\"try_number\\\": 1, \\\"map_index\\\": -1, \\\"exception\\\": null, \\\"logs\\\": [{\\\"level\\\": \\\"INFO\\\", \\\"dag_id\\\": \\\"DATASET_ONBOARDING\\\", \\\"run_id\\\": \\\"14e2df5a-d9c8-4238-b1ce-07b3949c2f30\\\", \\\"message\\\": \\\"payload\\\", \\\"payload\\\": {\\\"ap\\\": {\\\"edges\\\": [{\\\"to\\\": \\\"7b7e399f-c301-4426-b9f9-9064a884a580\\\", \\\"from\\\": \\\"d47011ef-e151-4903-82a2-71b5e552a733\\\", \\\"labels\\\": [\\\"consist_of\\\"]}, {\\\"to\\\": \\\"7b7e399f-c301-4426-b9f9-9064a884a580\\\", \\\"from\\\": \\\"35a40151-1d91-44f7-80f8-af5d4804ee11\\\", \\\"labels\\\": [\\\"input\\\"]}, {\\\"to\\\": \\\"d47011ef-e151-4903-82a2-71b5e552a733\\\", \\\"from\\\": \\\"6f7ade8b-4e2e-4597-97d9-befadb9241d5\\\", \\\"labels\\\": [\\\"is_accomplished\\\"]}, {\\\"to\\\": \\\"6f7ade8b-4e2e-4597-97d9-befadb9241d5\\\", \\\"from\\\": \\\"\\\", \\\"labels\\\": [\\\"request\\\"]}], \\\"nodes\\\": [{\\\"id\\\": \\\"d47011ef-e151-4903-82a2-71b5e552a733\\\", \\\"labels\\\": [\\\"Analytical_Pattern\\\"], \\\"properties\\\": {\\\"name\\\": \\\"Register Dataset AP\\\", \\\"process\\\": \\\"register\\\", \\\"startTime\\\": \\\"13:12:30\\\", \\\"description\\\": \\\"Analytical Pattern to register a dataset\\\", \\\"publishedDate\\\": \\\"2026-11-10\\\"}}, {\\\"id\\\": \\\"7b7e399f-c301-4426-b9f9-9064a884a580\\\", \\\"labels\\\": [\\\"DataModelManagement_Operator\\\"], \\\"properties\\\": {\\\"name\\\": \\\"Register Operator\\\", \\\"step\\\": 1, \\\"command\\\": \\\"create\\\", \\\"startTime\\\": \\\"13:12:30\\\", \\\"description\\\": \\\"An operator to register a dataset into DataGEMS\\\", \\\"publishedDate\\\": \\\"2026-11-10\\\"}}, {\\\"id\\\": \\\"35a40151-1d91-44f7-80f8-af5d4804ee11\\\", \\\"labels\\\": [\\\"sc:Dataset\\\"], \\\"properties\\\": {\\\"url\\\": \\\"https://doi.org/10.34620/DADOSIPB/9G8NPS\\\", \\\"name\\\": \\\"How to Publish FAIR Data\\\", \\\"type\\\": \\\"sc:Dataset\\\", \\\"citeAs\\\": \\\"Flamia Azevedo, Beatriz; Britto, Raphael; Vaz, Clara; Pais, Clarisse; Pereira, A. I.  2026, \\\\\\\"How to Publish FAIR Data\\\\\\\", https://doi.org/10.34620/DADOSIPB/9G8NPS, Universidade Polit\\\\u00e9cnica de Bragan\\\\u00e7a.\\\", \\\"status\\\": \\\"staged\\\", \\\"country\\\": \\\"Portugal\\\", \\\"license\\\": \\\"QPL-1.0\\\", \\\"headline\\\": \\\"Good praction involving data publication\\\", \\\"keywords\\\": [\\\"dataset\\\", \\\"FAIR principles\\\", \\\"repositories\\\", \\\"good practices\\\"], \\\"archivedAt\\\": \\\"s3://dataset_staging/35a40151-1d91-44f7-80f8-af5d4804ee11\\\", \\\"inLanguage\\\": [\\\"English\\\"], \\\"description\\\": \\\"This document provides practical guidance for publishing research data in full alignment with the FAIR principles. We examine key considerations across the entire data lifecycle\\\\u2014before, during, and after publication\\\\u2014focusing on data preparation, metadata enrichment, persistent identification, repository selection, interoperability, licensing, and provenance tracking.\\\", \\\"datePublished\\\": \\\"2026-11-10\\\", \\\"fieldOfScience\\\": [\\\"2.11\\\"]}}, {\\\"id\\\": \\\"8d697fc7-3e9d-4614-b49e-17b91e4f6007\\\", \\\"labels\\\": [\\\"User\\\"], \\\"properties\\\": {}}, {\\\"id\\\": \\\"6f7ade8b-4e2e-4597-97d9-befadb9241d5\\\", \\\"labels\\\": [\\\"Task\\\"], \\\"properties\\\": {\\\"name\\\": \\\"Dataset Registering Task\\\", \\\"description\\\": \\\"Task to register a dataset\\\"}}]}}, \\\"task_id\\\": \\\"register_dataset\\\", \\\"sequence\\\": 1, \\\"map_index\\\": -1, \\\"timestamp\\\": \\\"2026-11-10T13:12:30.557970+00:00\\\", \\\"try_number\\\": 1, \\\"task_reschedule_count\\\": 0}, {\\\"level\\\": \\\"INFO\\\", \\\"dag_id\\\": \\\"DATASET_ONBOARDING\\\", \\\"run_id\\\": \\\"14e2df5a-d9c8-4238-b1ce-07b3949c2f30\\\", \\\"message\\\": \\\"server response\\\", \\\"payload\\\": {\\\"ap\\\": {\\\"edges\\\": [{\\\"to\\\": \\\"7b7e399f-c301-4426-b9f9-9064a884a580\\\", \\\"from\\\": \\\"d47011ef-e151-4903-82a2-71b5e552a733\\\", \\\"labels\\\": [\\\"consist_of\\\"]}, {\\\"to\\\": \\\"7b7e399f-c301-4426-b9f9-9064a884a580\\\", \\\"from\\\": \\\"35a40151-1d91-44f7-80f8-af5d4804ee11\\\", \\\"labels\\\": [\\\"input\\\"]}, {\\\"to\\\": \\\"d47011ef-e151-4903-82a2-71b5e552a733\\\", \\\"from\\\": \\\"6f7ade8b-4e2e-4597-97d9-befadb9241d5\\\", \\\"labels\\\": [\\\"is_accomplished\\\"]}, {\\\"to\\\": \\\"6f7ade8b-4e2e-4597-97d9-befadb9241d5\\\", \\\"from\\\": \\\"\\\", \\\"labels\\\": [\\\"request\\\"]}], \\\"nodes\\\": [{\\\"id\\\": \\\"d47011ef-e151-4903-82a2-71b5e552a733\\\", \\\"labels\\\": [\\\"Analytical_Pattern\\\"], \\\"properties\\\": {\\\"name\\\": \\\"Register Dataset AP\\\", \\\"process\\\": \\\"register\\\", \\\"startTime\\\": \\\"13:12:30\\\", \\\"description\\\": \\\"Analytical Pattern to register a dataset\\\", \\\"publishedDate\\\": \\\"2026-11-10\\\"}}, {\\\"id\\\": \\\"7b7e399f-c301-4426-b9f9-9064a884a580\\\", \\\"labels\\\": [\\\"DataModelManagement_Operator\\\"], \\\"properties\\\": {\\\"name\\\": \\\"Register Operator\\\", \\\"step\\\": 1, \\\"command\\\": \\\"create\\\", \\\"startTime\\\": \\\"13:12:30\\\", \\\"description\\\": \\\"An operator to register a dataset into DataGEMS\\\", \\\"publishedDate\\\": \\\"2026-11-10\\\"}}, {\\\"id\\\": \\\"35a40151-1d91-44f7-80f8-af5d4804ee11\\\", \\\"labels\\\": [\\\"sc:Dataset\\\"], \\\"properties\\\": {\\\"url\\\": \\\"https://doi.org/10.34620/DADOSIPB/9G8NPS\\\", \\\"name\\\": \\\"How to Publish FAIR Data\\\", \\\"type\\\": \\\"sc:Dataset\\\", \\\"citeAs\\\": \\\"Flamia Azevedo, Beatriz; Britto, Raphael; Vaz, Clara; Pais, Clarisse; Pereira, A. I.  2026, \\\\\\\"How to Publish FAIR Data\\\\\\\", https://doi.org/10.34620/DADOSIPB/9G8NPS, Universidade Polit\\\\u00e9cnica de Bragan\\\\u00e7a.\\\", \\\"status\\\": \\\"staged\\\", \\\"country\\\": \\\"Portugal\\\", \\\"license\\\": \\\"QPL-1.0\\\", \\\"headline\\\": \\\"Good praction involving data publication\\\", \\\"keywords\\\": [\\\"dataset\\\", \\\"FAIR principles\\\", \\\"repositories\\\", \\\"good practices\\\"], \\\"archivedAt\\\": \\\"s3://dataset_staging/35a40151-1d91-44f7-80f8-af5d4804ee11\\\", \\\"inLanguage\\\": [\\\"English\\\"], \\\"description\\\": \\\"This document provides practical guidance for publishing research data in full alignment with the FAIR principles. We examine key considerations across the entire data lifecycle\\\\u2014before, during, and after publication\\\\u2014focusing on data preparation, metadata enrichment, persistent identification, repository selection, interoperability, licensing, and provenance tracking.\\\", \\\"datePublished\\\": \\\"2026-11-10\\\", \\\"fieldOfScience\\\": [\\\"2.11\\\"]}}, {\\\"id\\\": \\\"8d697fc7-3e9d-4614-b49e-17b91e4f6007\\\", \\\"labels\\\": [\\\"User\\\"]}, {\\\"id\\\": \\\"6f7ade8b-4e2e-4597-97d9-befadb9241d5\\\", \\\"labels\\\": [\\\"Task\\\"], \\\"properties\\\": {\\\"name\\\": \\\"Dataset Registering Task\\\", \\\"description\\\": \\\"Task to register a dataset\\\"}}]}, \\\"code\\\": 201, \\\"message\\\": \\\"Dataset with ID 35a40151-1d91-44f7-80f8-af5d4804ee11 registered successfully in Neo4j\\\"}, \\\"task_id\\\": \\\"register_dataset\\\", \\\"sequence\\\": 2, \\\"map_index\\\": -1, \\\"timestamp\\\": \\\"2026-11-10T13:12:36.496370+00:00\\\", \\\"try_number\\\": 1, \\\"task_reschedule_count\\\": 0}]}\\n{\\\"event\\\": \\\"execute\\\", \\\"dag_id\\\": \\\"DATASET_ONBOARDING\\\", \\\"task_id\\\": \\\"load_dataset\\\", \\\"run_id\\\": \\\"14e2df5a-d9c8-4238-b1ce-07b3949c2f30\\\", \\\"try_number\\\": 1, \\\"map_index\\\": -1, \\\"exception\\\": null, \\\"logs\\\": []}\\n{\\\"event\\\": \\\"success\\\", \\\"dag_id\\\": \\\"DATASET_ONBOARDING\\\", \\\"task_id\\\": \\\"load_dataset\\\", \\\"run_id\\\": \\\"14e2df5a-d9c8-4238-b1ce-07b3949c2f30\\\", \\\"try_number\\\": 1, \\\"map_index\\\": -1, \\\"exception\\\": null, \\\"logs\\\": [{\\\"level\\\": \\\"INFO\\\", \\\"dag_id\\\": \\\"DATASET_ONBOARDING\\\", \\\"run_id\\\": \\\"14e2df5a-d9c8-4238-b1ce-07b3949c2f30\\\", \\\"message\\\": \\\"payload\\\", \\\"payload\\\": {\\\"ap\\\": {\\\"edges\\\": [{\\\"to\\\": \\\"5e787f0f-b39d-44d8-9b0c-1b7d4b2296a2\\\", \\\"from\\\": \\\"a364d9df-856d-4598-ace7-ac2ee0c21c7b\\\", \\\"labels\\\": [\\\"consist_of\\\"]}, {\\\"to\\\": \\\"5e787f0f-b39d-44d8-9b0c-1b7d4b2296a2\\\", \\\"from\\\": \\\"35a40151-1d91-44f7-80f8-af5d4804ee11\\\", \\\"labels\\\": [\\\"input\\\"]}, {\\\"to\\\": \\\"a364d9df-856d-4598-ace7-ac2ee0c21c7b\\\", \\\"from\\\": \\\"74ad7b77-7b8f-4f7b-873a-47bc2cfde484\\\", \\\"labels\\\": [\\\"is_accomplished\\\"]}, {\\\"to\\\": \\\"74ad7b77-7b8f-4f7b-873a-47bc2cfde484\\\", \\\"from\\\": \\\"\\\", \\\"labels\\\": [\\\"request\\\"]}], \\\"nodes\\\": [{\\\"id\\\": \\\"a364d9df-856d-4598-ace7-ac2ee0c21c7b\\\", \\\"labels\\\": [\\\"Analytical_Pattern\\\"], \\\"properties\\\": {\\\"name\\\": \\\"Load Dataset AP\\\", \\\"process\\\": \\\"load\\\", \\\"startTime\\\": \\\"13:15:36\\\", \\\"description\\\": \\\"Analytical Pattern to load a dataset\\\", \\\"publishedDate\\\": \\\"10-11-2026\\\"}}, {\\\"id\\\": \\\"5e787f0f-b39d-44d8-9b0c-1b7d4b2296a2\\\", \\\"labels\\\": [\\\"DataModelManagement_Operator\\\"], \\\"properties\\\": {\\\"name\\\": \\\"Load Operator\\\", \\\"step\\\": 1, \\\"command\\\": \\\"update\\\", \\\"startTime\\\": \\\"13:15:36\\\", \\\"description\\\": \\\"An operator to load a dataset into s3/dataset\\\", \\\"publishedDate\\\": \\\"10-11-2026\\\"}}, {\\\"id\\\": \\\"35a40151-1d91-44f7-80f8-af5d4804ee11\\\", \\\"labels\\\": [\\\"sc:Dataset\\\"], \\\"properties\\\": {\\\"status\\\": \\\"staged\\\", \\\"archivedAt\\\": \\\"s3://dataset_staging/35a40151-1d91-44f7-80f8-af5d4804ee11\\\"}}, {\\\"id\\\": \\\"8d697fc7-3e9d-4614-b49e-17b91e4f6007\\\", \\\"labels\\\": [\\\"User\\\"], \\\"properties\\\": {}}, {\\\"id\\\": \\\"74ad7b77-7b8f-4f7b-873a-47bc2cfde484\\\", \\\"labels\\\": [\\\"Task\\\"], \\\"properties\\\": {\\\"name\\\": \\\"Dataset Loading Task\\\", \\\"description\\\": \\\"Task to change storage location of a dataset\\\"}}]}}, \\\"task_id\\\": \\\"load_dataset\\\", \\\"sequence\\\": 1, \\\"map_index\\\": -1, \\\"timestamp\\\": \\\"2026-11-10T13:15:36.877208+00:00\\\", \\\"try_number\\\": 1, \\\"task_reschedule_count\\\": 0}, {\\\"level\\\": \\\"INFO\\\", \\\"dag_id\\\": \\\"DATASET_ONBOARDING\\\", \\\"run_id\\\": \\\"14e2df5a-d9c8-4238-b1ce-07b3949c2f30\\\", \\\"message\\\": \\\"server response\\\", \\\"payload\\\": {\\\"ap\\\": {\\\"edges\\\": [{\\\"to\\\": \\\"5e787f0f-b39d-44d8-9b0c-1b7d4b2296a2\\\", \\\"from\\\": \\\"a364d9df-856d-4598-ace7-ac2ee0c21c7b\\\", \\\"labels\\\": [\\\"consist_of\\\"]}, {\\\"to\\\": \\\"5e787f0f-b39d-44d8-9b0c-1b7d4b2296a2\\\", \\\"from\\\": \\\"35a40151-1d91-44f7-80f8-af5d4804ee11\\\", \\\"labels\\\": [\\\"input\\\"]}, {\\\"to\\\": \\\"a364d9df-856d-4598-ace7-ac2ee0c21c7b\\\", \\\"from\\\": \\\"74ad7b77-7b8f-4f7b-873a-47bc2cfde484\\\", \\\"labels\\\": [\\\"is_accomplished\\\"]}, {\\\"to\\\": \\\"74ad7b77-7b8f-4f7b-873a-47bc2cfde484\\\", \\\"from\\\": \\\"\\\", \\\"labels\\\": [\\\"request\\\"]}], \\\"nodes\\\": [{\\\"id\\\": \\\"a364d9df-856d-4598-ace7-ac2ee0c21c7b\\\", \\\"labels\\\": [\\\"Analytical_Pattern\\\"], \\\"properties\\\": {\\\"name\\\": \\\"Load Dataset AP\\\", \\\"process\\\": \\\"load\\\", \\\"startTime\\\": \\\"13:15:36\\\", \\\"description\\\": \\\"Analytical Pattern to load a dataset\\\", \\\"publishedDate\\\": \\\"10-11-2026\\\"}}, {\\\"id\\\": \\\"5e787f0f-b39d-44d8-9b0c-1b7d4b2296a2\\\", \\\"labels\\\": [\\\"DataModelManagement_Operator\\\"], \\\"properties\\\": {\\\"name\\\": \\\"Load Operator\\\", \\\"step\\\": 1, \\\"command\\\": \\\"update\\\", \\\"startTime\\\": \\\"13:15:36\\\", \\\"description\\\": \\\"An operator to load a dataset into s3/dataset\\\", \\\"publishedDate\\\": \\\"10-11-2026\\\"}}, {\\\"id\\\": \\\"35a40151-1d91-44f7-80f8-af5d4804ee11\\\", \\\"labels\\\": [\\\"sc:Dataset\\\"], \\\"properties\\\": {\\\"status\\\": \\\"staged\\\", \\\"archivedAt\\\": \\\"s3://dataset/35a40151-1d91-44f7-80f8-af5d4804ee11\\\"}}, {\\\"id\\\": \\\"8d697fc7-3e9d-4614-b49e-17b91e4f6007\\\", \\\"labels\\\": [\\\"User\\\"]}, {\\\"id\\\": \\\"74ad7b77-7b8f-4f7b-873a-47bc2cfde484\\\", \\\"labels\\\": [\\\"Task\\\"], \\\"properties\\\": {\\\"name\\\": \\\"Dataset Loading Task\\\", \\\"description\\\": \\\"Task to change storage location of a dataset\\\"}}]}, \\\"code\\\": 200, \\\"message\\\": \\\"Dataset moved from s3://dataset_staging/35a40151-1d91-44f7-80f8-af5d4804ee11 to s3://dataset/35a40151-1d91-44f7-80f8-af5d4804ee11\\\"}, \\\"task_id\\\": \\\"load_dataset\\\", \\\"sequence\\\": 2, \\\"map_index\\\": -1, \\\"timestamp\\\": \\\"2026-11-10T13:15:39.131452+00:00\\\", \\\"try_number\\\": 1, \\\"task_reschedule_count\\\": 0}]}\\n\",\n      \"status\": 2,\n      \"createdAt\": \"2026-11-10T13:08:52.626367Z\",\n      \"updatedAt\": \"2026-11-10T13:15:41.325694Z\"\n    }\n  ],\n  \"count\": 6\n}"
+                }
+              ]
             }
           ]
         }
@@ -4864,6 +5174,12 @@
           ""
         ]
       }
+    }
+  ],
+  "variable": [
+    {
+      "key": "bearer_token_0fds",
+      "secret": true
     }
   ]
 }
