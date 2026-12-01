@@ -295,6 +295,8 @@ namespace DataGEMS.Gateway.App.Query
 							Status = Common.Extensions.TransformJTokenToString(properties, "status"),
 							Doi = Common.Extensions.TransformJTokenToString(properties, "doi"),
 							UploadedBy = Common.Extensions.TransformJTokenToString(properties, "uploadedBy"),
+							ContentSizeBytes = Common.Extensions.TransformJTokenToLong(properties, "contentSizeBytes"),
+							EncodingFormats = Common.Extensions.TransformJTokenToStringList(properties, "encodingFormats"),
 							//TODO: Must hide sensite information
 							ProfileRaw = ds,
 							//TODO: Access
