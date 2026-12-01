@@ -74,6 +74,7 @@ namespace DataGEMS.Gateway.Api
 				.AddCipherServices(this._config.GetSection("Cipher"), this._config.GetSection("CipherProfiles")) //Cipher
 				.AddSingleton<JsonHandlingService>() //Json Handling
 				.AddErrorThesaurus(this._config.GetSection("ErrorThesaurus")) //Error Thesaurus
+				.AddErrorResponse(this._config.GetSection("ErrorResponse")) //Error Response format
 				.AddLocalization(options => options.ResourcesPath = this._config.GetSection("Localization:Path").Get<String>()) //Localization
 				.AddCurrentPrincipalResolver() //Current principal Resolver
 				.AddEventBroker() //Event Broker

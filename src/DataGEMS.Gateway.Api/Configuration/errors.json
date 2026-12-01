@@ -1,4 +1,8 @@
 {
+  "ErrorResponse": {
+    "Source": "dg-app-api",
+    "UpstreamErrorCode": "UPSTREAM_ERROR"
+  },
   "ErrorThesaurus": {
     "SystemError": {
       "Code": 100,
@@ -51,6 +55,14 @@
     "UserIdNotFound": {
       "Code": 112,
       "Message": "user ID not found"
+    },
+    "NotFound": {
+      "Code": 113,
+      "Message": "the requested item was not found"
+    },
+    "Unauthorized": {
+      "Code": 114,
+      "Message": "authentication is required or the provided token is not valid"
     }
   }
 }
