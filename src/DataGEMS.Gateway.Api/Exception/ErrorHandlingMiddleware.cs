@@ -262,6 +262,7 @@ namespace DataGEMS.Gateway.Api.Exception
 				case UnderpinningServiceType.DatasetLinking: return "dataset-linking";
 				case UnderpinningServiceType.IntentDisambiguation: return "dg-intent-disambiguation";
 				case UnderpinningServiceType.APGenerator: return "ap-generator";
+				case UnderpinningServiceType.UserProfiler: return "user-profiler";
 				case null: return null;
 				default: return type.ToString();
 			}

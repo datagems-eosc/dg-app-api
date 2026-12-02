@@ -51,6 +51,7 @@ using DataGEMS.Gateway.App.Service.Vocabulary;
 using DataGEMS.Gateway.App.Service.WorkflowProcess;
 using Microsoft.EntityFrameworkCore;
 using Serilog;
+using DataGEMS.Gateway.App.Service.UserProfiler;
 
 namespace DataGEMS.Gateway.Api
 {
@@ -116,6 +117,7 @@ namespace DataGEMS.Gateway.Api
 				.AddWorkflowProcessServices(this._config.GetSection("WorkflowProcess")) //Add Workflow Process Services
 				.AddIntentDisambiguationServices(this._config.GetSection("IntentDisambiguationService")) //Intent Disambiguation API
 				.AddAPGeneratorServices(this._config.GetSection("APGeneratorService")) //AP Generator API
+				.AddUserProfilerServices(this._config.GetSection("UserProfilerService")) //User Profiler API
 			;
 
 			services

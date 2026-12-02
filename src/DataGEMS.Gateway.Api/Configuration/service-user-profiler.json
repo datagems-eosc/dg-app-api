@@ -1,0 +1,7 @@
+{
+	"UserProfilerService": {
+		"Scope": "datagems",
+		"BaseUrl": "%{UserProfilerBaseUrl}%",
+		"BootstrapEndpoint": "user/me"
+	}
+}

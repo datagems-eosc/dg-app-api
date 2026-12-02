@@ -3,6 +3,7 @@ using Cite.Tools.Logging.Extensions;
 using Cite.WebTools.CurrentPrincipal;
 using DataGEMS.Gateway.App.Data;
 using DataGEMS.Gateway.App.Service.AAI;
+using DataGEMS.Gateway.App.Service.UserProfiler;
 using Microsoft.EntityFrameworkCore;
 
 namespace DataGEMS.Gateway.Api.AccessToken
@@ -17,15 +18,16 @@ namespace DataGEMS.Gateway.Api.AccessToken
 		}
 
 		public async Task Invoke(
-			HttpContext context, 
-			ILogger<UserSyncMiddleware> logger, 
-			AppDbContext dbContext, 
-			ICurrentPrincipalResolverService currentPrincipalResolverService, 
-			ClaimExtractor extractor, 
-			IAAIService aaiService)
+			HttpContext context,
+			ILogger<UserSyncMiddleware> logger,
+			AppDbContext dbContext,
+			ICurrentPrincipalResolverService currentPrincipalResolverService,
+			ClaimExtractor extractor,
+			IAAIService aaiService,
+			IUserProfilerService userProfiler)
 		{
 			String idpSubjectId = extractor.SubjectString(currentPrincipalResolverService.CurrentPrincipal());
-			if(String.IsNullOrEmpty(idpSubjectId))
+			if (String.IsNullOrEmpty(idpSubjectId))
 			{
 				await _next(context);
 				return;
@@ -50,6 +52,7 @@ namespace DataGEMS.Gateway.Api.AccessToken
 
 			if (hasUpdate)
 			{
+				user.IsProfiled = false;
 				user.UpdatedAt = DateTime.UtcNow;
 				try
 				{
@@ -62,6 +65,25 @@ namespace DataGEMS.Gateway.Api.AccessToken
 			}
 
 			await aaiService.BootstrapUserContextGrants(idpSubjectId);
+
+			// IsProfiled is set to true only after a successful profiler call, so this handles both failure cases:
+			// if the profiler API fails, IsProfiled stays false and the next request retries;
+			// if the database save above fails, IsProfiled is still false in memory, so the call still runs and the save below
+			// stores name, email and IsProfiled together. A repeated call is harmless, since the profiler never creates a user twice.
+			if (!user.IsProfiled)
+			{
+				try
+				{
+					await userProfiler.BootstrapAsync();
+					user.IsProfiled = true;
+					user.UpdatedAt = DateTime.UtcNow;
+					await dbContext.SaveChangesAsync();
+				}
+				catch (System.Exception ex)
+				{
+					logger.Warning(ex, "could not bootstrap user profile for {idpSubjectId}. Will retry on a later request", idpSubjectId);
+				}
+			}
 
 			await _next(context);
 		}

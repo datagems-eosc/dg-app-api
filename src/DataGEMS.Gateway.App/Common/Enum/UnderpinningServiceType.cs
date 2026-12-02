@@ -15,5 +15,6 @@ namespace DataGEMS.Gateway.App.Common
 		DatasetLinking = 9,
 		IntentDisambiguation = 10,
 		APGenerator = 11,
+		UserProfiler = 12,
 	}
 }

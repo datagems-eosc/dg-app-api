@@ -143,6 +143,10 @@ namespace DataGEMS.Gateway.Api
 							.AddJsonFileInPaths("service-task-orchestrator.json", sharedConfigPath, "Configuration")
 							.AddJsonFileInPaths("service-task-orchestrator.override.json", sharedConfigPath, "Configuration")
 							.AddJsonFileInPaths($"service-task-orchestrator.{env.EnvironmentName}.json", sharedConfigPath, "Configuration")
+							// service user profiler
+							.AddJsonFileInPaths("service-user-profiler.json", sharedConfigPath, "Configuration")
+							.AddJsonFileInPaths("service-user-profiler.override.json", sharedConfigPath, "Configuration")
+							.AddJsonFileInPaths($"service-user-profiler.{env.EnvironmentName}.json", sharedConfigPath, "Configuration")
 							//storage
 							.AddJsonFileInPaths("storage.json", sharedConfigPath, "Configuration")
 							.AddJsonFileInPaths("storage.override.json", sharedConfigPath, "Configuration")
