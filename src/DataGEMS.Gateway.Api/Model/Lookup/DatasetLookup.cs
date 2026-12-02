@@ -30,6 +30,10 @@ namespace DataGEMS.Gateway.Api.Model.Lookup
 		public string License { get; set; }
 		[SwaggerSchema(description: "Limit lookup to items uploaded by specific user, identified by their OIDC subject identifier.")]
 		public string UploadedBy { get; set; }
+		[SwaggerSchema(description: "Limit lookup to items published from this date onwards. Expected format is an ISO 8601 date (yyyy-MM-dd), interpreted as UTC.")]
+		public DateTime? PublishedFrom { get; set; }
+		[SwaggerSchema(description: "Limit lookup to items published up to this date. Expected format is an ISO 8601 date (yyyy-MM-dd), interpreted as UTC.")]
+		public DateTime? PublishedTo { get; set; }
 
 		public DatasetHttpQuery Enrich(QueryFactory factory)
 		{
@@ -44,6 +48,8 @@ namespace DataGEMS.Gateway.Api.Model.Lookup
 			if (!String.IsNullOrEmpty(this.Like)) query.Like(this.Like);
 			if (!String.IsNullOrEmpty(this.License)) query.License(this.License);
 			if (!String.IsNullOrEmpty(this.UploadedBy)) query.UploadedBy(this.UploadedBy);
+			if (this.PublishedFrom != null) query.PublishedFrom(this.PublishedFrom.Value);
+			if (this.PublishedTo != null) query.PublishedTo(this.PublishedTo.Value);
 
 			this.EnrichCommon(query);
 
@@ -88,6 +94,11 @@ namespace DataGEMS.Gateway.Api.Model.Lookup
 					this.Spec()
 						.Must(() => !item.FieldsOfScience.IsNotNullButEmpty())
 						.FailOn(nameof(DatasetLookup.FieldsOfScience)).FailWith(this._localizer["validation_setButEmpty", nameof(DatasetLookup.FieldsOfScience)]),
+					//publishedFrom must not be after publishedTo
+					this.Spec()
+						.If(() => item.PublishedFrom.HasValue && item.PublishedTo.HasValue)
+						.Must(() => item.PublishedFrom.Value.Date <= item.PublishedTo.Value.Date)
+						.FailOn(nameof(DatasetLookup.PublishedFrom)).FailWith(this._localizer["validation_fromAfterTo", nameof(DatasetLookup.PublishedFrom), nameof(DatasetLookup.PublishedTo)]),
 					//paging without ordering not supported
 					this.Spec()
 						.If(()=> item.Page != null && !item.Page.IsEmpty)

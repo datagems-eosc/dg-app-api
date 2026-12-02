@@ -26,8 +26,8 @@ namespace DataGEMS.Gateway.App.Query
 		private List<String> _mimeTypes { get; set; }
 		private List<string> _types { get; set; }
 		private Common.Enum.DatasetState? _datasetStatus { get; set; }
-		private DateTime? _publishedDateFrom { get; set; }
-		private DateTime? _publishedDateTo { get; set; }
+		private DateTime? _publishedFrom { get; set; }
+		private DateTime? _publishedTo { get; set; }
 		private String _like { get; set; }
 		private List<string> _fieldsOfScience { get; set; }
 		private string _license { get; set; }
@@ -85,8 +85,8 @@ namespace DataGEMS.Gateway.App.Query
 		public DatasetHttpQuery FieldsOfScience(IEnumerable<string> fieldsOfScience) { this._fieldsOfScience = fieldsOfScience?.ToList(); return this; }
 		public DatasetHttpQuery FieldsOfScience(string fieldOfScience) { this._fieldsOfScience = fieldOfScience.AsList(); return this; }
 		public DatasetHttpQuery State(Common.Enum.DatasetState state) { this._datasetStatus = state; return this; }
-		public DatasetHttpQuery PublishedDateFrom(DateTime date) { this._publishedDateFrom = date; return this; }
-		public DatasetHttpQuery PublishedDateTo(DateTime date) { this._publishedDateTo = date; return this; }
+		public DatasetHttpQuery PublishedFrom(DateTime date) { this._publishedFrom = date; return this; }
+		public DatasetHttpQuery PublishedTo(DateTime date) { this._publishedTo = date; return this; }
 		public DatasetHttpQuery UploadedBy(string subjectId) { this._uploadedBy = subjectId; return this; }
 
 
@@ -171,8 +171,8 @@ namespace DataGEMS.Gateway.App.Query
 			if (this._like != null) qs = qs.Add("like", $"*{this._like}*");
 			if (this._license != null) qs = qs.Add("license", this._license);
 			if (this._types != null) this._types.ForEach(x => qs = qs.Add("types", x));
-			if (this._publishedDateFrom != null) qs = qs.Add("publishedDateFrom", this._publishedDateFrom.Value.ToString("yyyy-MM-dd"));
-			if (this._publishedDateTo != null) qs = qs.Add("publishedDateTo", this._publishedDateTo.Value.ToString("yyyy-MM-dd"));
+			if (this._publishedFrom != null) qs = qs.Add("publishedFrom", this._publishedFrom.Value.ToString("yyyy-MM-dd"));
+			if (this._publishedTo != null) qs = qs.Add("publishedTo", this._publishedTo.Value.ToString("yyyy-MM-dd"));
 			if (this._datasetStatus != null) qs = qs.Add("status", this._datasetStatus.Value.ToString().ToLower());
 			if (this._mimeTypes != null) this._mimeTypes.ForEach(x => qs = qs.Add("mimeTypes", x));
 			if (this._fieldsOfScience != null) this._fieldsOfScience.ForEach(x => qs = qs.Add("fieldsOfScience", x));
@@ -200,6 +200,7 @@ namespace DataGEMS.Gateway.App.Query
 				else if (orderBy.Match(nameof(Model.Dataset.Name))) qs = qs.Add("orderBy", "name");
 				else if (orderBy.Match(nameof(Model.Dataset.License))) qs = qs.Add("orderBy", "license");
 				else if (orderBy.Match(nameof(Model.Dataset.DatePublished))) qs = qs.Add("orderBy", "datePublished");
+				else if (orderBy.Match(nameof(Model.Dataset.ContentSizeBytes))) qs = qs.Add("orderBy", "contentSizeBytes");
 				else matched = false;
 			}
 			if (matched) qs = qs.Add("direction", new OrderingFieldResolver(ordering.Items.FirstOrDefault()).IsAscending ? "1" : "-1");
@@ -296,7 +297,7 @@ namespace DataGEMS.Gateway.App.Query
 							Doi = Common.Extensions.TransformJTokenToString(properties, "doi"),
 							UploadedBy = Common.Extensions.TransformJTokenToString(properties, "uploadedBy"),
 							ContentSizeBytes = Common.Extensions.TransformJTokenToLong(properties, "contentSizeBytes"),
-							EncodingFormats = Common.Extensions.TransformJTokenToStringList(properties, "encodingFormats"),
+							EncodingFormat = Common.Extensions.TransformJTokenToStringList(properties, "encodingFormat"),
 							//TODO: Must hide sensite information
 							ProfileRaw = ds,
 							//TODO: Access
