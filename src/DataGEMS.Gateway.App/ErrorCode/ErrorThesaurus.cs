@@ -16,5 +16,7 @@ namespace DataGEMS.Gateway.App.ErrorCode
 		public ErrorDescription UnauthorizedToken { get; set; }
 		public ErrorDescription InvalidValue { get; set; }
 		public ErrorDescription UserIdNotFound { get; set; }
+		public ErrorDescription NotFound { get; set; }
+		public ErrorDescription Unauthorized { get; set; }
 	}
 }

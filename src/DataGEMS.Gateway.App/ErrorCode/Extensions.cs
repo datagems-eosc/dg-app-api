@@ -14,5 +14,14 @@ namespace DataGEMS.Gateway.App.ErrorCode
 
 			return services;
 		}
+
+		public static IServiceCollection AddErrorResponse(
+			this IServiceCollection services,
+			IConfigurationSection errorResponseConfigurationSection)
+		{
+			services.ConfigurePOCO<ErrorResponseConfig>(errorResponseConfigurationSection);
+
+			return services;
+		}
 	}
 }
