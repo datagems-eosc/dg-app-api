@@ -90,6 +90,7 @@ namespace DataGEMS.Gateway.App.Query
 			else if (item.Match(nameof(Model.User.Name))) orderedQuery = this.OrderOn(query, orderedQuery, item, x => x.Name);
 			else if (item.Match(nameof(Model.User.Email))) orderedQuery = this.OrderOn(query, orderedQuery, item, x => x.Email);
 			else if (item.Match(nameof(Model.User.IdpSubjectId))) orderedQuery = this.OrderOn(query, orderedQuery, item, x => x.IdpSubjectId);
+			else if (item.Match(nameof(Model.User.IsProfiled))) orderedQuery = this.OrderOn(query, orderedQuery, item, x => x.IsProfiled);
 			else if (item.Match(nameof(Model.User.CreatedAt))) orderedQuery = this.OrderOn(query, orderedQuery, item, x => x.CreatedAt);
 			else if (item.Match(nameof(Model.User.UpdatedAt))) orderedQuery = this.OrderOn(query, orderedQuery, item, x => x.UpdatedAt);
 			else return null;
@@ -106,6 +107,7 @@ namespace DataGEMS.Gateway.App.Query
 				else if (item.Match(nameof(Model.User.Name))) projectionFields.Add(nameof(User.Name));
 				else if (item.Match(nameof(Model.User.Email))) projectionFields.Add(nameof(User.Email));
 				else if (item.Match(nameof(Model.User.IdpSubjectId))) projectionFields.Add(nameof(User.IdpSubjectId));
+				else if (item.Match(nameof(Model.User.IsProfiled))) projectionFields.Add(nameof(User.IsProfiled));
 				else if (item.Match(nameof(Model.User.CreatedAt))) projectionFields.Add(nameof(User.CreatedAt));
 				else if (item.Match(nameof(Model.User.UpdatedAt))) projectionFields.Add(nameof(User.UpdatedAt));
 				else if (item.Match(nameof(Model.User.ETag))) projectionFields.Add(nameof(User.UpdatedAt));

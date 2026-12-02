@@ -23,6 +23,9 @@ namespace DataGEMS.Gateway.App.Data
 		public String Email { get; set; }
 
 		[Required]
+		public Boolean IsProfiled { get; set; }
+
+		[Required]
 		public DateTime CreatedAt { get; set; }
 
 		[Required]
@@ -40,6 +43,7 @@ namespace DataGEMS.Gateway.App.Data
 			builder.Property(x => x.IdpSubjectId).HasColumnName("idp_subject_id");
 			builder.Property(x => x.Name).HasColumnName("name");
 			builder.Property(x => x.Email).HasColumnName("email");
+			builder.Property(x => x.IsProfiled).HasColumnName("is_profiled");
 			builder.Property(x => x.CreatedAt).HasColumnName("created_at");
 			builder.Property(x => x.UpdatedAt).HasColumnName("updated_at");
 		}

@@ -45,6 +45,7 @@ namespace DataGEMS.Gateway.App.Model.Builder
 				if (fields.HasField(nameof(User.Name))) m.Name = d.Name;
 				if (fields.HasField(nameof(User.Email))) m.Email = d.Email;
 				if (fields.HasField(nameof(User.IdpSubjectId))) m.IdpSubjectId = d.IdpSubjectId;
+				if (fields.HasField(nameof(User.IsProfiled))) m.IsProfiled = d.IsProfiled;
 				if (fields.HasField(nameof(User.CreatedAt))) m.CreatedAt = d.CreatedAt;
 				if (fields.HasField(nameof(User.UpdatedAt))) m.UpdatedAt = d.UpdatedAt;
 
