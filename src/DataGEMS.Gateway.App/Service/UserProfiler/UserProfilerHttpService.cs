@@ -1,10 +1,16 @@
+using Cite.Tools.Data.Builder;
+using Cite.Tools.FieldSet;
+using Cite.Tools.Json;
 using Cite.Tools.Logging.Extensions;
 using DataGEMS.Gateway.App.AccessToken;
+using DataGEMS.Gateway.App.Authorization;
 using DataGEMS.Gateway.App.Common;
 using DataGEMS.Gateway.App.ErrorCode;
 using DataGEMS.Gateway.App.Exception;
 using DataGEMS.Gateway.App.LogTracking;
+using DataGEMS.Gateway.App.Service.UserProfiler.Model;
 using Microsoft.Extensions.Logging;
+using Microsoft.Net.Http.Headers;
 using System.Net.Http.Headers;
 
 namespace DataGEMS.Gateway.App.Service.UserProfiler
@@ -19,6 +25,8 @@ namespace DataGEMS.Gateway.App.Service.UserProfiler
 		private readonly ILogger<UserProfilerHttpService> _logger;
 		private readonly RequestTokenIntercepted _requestAccessToken;
 		private readonly ErrorThesaurus _errors;
+		private readonly JsonHandlingService _jsonHandlingService;
+		private readonly BuilderFactory _builderFactory;
 
 		public UserProfilerHttpService(
 			IAccessTokenService accessTokenService,
@@ -28,7 +36,9 @@ namespace DataGEMS.Gateway.App.Service.UserProfiler
 			LogCorrelationScope logCorrelationScope,
 			ILogger<UserProfilerHttpService> logger,
 			RequestTokenIntercepted requestAccessToken,
-			ErrorThesaurus errors)
+			ErrorThesaurus errors,
+			JsonHandlingService jsonHandlingService,
+			BuilderFactory builderFactory)
 		{
 			this._accessTokenService = accessTokenService;
 			this._httpClientFactory = httpClientFactory;
@@ -38,6 +48,8 @@ namespace DataGEMS.Gateway.App.Service.UserProfiler
 			this._logger = logger;
 			this._requestAccessToken = requestAccessToken;
 			this._errors = errors;
+			this._jsonHandlingService = jsonHandlingService;
+			this._builderFactory = builderFactory;
 		}
 
 		public async Task BootstrapAsync()
@@ -52,6 +64,29 @@ namespace DataGEMS.Gateway.App.Service.UserProfiler
 			httpRequest.Headers.Add(this._logTrackingCorrelationConfig.HeaderName, this._logCorrelationScope.CorrelationId);
 
 			await this.SendRequest(httpRequest);
+		}
+
+		public async Task<App.Model.UserProfile> GetMeAsync(IFieldSet fieldSet)
+		{
+			string token = await this._accessTokenService.GetExchangeAccessTokenAsync(this._requestAccessToken.AccessToken, this._config.Scope);
+			if (token == null) throw new DGApplicationException(this._errors.TokenExchange.Code, this._errors.TokenExchange.Message);
+
+			string requestUrl = $"{this._config.BaseUrl}{this._config.MeEndpoint}";
+			this._logger.Debug("Sending request to {requestUrl}", requestUrl);
+			HttpRequestMessage httpRequest = new HttpRequestMessage(HttpMethod.Get, requestUrl);
+			httpRequest.Headers.Add(HeaderNames.Accept, "application/json");
+			httpRequest.Headers.Authorization = new AuthenticationHeaderValue("Bearer", token);
+			httpRequest.Headers.Add(this._logTrackingCorrelationConfig.HeaderName, this._logCorrelationScope.CorrelationId);
+
+			string content = await this.SendRequest(httpRequest);
+			UserProfileResponse rawResponse = null;
+			try { rawResponse = this._jsonHandlingService.FromJson<UserProfileResponse>(content); }
+			catch (System.Exception ex)
+			{
+				this._logger.Error(ex, "Failed to parse response: {content}", content);
+				throw new DGUnderpinningException(this._errors.UnderpinningService.Code, this._errors.UnderpinningService.Message, null, UnderpinningServiceType.UserProfiler, this._logCorrelationScope.CorrelationId);
+			}
+			return await this._builderFactory.Builder<App.Model.Builder.UserProfileBuilder>().Authorize(AuthorizationFlags.Any).Build(fieldSet, rawResponse);
 		}
 
 		private async Task<string> SendRequest(HttpRequestMessage request)

@@ -2,25 +2,26 @@
 using Cite.Tools.Data.Censor;
 using Cite.Tools.Data.Query;
 using Cite.Tools.FieldSet;
-using Cite.Tools.Logging.Extensions;
 using Cite.Tools.Logging;
+using Cite.Tools.Logging.Extensions;
 using Cite.WebTools.Validation;
-using DataGEMS.Gateway.Api.Model.Lookup;
 using DataGEMS.Gateway.Api.Model;
+using DataGEMS.Gateway.Api.Model.Lookup;
+using DataGEMS.Gateway.Api.OpenApi;
 using DataGEMS.Gateway.Api.Validation;
 using DataGEMS.Gateway.App.Accounting;
 using DataGEMS.Gateway.App.Authorization;
 using DataGEMS.Gateway.App.Censor;
+using DataGEMS.Gateway.App.Common;
 using DataGEMS.Gateway.App.ErrorCode;
 using DataGEMS.Gateway.App.Exception;
 using DataGEMS.Gateway.App.Model.Builder;
 using DataGEMS.Gateway.App.Query;
+using DataGEMS.Gateway.App.Service.UserProfiler;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.Extensions.Localization;
 using Swashbuckle.AspNetCore.Annotations;
-using DataGEMS.Gateway.App.Common;
-using DataGEMS.Gateway.Api.OpenApi;
 
 namespace DataGEMS.Gateway.Api.Controllers
 {
@@ -34,6 +35,8 @@ namespace DataGEMS.Gateway.Api.Controllers
 		private readonly IAccountingService _accountingService;
 		private readonly ErrorThesaurus _errors;
 		private readonly IStringLocalizer<DataGEMS.Gateway.Resources.MySharedResources> _localizer;
+		private readonly IAuthorizationContentResolver _authorizationContentResolver;
+		private readonly IUserProfilerService _userProfilerService;
 
 		public UserController(
 			CensorFactory censorFactory,
@@ -42,7 +45,9 @@ namespace DataGEMS.Gateway.Api.Controllers
 			ILogger<UserController> logger,
 			IAccountingService accountingService,
 			IStringLocalizer<DataGEMS.Gateway.Resources.MySharedResources> localizer,
-			ErrorThesaurus errors)
+			ErrorThesaurus errors,
+			IAuthorizationContentResolver authorizationContentResolver,
+			IUserProfilerService userProfilerService)
 		{
 			this._censorFactory = censorFactory;
 			this._queryFactory = queryFactory;
@@ -51,6 +56,8 @@ namespace DataGEMS.Gateway.Api.Controllers
 			this._accountingService = accountingService;
 			this._localizer = localizer;
 			this._errors = errors;
+			this._authorizationContentResolver = authorizationContentResolver;
+			this._userProfilerService = userProfilerService;
 		}
 
 		[HttpPost("query")]
@@ -152,6 +159,39 @@ namespace DataGEMS.Gateway.Api.Controllers
 			this._accountingService.AccountFor(KnownActions.Query, KnownResources.UserGroup.AsAccountable());
 
 			return new QueryResult<App.Model.UserGroup>(models, datas.Count);
+		}
+
+		[HttpGet("profile/me")]
+		[Authorize]
+		[ModelStateValidationFilter]
+		[SwaggerOperation(Summary = "Retrieve the profile of the logged in user")]
+		[SwaggerResponse(statusCode: 200, description: "The profile of the logged in user", type: typeof(App.Model.UserProfile))]
+		[SwaggerResponse(statusCode: 401, description: "The request is not authenticated")]
+		[SwaggerResponse(statusCode: 403, description: "The requested operation is not permitted based on granted permissions")]
+		[SwaggerResponse(statusCode: 500, description: "Internal error")]
+		[SwaggerResponse(statusCode: 503, description: "An underpinning service indicated failure")]
+		[Produces(System.Net.Mime.MediaTypeNames.Application.Json)]
+		public async Task<App.Model.UserProfile> ProfileMe(
+			[ModelBinder(Name = "f")]
+			[SwaggerParameter(description: "The fields to include in the response model", Required = true)]
+			[LookupFieldSetQueryStringOpenApi]
+			IFieldSet fieldSet)
+		{
+			this._logger.Debug(new MapLogEntry("get").And("type", nameof(App.Model.UserProfile)).And("subject", "me").And("fields", fieldSet));
+
+			Guid? userId = await this._authorizationContentResolver.CurrentUserId();
+			if (!userId.HasValue) throw new DGApplicationException(this._errors.UserSync.Code, this._errors.UserSync.Message);
+
+			IFieldSet censoredFields = await this._censorFactory.Censor<UserProfileCensor>().Censor(fieldSet, CensorContext.AsCensor(), userId);
+			if (fieldSet.CensoredAsUnauthorized(censoredFields)) throw new DGForbiddenException(this._errors.Forbidden.Code, this._errors.Forbidden.Message);
+
+			App.Model.UserProfile model = await this._userProfilerService.GetMeAsync(censoredFields);
+			if (model == null)
+				throw new DGNotFoundException(this._localizer["general_notFoundDueToEmptyFieldset", nameof(App.Model.UserProfile)]);
+
+			this._accountingService.AccountFor(KnownActions.Query, KnownResources.UserProfile.AsAccountable());
+
+			return model;
 		}
 	}
 }

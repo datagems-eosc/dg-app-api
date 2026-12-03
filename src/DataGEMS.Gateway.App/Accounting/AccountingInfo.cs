@@ -65,6 +65,7 @@ namespace DataGEMS.Gateway.App.Accounting
 		WorkflowProcessStep = 20,
 		IntentDisambiguation = 21,
 		DocumentKeywordSearch = 22,
+		UserProfile = 23,
 	}
 
 	public class AccountingInfo

@@ -132,6 +132,9 @@
   <data name="general_notFound" xml:space="preserve">
     <value>Item {0} of type {1} not found</value>
   </data>
+  <data name="general_notFoundDueToEmptyFieldset" xml:space="preserve">
+    <value>Item of type {0} not found due to empty f query parameter</value>
+  </data>
   <data name="validation_tooFew_datasets" xml:space="preserve">
     <value>{0} Datasets where provided, while the required minimum are {1}.</value>
   </data>

@@ -167,7 +167,7 @@ namespace DataGEMS.Gateway.App.Query
 			}
 			else if (this._ids != null && this._ids.Count > 0) datasetIdsToUse = this._ids;
 
-			if(datasetIdsToUse!=null && datasetIdsToUse.Count > 0) datasetIdsToUse.ForEach(x => qs = qs.Add("nodeIds", x.ToString()));
+			if (datasetIdsToUse != null && datasetIdsToUse.Count > 0) datasetIdsToUse.ForEach(x => qs = qs.Add("nodeIds", x.ToString()));
 			if (this._like != null) qs = qs.Add("like", $"*{this._like}*");
 			if (this._license != null) qs = qs.Add("license", this._license);
 			if (this._types != null) this._types.ForEach(x => qs = qs.Add("types", x));
@@ -194,7 +194,7 @@ namespace DataGEMS.Gateway.App.Query
 			if (ordering == null || ordering.IsEmpty) return qs;
 
 			Boolean matched = true;
-			foreach(OrderingFieldResolver orderBy in ordering.Items.Select(x=> new OrderingFieldResolver(x)).ToList())
+			foreach (OrderingFieldResolver orderBy in ordering.Items.Select(x => new OrderingFieldResolver(x)).ToList())
 			{
 				if (orderBy.Match(nameof(Model.Dataset.Id))) qs = qs.Add("orderBy", "id");
 				else if (orderBy.Match(nameof(Model.Dataset.Name))) qs = qs.Add("orderBy", "name");
@@ -237,7 +237,8 @@ namespace DataGEMS.Gateway.App.Query
 		private async Task<String> SendRequest(HttpRequestMessage request)
 		{
 			HttpResponseMessage response = null;
-			try { 
+			try
+			{
 				response = await this._httpClientFactory.CreateClient().SendAsync(request);
 				this._logger.Debug("Received response with status code {statusCode}", response?.StatusCode);
 			}
@@ -296,7 +297,7 @@ namespace DataGEMS.Gateway.App.Query
 							Doi = Common.Extensions.TransformJTokenToString(properties, "doi"),
 							UploadedBy = Common.Extensions.TransformJTokenToString(properties, "uploadedBy"),
 							ContentSizeBytes = Common.Extensions.TransformJTokenToLong(properties, "contentSizeBytes"),
-							EncodingFormat = Common.Extensions.TransformJTokenToStringList(properties, "encodingFormat"),
+							//EncodingFormat = Common.Extensions.TransformJTokenToStringList(properties, "encodingFormat"),
 							//TODO: Must hide sensite information
 							ProfileRaw = ds,
 							//TODO: Access
