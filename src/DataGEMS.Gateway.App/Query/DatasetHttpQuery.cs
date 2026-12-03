@@ -176,7 +176,7 @@ namespace DataGEMS.Gateway.App.Query
 			if (this._datasetStatus != null) qs = qs.Add("status", this._datasetStatus.Value.ToString().ToLower());
 			if (this._mimeTypes != null) this._mimeTypes.ForEach(x => qs = qs.Add("mimeTypes", x));
 			if (this._fieldsOfScience != null) this._fieldsOfScience.ForEach(x => qs = qs.Add("fieldsOfScience", x));
-			if (!String.IsNullOrEmpty(this._uploadedBy)) qs = qs.Add("user_id", this._uploadedBy);
+			if (!String.IsNullOrEmpty(this._uploadedBy)) qs = qs.Add("uploadedBy", this._uploadedBy);
 
 			return qs;
 		}
@@ -296,7 +296,7 @@ namespace DataGEMS.Gateway.App.Query
 							Doi = Common.Extensions.TransformJTokenToString(properties, "doi"),
 							UploadedBy = Common.Extensions.TransformJTokenToString(properties, "uploadedBy"),
 							ContentSizeBytes = Common.Extensions.TransformJTokenToLong(properties, "contentSizeBytes"),
-							EncodingFormat = Common.Extensions.TransformJTokenToStringList(properties, "encodingFormat"),
+							//EncodingFormat = Common.Extensions.TransformJTokenToStringList(properties, "encodingFormat"),
 							//TODO: Must hide sensite information
 							ProfileRaw = ds,
 							//TODO: Access
