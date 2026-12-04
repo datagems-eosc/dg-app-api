@@ -12,6 +12,7 @@ using DataGEMS.Gateway.App.Service.UserProfiler.Model;
 using Microsoft.Extensions.Logging;
 using Microsoft.Net.Http.Headers;
 using System.Net.Http.Headers;
+using System.Text;
 
 namespace DataGEMS.Gateway.App.Service.UserProfiler
 {
@@ -54,10 +55,10 @@ namespace DataGEMS.Gateway.App.Service.UserProfiler
 
 		public async Task BootstrapAsync()
 		{
-			string token = await this._accessTokenService.GetExchangeAccessTokenAsync(this._requestAccessToken.AccessToken, this._config.Scope);
+			String token = await this._accessTokenService.GetExchangeAccessTokenAsync(this._requestAccessToken.AccessToken, this._config.Scope);
 			if (token == null) throw new DGApplicationException(this._errors.TokenExchange.Code, this._errors.TokenExchange.Message);
 
-			string requestUrl = $"{this._config.BaseUrl}{this._config.BootstrapEndpoint}";
+			String requestUrl = $"{this._config.BaseUrl}{this._config.BootstrapEndpoint}";
 			this._logger.Debug("Sending request to {requestUrl}", requestUrl);
 			HttpRequestMessage httpRequest = new HttpRequestMessage(HttpMethod.Post, requestUrl);
 			httpRequest.Headers.Authorization = new AuthenticationHeaderValue("Bearer", token);
@@ -68,17 +69,17 @@ namespace DataGEMS.Gateway.App.Service.UserProfiler
 
 		public async Task<App.Model.UserProfile> GetMeAsync(IFieldSet fieldSet)
 		{
-			string token = await this._accessTokenService.GetExchangeAccessTokenAsync(this._requestAccessToken.AccessToken, this._config.Scope);
+			String token = await this._accessTokenService.GetExchangeAccessTokenAsync(this._requestAccessToken.AccessToken, this._config.Scope);
 			if (token == null) throw new DGApplicationException(this._errors.TokenExchange.Code, this._errors.TokenExchange.Message);
 
-			string requestUrl = $"{this._config.BaseUrl}{this._config.MeEndpoint}";
+			String requestUrl = $"{this._config.BaseUrl}{this._config.MeEndpoint}";
 			this._logger.Debug("Sending request to {requestUrl}", requestUrl);
 			HttpRequestMessage httpRequest = new HttpRequestMessage(HttpMethod.Get, requestUrl);
 			httpRequest.Headers.Add(HeaderNames.Accept, "application/json");
 			httpRequest.Headers.Authorization = new AuthenticationHeaderValue("Bearer", token);
 			httpRequest.Headers.Add(this._logTrackingCorrelationConfig.HeaderName, this._logCorrelationScope.CorrelationId);
 
-			string content = await this.SendRequest(httpRequest);
+			String content = await this.SendRequest(httpRequest);
 			UserProfileResponse rawResponse = null;
 			try { rawResponse = this._jsonHandlingService.FromJson<UserProfileResponse>(content); }
 			catch (System.Exception ex)
@@ -89,7 +90,45 @@ namespace DataGEMS.Gateway.App.Service.UserProfiler
 			return await this._builderFactory.Builder<App.Model.Builder.UserProfileBuilder>().Authorize(AuthorizationFlags.Any).Build(fieldSet, rawResponse);
 		}
 
-		private async Task<string> SendRequest(HttpRequestMessage request)
+		public async Task<App.Model.UserProfile> UpdateMeAsync(App.Model.UserProfilePersist model, IFieldSet fieldSet)
+		{
+			String token = await this._accessTokenService.GetExchangeAccessTokenAsync(this._requestAccessToken.AccessToken, this._config.Scope);
+			if (token == null) throw new DGApplicationException(this._errors.TokenExchange.Code, this._errors.TokenExchange.Message);
+
+			UserProfileRequest updateRequest = new UserProfileRequest
+			{
+				DateOfBirth = model.DateOfBirth,
+				Affiliation = model.Affiliation,
+				Location = model.Location == null ? null : new UserProfileRequest.LocationInfo
+				{
+					City = model.Location.City,
+					Country = model.Location.Country
+				}
+			};
+
+			String requestUrl = $"{this._config.BaseUrl}{this._config.UpdateMeEndpoint}";
+			String requestBody = this._jsonHandlingService.ToJson(updateRequest);
+			this._logger.Debug("Sending request to {requestUrl} with body {requestBody}", requestUrl, requestBody);
+			HttpRequestMessage httpRequest = new HttpRequestMessage(HttpMethod.Patch, requestUrl)
+			{
+				Content = new StringContent(requestBody, Encoding.UTF8, "application/json")
+			};
+			httpRequest.Headers.Add(HeaderNames.Accept, "application/json");
+			httpRequest.Headers.Authorization = new AuthenticationHeaderValue("Bearer", token);
+			httpRequest.Headers.Add(this._logTrackingCorrelationConfig.HeaderName, this._logCorrelationScope.CorrelationId);
+
+			String content = await this.SendRequest(httpRequest);
+			UserProfileResponse rawResponse = null;
+			try { rawResponse = this._jsonHandlingService.FromJson<UserProfileResponse>(content); }
+			catch (System.Exception ex)
+			{
+				this._logger.Error(ex, "Failed to parse response: {content}", content);
+				throw new DGUnderpinningException(this._errors.UnderpinningService.Code, this._errors.UnderpinningService.Message, null, UnderpinningServiceType.UserProfiler, this._logCorrelationScope.CorrelationId);
+			}
+			return await this._builderFactory.Builder<App.Model.Builder.UserProfileBuilder>().Authorize(AuthorizationFlags.Any).Build(FieldSet.Build(fieldSet, nameof(App.Model.UserProfile.UserId)), rawResponse);
+		}
+
+		private async Task<String> SendRequest(HttpRequestMessage request)
 		{
 			HttpResponseMessage response = null;
 			try
@@ -106,12 +145,12 @@ namespace DataGEMS.Gateway.App.Service.UserProfiler
 			try { response.EnsureSuccessStatusCode(); }
 			catch (System.Exception ex)
 			{
-				string errorPayload = null;
+				String errorPayload = null;
 				try { errorPayload = await response.Content.ReadAsStringAsync(); } catch (System.Exception) { }
 				this._logger.Error(ex, "non successful response. StatusCode was {statusCode} and Payload {errorPayload}", response?.StatusCode, errorPayload);
 				throw new Exception.DGUnderpinningException(this._errors.UnderpinningService.Code, this._errors.UnderpinningService.Message, (int?)response?.StatusCode, UnderpinningServiceType.UserProfiler, this._logCorrelationScope.CorrelationId, Exception.UnderpinningErrorPayload.Forwardable(response, errorPayload));
 			}
-			string content = await response.Content.ReadAsStringAsync();
+			String content = await response.Content.ReadAsStringAsync();
 			this._logger.Debug("Response content: {content}", content);
 			return content;
 		}

@@ -3,6 +3,7 @@
 		"Scope": "datagems",
 		"BaseUrl": "%{UserProfilerBaseUrl}%",
 		"BootstrapEndpoint": "user/me",
-		"MeEndpoint": "user/me"
+		"MeEndpoint": "user/me",
+		"UpdateMeEndpoint": "user/me"
 	}
 }

@@ -4,5 +4,6 @@ namespace DataGEMS.Gateway.App.Service.UserProfiler
 	{
 		Task BootstrapAsync();
 		Task<App.Model.UserProfile> GetMeAsync(Cite.Tools.FieldSet.IFieldSet fieldSet);
+		Task<App.Model.UserProfile> UpdateMeAsync(App.Model.UserProfilePersist model, Cite.Tools.FieldSet.IFieldSet fieldSet);
 	}
 }

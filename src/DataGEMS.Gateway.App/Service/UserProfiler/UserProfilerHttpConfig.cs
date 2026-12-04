@@ -2,8 +2,9 @@
 
 public class UserProfilerHttpConfig
 {
-	public string Scope { get; set; }
-	public string BaseUrl { get; set; }
-	public string BootstrapEndpoint { get; set; }
-	public string MeEndpoint { get; set; }
+	public String Scope { get; set; }
+	public String BaseUrl { get; set; }
+	public String BootstrapEndpoint { get; set; }
+	public String MeEndpoint { get; set; }
+	public String UpdateMeEndpoint { get; set; }
 }

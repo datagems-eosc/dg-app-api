@@ -193,5 +193,42 @@ namespace DataGEMS.Gateway.Api.Controllers
 
 			return model;
 		}
+
+		[HttpPost("profile/me/persist")]
+		[Authorize]
+		[ModelStateValidationFilter]
+		[ValidationFilter(typeof(App.Model.UserProfilePersist.PersistValidator), "model")]
+		[SwaggerOperation(Summary = "Update the profile of the logged in user")]
+		[SwaggerResponse(statusCode: 200, description: "The updated profile of the logged in user", type: typeof(App.Model.UserProfile))]
+		[SwaggerResponse(statusCode: 400, description: "Validation problem with the request")]
+		[SwaggerResponse(statusCode: 401, description: "The request is not authenticated")]
+		[SwaggerResponse(statusCode: 403, description: "The requested operation is not permitted based on granted permissions")]
+		[SwaggerResponse(statusCode: 424, description: "An underpinning service indicated failure")]
+		[SwaggerResponse(statusCode: 500, description: "Internal error")]
+		[Consumes(System.Net.Mime.MediaTypeNames.Application.Json)]
+		[Produces(System.Net.Mime.MediaTypeNames.Application.Json)]
+		public async Task<App.Model.UserProfile> PersistProfileMe(
+			[FromBody]
+			[SwaggerRequestBody(description: "The model to persist. All fields must be sent every time. Affiliation is required and cannot be empty. A missing or null dateOfBirth or location clears the stored value. If location is set, both city and country are required.", Required = true)]
+			App.Model.UserProfilePersist model,
+			[ModelBinder(Name = "f")]
+			[SwaggerParameter(description: "The fields to include in the response model", Required = true)]
+			[LookupFieldSetQueryStringOpenApi]
+			IFieldSet fieldSet)
+		{
+			this._logger.Debug(new MapLogEntry("persisting").And("type", nameof(App.Model.UserProfilePersist)).And("subject", "me").And("fields", fieldSet));
+
+			Guid? userId = await this._authorizationContentResolver.CurrentUserId();
+			if (!userId.HasValue) throw new DGApplicationException(this._errors.UserSync.Code, this._errors.UserSync.Message);
+
+			IFieldSet censoredFields = await this._censorFactory.Censor<UserProfileCensor>().Censor(fieldSet, CensorContext.AsCensor(), userId);
+			if (fieldSet.CensoredAsUnauthorized(censoredFields)) throw new DGForbiddenException(this._errors.Forbidden.Code, this._errors.Forbidden.Message);
+
+			App.Model.UserProfile persisted = await this._userProfilerService.UpdateMeAsync(model, censoredFields);
+
+			this._accountingService.AccountFor(KnownActions.Persist, KnownResources.UserProfile.AsAccountable());
+
+			return persisted;
+		}
 	}
 }
