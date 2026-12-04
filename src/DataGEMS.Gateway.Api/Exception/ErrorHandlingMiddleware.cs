@@ -30,7 +30,7 @@ namespace DataGEMS.Gateway.Api.Exception
 			this._logger = logger;
 		}
 
-		public async Task Invoke(HttpContext context)
+		public async Task Invoke(HttpContext context, LogCorrelationScope logCorrelationScope)
 		{
 			try
 			{
@@ -38,62 +38,27 @@ namespace DataGEMS.Gateway.Api.Exception
 			}
 			catch (System.Exception ex)
 			{
-				if (context.Response.HasStarted)
-				{
-					this._logger.LogError(ex, "unhandled exception after the response has started; cannot write error response");
-					throw;
-				}
-				await this.HandleAsync(context, ex);
-				return;
-			}
-
-			if (!context.Response.HasStarted &&
-				context.Response.StatusCode >= 400 &&
-				context.Response.ContentLength is null &&
-				String.IsNullOrEmpty(context.Response.ContentType))
-			{
-				await this.HandleStatusCodeAsync(context);
+				await this.HandleAsync(context, logCorrelationScope, ex);
 			}
 		}
 
-		private async Task HandleAsync(HttpContext context, System.Exception exception)
+		private async Task HandleAsync(HttpContext context, LogCorrelationScope logCorrelationScope, System.Exception exception)
 		{
-			HandledException handled = this.HandleException(context, exception);
+			HandledException handled = this.HandleException(context, logCorrelationScope, exception);
 
 			this._logger.Log(handled.Level, exception, "returning code {code} and payload {seralization}", handled.StatusCode, handled.Message);
 
-			await WriteAsync(context, handled);
-		}
-
-		private async Task HandleStatusCodeAsync(HttpContext context)
-		{
-			HttpStatusCode statusCode = (HttpStatusCode)context.Response.StatusCode;
-			ErrorResponse error = this.BuildForStatusCode(statusCode, CorrelationIdOf(context));
-			HandledException handled = new HandledException()
-			{
-				StatusCode = statusCode,
-				Message = JsonConvert.SerializeObject(error, SerializerSettings),
-				Level = LogLevel.Debug
-			};
-
-			this._logger.Log(handled.Level, "returning code {code} and payload {seralization}", handled.StatusCode, handled.Message);
-
-			await WriteAsync(context, handled);
-		}
-
-		private static async Task WriteAsync(HttpContext context, HandledException handled)
-		{
 			context.Response.ContentType = "application/json";
 			context.Response.StatusCode = (int)handled.StatusCode;
 			await context.Response.WriteAsync(handled.Message);
 		}
 
-		protected virtual HandledException HandleException(HttpContext context, System.Exception exception)
+		protected virtual HandledException HandleException(HttpContext context, LogCorrelationScope logCorrelationScope, System.Exception exception)
 		{
 			HttpStatusCode statusCode;
 			ErrorResponse result;
 			LogLevel logLevel;
-			String correlationId = CorrelationIdOf(context);
+			String correlationId = logCorrelationScope.CorrelationId;
 
 			if (exception is DGNotFoundException notFound)
 			{
@@ -119,6 +84,13 @@ namespace DataGEMS.Gateway.Api.Exception
 				statusCode = HttpStatusCode.FailedDependency;
 				result = this.Build(CodeOr(underpinning.Code, this._errors.UnderpinningService), ErrorVisibility.User, "The request could not be completed because a platform service failed.", correlationId);
 				result.Causes = this.BuildCauses(underpinning);
+			}
+			else if (exception is DGIncompatibleResponseException incompatible)
+			{
+				logLevel = LogLevel.Error;
+				statusCode = HttpStatusCode.BadGateway;
+				result = this.Build(CodeOr(incompatible.Code, this._errors.IncompatibleResponse), ErrorVisibility.User, "The request could not be completed because a platform service returned an unexpected response.", correlationId);
+				result.Causes = this.BuildCauses(incompatible);
 			}
 			else if (exception is DGValidationException validation)
 			{
@@ -162,23 +134,6 @@ namespace DataGEMS.Gateway.Api.Exception
 			};
 		}
 
-		private ErrorResponse BuildForStatusCode(HttpStatusCode statusCode, String correlationId)
-		{
-			switch (statusCode)
-			{
-				case HttpStatusCode.Unauthorized: return this.Build(this._errors.Unauthorized.Code, ErrorVisibility.User, this._errors.Unauthorized.Message, correlationId);
-				case HttpStatusCode.Forbidden: return this.Build(this._errors.Forbidden.Code, ErrorVisibility.User, this._errors.Forbidden.Message, correlationId);
-				case HttpStatusCode.NotFound: return this.Build(this._errors.NotFound.Code, ErrorVisibility.System, "The requested resource does not exist.", correlationId);
-				case HttpStatusCode.MethodNotAllowed: return this.Build(this._errors.UnsupportedAction.Code, ErrorVisibility.System, this._errors.UnsupportedAction.Message, correlationId);
-				default:
-					{
-						int status = (int)statusCode;
-						if (status >= 500) return this.Build(this._errors.SystemError.Code, ErrorVisibility.System, this._errors.SystemError.Message, correlationId);
-						return this.Build(this._errors.ModelValidation.Code, ErrorVisibility.System, "The request could not be processed.", correlationId);
-					}
-			}
-		}
-
 		/// <summary>
 		/// Builds the flat list of causes: the error object returned by the underpinning service, with its
 		/// <c>statusCode</c> and without its <c>causes</c>, followed unchanged and in order by the entries of its <c>causes</c>.
@@ -186,26 +141,24 @@ namespace DataGEMS.Gateway.Api.Exception
 		/// </summary>
 		private List<JObject> BuildCauses(DGUnderpinningException exception)
 		{
-			String source = SourceOf(exception.ErrorSource);
+			String source = exception.ErrorSource?.ToString() ?? "underpinning";
 			JObject received = TryParseErrorObject(exception.ResponsePayload);
+
+			int errorStatusCode = exception.ErrorStatusCode.HasValue ? exception.ErrorStatusCode.Value : -1;
 
 			if (received == null)
 			{
-				if (source == null && !exception.ErrorStatusCode.HasValue) return null;
-
 				JObject unknown = new JObject();
-				if (exception.ErrorStatusCode.HasValue) unknown["statusCode"] = exception.ErrorStatusCode.Value;
-				if (source != null) unknown["source"] = source;
+				unknown["statusCode"] = errorStatusCode;
+				unknown["source"] = source;
 				unknown["code"] = this._config.UpstreamErrorCode;
 				unknown["visibility"] = ErrorVisibility.System;
-				unknown["message"] = exception.ErrorStatusCode.HasValue
-					? $"The {source ?? "underpinning"} service returned an error response with status code {exception.ErrorStatusCode.Value}."
-					: $"The {source ?? "underpinning"} service could not be reached or returned an unexpected response.";
+				unknown["message"] = $"The {source} service returned an error response with status code {errorStatusCode}.";
 				return new List<JObject>() { unknown };
 			}
 
 			JObject first = new JObject();
-			if (exception.ErrorStatusCode.HasValue) first["statusCode"] = exception.ErrorStatusCode.Value;
+			first["statusCode"] = errorStatusCode;
 			foreach (String property in ForwardedErrorProperties)
 			{
 				if (received.TryGetValue(property, out JToken value) && value.Type != JTokenType.Null) first[property] = value;
@@ -214,6 +167,22 @@ namespace DataGEMS.Gateway.Api.Exception
 			List<JObject> causes = new List<JObject>() { first };
 			if (received["causes"] is JArray receivedCauses) causes.AddRange(receivedCauses.OfType<JObject>());
 			return causes;
+		}
+
+		/// <summary>
+		/// Builds the single cause of an incompatible response: the underpinning service answered, but its response did not match
+		/// the expected model. The response content is never copied, as it is not an error object and may contain internal information.
+		/// </summary>
+		private List<JObject> BuildCauses(DGIncompatibleResponseException exception)
+		{
+			String source = exception.ErrorSource?.ToString() ?? "underpinning";
+
+			JObject cause = new JObject();
+			cause["source"] = source;
+			cause["code"] = this._config.UpstreamErrorCode;
+			cause["visibility"] = ErrorVisibility.System;
+			cause["message"] = $"The response of the {source} service does not match the model expected by the gateway.";
+			return new List<JObject>() { cause };
 		}
 
 		private static JObject TryParseErrorObject(String payload)
@@ -243,30 +212,6 @@ namespace DataGEMS.Gateway.Api.Exception
 		#region Helpers
 
 		private static int CodeOr(int code, ErrorDescription fallback) => code > 0 ? code : fallback.Code;
-
-		private static String CorrelationIdOf(HttpContext context) => context.RequestServices?.GetService<LogCorrelationScope>()?.CorrelationId;
-
-		private static String SourceOf(UnderpinningServiceType? type)
-		{
-			switch (type)
-			{
-				case UnderpinningServiceType.AAI: return "dg-aai";
-				case UnderpinningServiceType.DataManagement: return "data-model-management";
-				case UnderpinningServiceType.CrossDatasetDiscovery: return "cross-dataset-discovery";
-				case UnderpinningServiceType.InDataExploration: return "in-dataset-discovery";
-				case UnderpinningServiceType.Workflow: return "dg-data-workflow";
-				case UnderpinningServiceType.QueryRecommender: return "query-recommender";
-				case UnderpinningServiceType.TaskOrchestrator: return "data-model-management";
-				case UnderpinningServiceType.DatasetRecommender: return "dataset-recsys";
-				case UnderpinningServiceType.DatasetPackaging: return "dataset-packaging";
-				case UnderpinningServiceType.DatasetLinking: return "dataset-linking";
-				case UnderpinningServiceType.IntentDisambiguation: return "dg-intent-disambiguation";
-				case UnderpinningServiceType.APGenerator: return "ap-generator";
-				case UnderpinningServiceType.UserProfiler: return "user-profiler";
-				case null: return null;
-				default: return type.ToString();
-			}
-		}
 
 		#endregion
 

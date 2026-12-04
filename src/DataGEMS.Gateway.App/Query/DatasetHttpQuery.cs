@@ -131,17 +131,20 @@ namespace DataGEMS.Gateway.App.Query
 			request.Headers.Add(this._logTrackingCorrelationConfig.HeaderName, this._logCorrelationScope.CorrelationId);
 
 			String content = await this.SendRequest(request);
-			try
-			{
-				DatasetQueryList model = this._jsonHandlingService.FromJson<DatasetQueryList>(content);
-				if (model.Code != 200) throw new DGUnderpinningException(this._errors.UnderpinningService.Code, model.Message, null, UnderpinningServiceType.DataManagement, this._logCorrelationScope.CorrelationId);
-				return model;
-			}
+			DatasetQueryList model = null;
+			try { model = this._jsonHandlingService.FromJson<DatasetQueryList>(content); }
 			catch (System.Exception ex)
 			{
 				this._logger.Error(ex, "problem converting response {content}", content);
-				throw new DGUnderpinningException(this._errors.UnderpinningService.Code, this._errors.UnderpinningService.Message, null, UnderpinningServiceType.DataManagement, this._logCorrelationScope.CorrelationId);
+				throw new DGIncompatibleResponseException(this._errors.IncompatibleResponse.Code, this._errors.IncompatibleResponse.Message, UnderpinningServiceType.DataManagement, this._logCorrelationScope.CorrelationId, ex);
 			}
+			if (model == null)
+			{
+				this._logger.LogError("empty response could not be converted {content}", content);
+				throw new DGIncompatibleResponseException(this._errors.IncompatibleResponse.Code, this._errors.IncompatibleResponse.Message, UnderpinningServiceType.DataManagement, this._logCorrelationScope.CorrelationId);
+			}
+			if (model.Code != 200) throw new DGUnderpinningException(this._errors.UnderpinningService.Code, model.Message, model.Code, UnderpinningServiceType.DataManagement, this._logCorrelationScope.CorrelationId);
+			return model;
 		}
 
 		private async Task<QueryString?> CreateFilterQueryAsync()

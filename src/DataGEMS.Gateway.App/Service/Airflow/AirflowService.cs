@@ -80,7 +80,7 @@ namespace DataGEMS.Gateway.App.Service.Airflow
 			catch (System.Exception ex)
 			{
 				this._logger.LogError(ex, "Failed to parse response: {content}", content);
-				throw new DGUnderpinningException(this._errors.UnderpinningService.Code, this._errors.UnderpinningService.Message, null, UnderpinningServiceType.Workflow, this._logCorrelationScope.CorrelationId);
+				throw new DGIncompatibleResponseException(this._errors.IncompatibleResponse.Code, this._errors.IncompatibleResponse.Message, UnderpinningServiceType.Workflow, this._logCorrelationScope.CorrelationId, ex);
 			}
 
 			List<WorkflowTaskInstance> result = await this._builderFactory.Builder<App.Model.Builder.WorkflowTaskInstanceBuilder>().Authorize(AuthorizationFlags.Any).Build(fields, rawResponse);
@@ -116,7 +116,7 @@ namespace DataGEMS.Gateway.App.Service.Airflow
 			catch (System.Exception ex)
 			{
 				this._logger.LogError(ex, "Failed to parse response: {content}", content);
-				throw new DGUnderpinningException(this._errors.UnderpinningService.Code, this._errors.UnderpinningService.Message, null, UnderpinningServiceType.Workflow, this._logCorrelationScope.CorrelationId);
+				throw new DGIncompatibleResponseException(this._errors.IncompatibleResponse.Code, this._errors.IncompatibleResponse.Message, UnderpinningServiceType.Workflow, this._logCorrelationScope.CorrelationId, ex);
 			}
 			
 			WorkflowExecution result = await this._builderFactory.Builder<App.Model.Builder.WorkflowExecutionBuilder>().Authorize(AuthorizationFlags.Any).Build(fieldset, rawResponse);

@@ -16,6 +16,7 @@ Commonly used HTTP Response codes are in the service. It makes proper usage of t
 * 405 Method Not Allowed - the requested HTTP method is not supported by the endpoint
 * 424 Failed Dependency - method could not be performed on the resource because the requested action depended on another action, and that action failed
 * 500 Internal Server Error - encountered an unexpected condition that prevented the service from fulfilling the request
+* 502 Bad Gateway - an underpinning service responded, but its response could not be understood by the service
 
 The HTTP Status Code is the primary signal of the outcome of a request. The error object returned in the response body refines it.
 
@@ -66,6 +67,7 @@ The service exposes the following error codes:
 | 112 | 500 | system | The user ID was not found | Authenticate again; if the error persists, report it with the `correlationId` |
 | 113 | 404 | user (missing item), system (unknown endpoint) | The requested item or resource was not found | Check the identifier of the item or the requested endpoint |
 | 114 | 401 | user | Authentication is required or the provided token is not valid | Authenticate and send a valid bearer token |
+| 115 | 502 | user | An underpinning service returned a response that does not match the model expected by the service | Retry later; if the error persists, report it with the `correlationId` |
 
 The visibility of codes reported with HTTP Status 500 is always `system`.
 
@@ -168,3 +170,27 @@ The error object of the underpinning service is forwarded only if it follows the
 ```
 
 To show an error to an end user, use the `message` of the last entry with `visibility` `user`, looking first in `causes` and then in the error itself. If there is none, show a generic message together with the `correlationId`, so that the user can report it. For further troubleshooting, the additional information can be retrieved from the logs using the `correlationId`, as covered in the relevant [Logging](logging.md) section.
+
+## Bad Gateway
+
+When this status code is used, an underpinning service answered the request successfully, but its response could not be read into the model the service expects. This usually means that the contract between the service and the underpinning service is not aligned, for example after a change in the response of the underpinning service. The response status code is 502 Bad Gateway with the error code 115.
+
+The response of the underpinning service is not an error object, so it is never copied. `causes` contains a single entry identifying the underpinning service, using the code `UPSTREAM_ERROR` and `visibility` `system`:
+
+```json
+{
+    "source": "dg-app-api",
+    "code": 115,
+    "visibility": "user",
+    "message": "The request could not be completed because a platform service returned an unexpected response.",
+    "correlationId": "4f0c2a...",
+    "causes": [
+        {
+            "source": "UserProfiler",
+            "code": "UPSTREAM_ERROR",
+            "visibility": "system",
+            "message": "The response of the UserProfiler service does not match the model expected by the gateway."
+        }
+    ]
+}
+```

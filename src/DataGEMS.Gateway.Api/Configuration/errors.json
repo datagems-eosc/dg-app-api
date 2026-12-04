@@ -63,6 +63,10 @@
     "Unauthorized": {
       "Code": 114,
       "Message": "authentication is required or the provided token is not valid"
+    },
+    "IncompatibleResponse": {
+      "Code": 115,
+      "Message": "an underpinning service returned a response that could not be understood"
     }
   }
 }

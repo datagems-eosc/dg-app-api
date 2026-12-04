@@ -124,7 +124,7 @@ namespace DataGEMS.Gateway.App.Query
 			catch (System.Exception ex)
 			{
 				this._logger.LogError(ex, "Failed to parse response: {content}", rootContent);
-				throw new DGUnderpinningException(this._errors.UnderpinningService.Code, this._errors.UnderpinningService.Message, null, UnderpinningServiceType.AAI, this._logCorrelationScope.CorrelationId);
+				throw new DGIncompatibleResponseException(this._errors.IncompatibleResponse.Code, this._errors.IncompatibleResponse.Message, UnderpinningServiceType.AAI, this._logCorrelationScope.CorrelationId, ex);
 			}
 			String rootId = roots.Where(x => x.Name.Equals(this._config.ContextGrantGroupPrefix, StringComparison.OrdinalIgnoreCase)).FirstOrDefault()?.Id;
 			if (String.IsNullOrEmpty(rootId)) return new List<Service.AAI.Model.Group>();
@@ -146,7 +146,7 @@ namespace DataGEMS.Gateway.App.Query
 				catch (System.Exception ex)
 				{
 					this._logger.LogError(ex, "Failed to parse response: {content}", groupsContent);
-					throw new DGUnderpinningException(this._errors.UnderpinningService.Code, this._errors.UnderpinningService.Message, null, UnderpinningServiceType.AAI, this._logCorrelationScope.CorrelationId);
+					throw new DGIncompatibleResponseException(this._errors.IncompatibleResponse.Code, this._errors.IncompatibleResponse.Message, UnderpinningServiceType.AAI, this._logCorrelationScope.CorrelationId, ex);
 				}
 				List<Service.AAI.Model.Group> filteredGroups = pageGroups.Where(x =>
 					x.Attributes != null &&
@@ -182,7 +182,7 @@ namespace DataGEMS.Gateway.App.Query
 				catch (System.Exception ex)
 				{
 					this._logger.LogError(ex, "Failed to parse response: {content}", groupsContent);
-					throw new DGUnderpinningException(this._errors.UnderpinningService.Code, this._errors.UnderpinningService.Message, null, UnderpinningServiceType.AAI, this._logCorrelationScope.CorrelationId);
+					throw new DGIncompatibleResponseException(this._errors.IncompatibleResponse.Code, this._errors.IncompatibleResponse.Message, UnderpinningServiceType.AAI, this._logCorrelationScope.CorrelationId, ex);
 				}
 				List<String> filteredGroupIds = pageGroups.Where(x =>
 					x.Path.StartsWith($"/{this._config.ContextGrantGroupPrefix}") &&
