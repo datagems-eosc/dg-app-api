@@ -56,6 +56,8 @@ namespace DataGEMS.Gateway.App.Authorization
 		public const String BrowseDatasetCollection = "BrowseDatasetCollection";
 		//IntentDisambiguation
 		public const String CanExecuteIntentDisambiguation = "CanExecuteIntentDisambiguation";
+		//Orcid
+		public const String BrowseOrcid = "BrowseOrcid";
 		//Pilot
 		public const String CanExecuteLinguisticFeatures = "CanExecuteLinguisticFeatures";
 		//User

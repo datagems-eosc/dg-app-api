@@ -7,4 +7,5 @@ public class UserProfilerHttpConfig
 	public String BootstrapEndpoint { get; set; }
 	public String MeEndpoint { get; set; }
 	public String UpdateMeEndpoint { get; set; }
+	public String OrcidSummaryEndpoint { get; set; }
 }

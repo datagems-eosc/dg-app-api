@@ -230,5 +230,39 @@ namespace DataGEMS.Gateway.Api.Controllers
 
 			return persisted;
 		}
+
+		[HttpGet("profile/orcid/{id}/summary")]
+		[Authorize]
+		[ModelStateValidationFilter]
+		[SwaggerOperation(Summary = "Retrieve the summary of an ORCID record")]
+		[SwaggerResponse(statusCode: 200, description: "The ORCID record summary", type: typeof(App.Model.Orcid))]
+		[SwaggerResponse(statusCode: 401, description: "The request is not authenticated")]
+		[SwaggerResponse(statusCode: 403, description: "The requested operation is not permitted based on granted permissions")]
+		[SwaggerResponse(statusCode: 404, description: "No fields were requested")]
+		[SwaggerResponse(statusCode: 424, description: "An underpinning service indicated failure")]
+		[SwaggerResponse(statusCode: 500, description: "Internal error")]
+		[Produces(System.Net.Mime.MediaTypeNames.Application.Json)]
+		public async Task<App.Model.Orcid> GetOrcidSummary(
+			[FromRoute]
+			[SwaggerParameter(description: "The ORCID iD to look up", Required = true)]
+			String id,
+			[ModelBinder(Name = "f")]
+			[SwaggerParameter(description: "The fields to include in the response model", Required = true)]
+			[LookupFieldSetQueryStringOpenApi]
+			IFieldSet fieldSet)
+		{
+			this._logger.Debug(new MapLogEntry("get").And("type", nameof(App.Model.Orcid)).And("id", id).And("fields", fieldSet));
+
+			IFieldSet censoredFields = await this._censorFactory.Censor<OrcidCensor>().Censor(fieldSet, CensorContext.AsCensor());
+			if (fieldSet.CensoredAsUnauthorized(censoredFields)) throw new DGForbiddenException(this._errors.Forbidden.Code, this._errors.Forbidden.Message);
+
+			App.Model.Orcid model = await this._userProfilerService.GetOrcidSummaryAsync(id, censoredFields);
+			if (model == null)
+				throw new DGNotFoundException(this._localizer["general_notFoundDueToEmptyFieldset", nameof(App.Model.Orcid)]);
+
+			this._accountingService.AccountFor(KnownActions.Query, KnownResources.Orcid.AsAccountable());
+
+			return model;
+		}
 	}
 }

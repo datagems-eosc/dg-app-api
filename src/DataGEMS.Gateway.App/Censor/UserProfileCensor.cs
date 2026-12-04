@@ -55,8 +55,9 @@ namespace DataGEMS.Gateway.App.Censor
 			{
 				censored = censored.Merge(fields.ExtractNonPrefixed());
 				censored = censored.MergeAsPrefixed(fields.ExtractPrefixed(nameof(Model.UserProfile.Location).AsIndexerPrefix()), nameof(Model.UserProfile.Location));
-				censored = censored.MergeAsPrefixed(fields.ExtractPrefixed(nameof(Model.UserProfile.Orcid).AsIndexerPrefix()), nameof(Model.UserProfile.Orcid));
 			}
+
+			censored = censored.MergeAsPrefixed(await this._censorFactory.Censor<OrcidCensor>().Censor(fields.ExtractPrefixed(nameof(Model.UserProfile.Orcid).AsIndexerPrefix()), context), nameof(Model.UserProfile.Orcid));
 
 			return censored;
 		}

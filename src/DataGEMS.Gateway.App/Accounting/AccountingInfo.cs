@@ -66,13 +66,14 @@ namespace DataGEMS.Gateway.App.Accounting
 		IntentDisambiguation = 21,
 		DocumentKeywordSearch = 22,
 		UserProfile = 23,
+		Orcid = 24,
 	}
 
 	public class AccountingInfo
 	{
 		public DateTime? TimeStamp { get; set; }
 		public String ServiceId { get; set; }
-		public KnownActions? Action {  get; set; }
+		public KnownActions? Action { get; set; }
 		public String Resource { get; set; }
 		public String UserId { get; set; }
 		public String UserDelegate { get; set; }
