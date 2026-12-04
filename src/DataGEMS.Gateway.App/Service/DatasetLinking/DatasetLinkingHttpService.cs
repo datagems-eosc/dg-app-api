@@ -189,7 +189,7 @@ namespace DataGEMS.Gateway.App.Service.DatasetLinking
 				string errorPayload = null;
 				try { errorPayload = await response.Content.ReadAsStringAsync(); } catch (System.Exception) { }
 				this._logger.Error(ex, "non successful response. StatusCode was {statusCode} and Payload {errorPayload}", response?.StatusCode, errorPayload);
-				throw new Exception.DGUnderpinningException(this._errors.UnderpinningService.Code, this._errors.UnderpinningService.Message, (int?)response?.StatusCode, UnderpinningServiceType.DatasetLinking, this._logCorrelationScope.CorrelationId, Exception.UnderpinningErrorPayload.Forwardable(response, errorPayload));
+				throw new Exception.DGUnderpinningException(this._errors.UnderpinningService.Code, this._errors.UnderpinningService.Message, (int?)response?.StatusCode, UnderpinningServiceType.DatasetLinking, this._logCorrelationScope.CorrelationId, errorPayload);
 			}
 			string content = await response.Content.ReadAsStringAsync();
 			this._logger.Debug("Response content: {content}", content);

@@ -256,7 +256,7 @@ namespace DataGEMS.Gateway.App.Query
 				this._logger.Error(ex, "non successful response. StatusCode was {statusCode} and Payload {errorPayload}", response?.StatusCode, errorPayload);
 				//TODO: Remove this after debugging
 				if (response.StatusCode == System.Net.HttpStatusCode.Unauthorized) this._logger.Error(ex, "Unauthorized in DMM with access token: {accessToken} and timestamp {utcNow}", request.Headers.Authorization?.ToString(), DateTime.UtcNow.ToString());
-				throw new Exception.DGUnderpinningException(this._errors.UnderpinningService.Code, this._errors.UnderpinningService.Message, (int?)response?.StatusCode, UnderpinningServiceType.DataManagement, this._logCorrelationScope.CorrelationId, Exception.UnderpinningErrorPayload.Forwardable(response, errorPayload));
+				throw new Exception.DGUnderpinningException(this._errors.UnderpinningService.Code, this._errors.UnderpinningService.Message, (int?)response?.StatusCode, UnderpinningServiceType.DataManagement, this._logCorrelationScope.CorrelationId, errorPayload);
 			}
 			String content = await response.Content.ReadAsStringAsync();
 			this._logger.Debug("Response content: {content}", content);
