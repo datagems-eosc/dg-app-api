@@ -78,7 +78,7 @@ namespace DataGEMS.Gateway.App.Service.Airflow
 				String errorPayload = null;
 				try { errorPayload = await httpResponse.Content.ReadAsStringAsync(); } catch (System.Exception) { }
 				this._logger.Error(ex, "non successful response. StatusCode was {statusCode} and Payload {errorPayload}", httpResponse?.StatusCode, errorPayload);
-				throw new Exception.DGUnderpinningException(this._errors.UnderpinningService.Code, this._errors.UnderpinningService.Message, (int?)httpResponse?.StatusCode, UnderpinningServiceType.Workflow, this._logCorrelationScope.CorrelationId, Exception.UnderpinningErrorPayload.Forwardable(httpResponse, errorPayload));
+				throw new Exception.DGUnderpinningException(this._errors.UnderpinningService.Code, this._errors.UnderpinningService.Message, (int?)httpResponse?.StatusCode, UnderpinningServiceType.Workflow, this._logCorrelationScope.CorrelationId, errorPayload);
 			}
 
 			String content = await httpResponse.Content.ReadAsStringAsync();
