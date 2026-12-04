@@ -85,6 +85,13 @@ namespace DataGEMS.Gateway.Api.Exception
 				result = this.Build(CodeOr(underpinning.Code, this._errors.UnderpinningService), ErrorVisibility.User, "The request could not be completed because a platform service failed.", correlationId);
 				result.Causes = this.BuildCauses(underpinning);
 			}
+			else if (exception is DGIncompatibleResponseException incompatible)
+			{
+				logLevel = LogLevel.Error;
+				statusCode = HttpStatusCode.BadGateway;
+				result = this.Build(CodeOr(incompatible.Code, this._errors.IncompatibleResponse), ErrorVisibility.User, "The request could not be completed because a platform service returned an unexpected response.", correlationId);
+				result.Causes = this.BuildCauses(incompatible);
+			}
 			else if (exception is DGValidationException validation)
 			{
 				logLevel = LogLevel.Debug;
@@ -160,6 +167,22 @@ namespace DataGEMS.Gateway.Api.Exception
 			List<JObject> causes = new List<JObject>() { first };
 			if (received["causes"] is JArray receivedCauses) causes.AddRange(receivedCauses.OfType<JObject>());
 			return causes;
+		}
+
+		/// <summary>
+		/// Builds the single cause of an incompatible response: the underpinning service answered, but its response did not match
+		/// the expected model. The response content is never copied, as it is not an error object and may contain internal information.
+		/// </summary>
+		private List<JObject> BuildCauses(DGIncompatibleResponseException exception)
+		{
+			String source = exception.ErrorSource?.ToString() ?? "underpinning";
+
+			JObject cause = new JObject();
+			cause["source"] = source;
+			cause["code"] = this._config.UpstreamErrorCode;
+			cause["visibility"] = ErrorVisibility.System;
+			cause["message"] = $"The response of the {source} service does not match the model expected by the gateway.";
+			return new List<JObject>() { cause };
 		}
 
 		private static JObject TryParseErrorObject(String payload)

@@ -106,7 +106,7 @@ namespace DataGEMS.Gateway.App.Service.Discovery
 				catch (System.Exception ex)
 				{
 					this._logger.LogError(ex, "Failed to parse response: {content}", content);
-					throw new DGUnderpinningException(this._errors.UnderpinningService.Code, this._errors.UnderpinningService.Message, null, UnderpinningServiceType.CrossDatasetDiscovery, this._logCorrelationScope.CorrelationId);
+					throw new DGIncompatibleResponseException(this._errors.IncompatibleResponse.Code, this._errors.IncompatibleResponse.Message, UnderpinningServiceType.CrossDatasetDiscovery, this._logCorrelationScope.CorrelationId, ex);
 				}
 				results = rawResponse?.Results;
 			}
@@ -138,7 +138,7 @@ namespace DataGEMS.Gateway.App.Service.Discovery
 			catch (System.Exception ex)
 			{
 				this._logger.LogError(ex, "Failed to parse response: {content}", content);
-				throw new DGUnderpinningException(this._errors.UnderpinningService.Code, this._errors.UnderpinningService.Message, null, UnderpinningServiceType.CrossDatasetDiscovery, this._logCorrelationScope.CorrelationId);
+				throw new DGIncompatibleResponseException(this._errors.IncompatibleResponse.Code, this._errors.IncompatibleResponse.Message, UnderpinningServiceType.CrossDatasetDiscovery, this._logCorrelationScope.CorrelationId, ex);
 			}
 			return rawResponse;
 		}

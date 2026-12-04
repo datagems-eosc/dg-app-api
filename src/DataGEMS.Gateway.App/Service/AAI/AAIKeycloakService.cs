@@ -70,7 +70,7 @@ namespace DataGEMS.Gateway.App.Service.AAI
 			catch (System.Exception ex)
 			{
 				this._logger.LogError(ex, "Failed to parse response: {content}", groupsContent);
-				throw new DGUnderpinningException(this._errors.UnderpinningService.Code, this._errors.UnderpinningService.Message, null, UnderpinningServiceType.AAI, this._logCorrelationScope.CorrelationId);
+				throw new DGIncompatibleResponseException(this._errors.IncompatibleResponse.Code, this._errors.IncompatibleResponse.Message, UnderpinningServiceType.AAI, this._logCorrelationScope.CorrelationId, ex);
 			}
 			groups = groups.SelectMany(x => x.SubGroups).Where(x => x.Path.StartsWith($"/{this._config.ContextGrantGroupPrefix}/{subjectIdToUse}")).ToList();
 
@@ -101,7 +101,7 @@ namespace DataGEMS.Gateway.App.Service.AAI
 			catch (System.Exception ex)
 			{
 				this._logger.LogError(ex, "Failed to parse response: {content}", groupsContent);
-				throw new DGUnderpinningException(this._errors.UnderpinningService.Code, this._errors.UnderpinningService.Message, null, UnderpinningServiceType.AAI, this._logCorrelationScope.CorrelationId);
+				throw new DGIncompatibleResponseException(this._errors.IncompatibleResponse.Code, this._errors.IncompatibleResponse.Message, UnderpinningServiceType.AAI, this._logCorrelationScope.CorrelationId, ex);
 			}
 			if (group == null) return null;
 
@@ -133,7 +133,7 @@ namespace DataGEMS.Gateway.App.Service.AAI
 				catch (System.Exception ex)
 				{
 					this._logger.LogError(ex, "Failed to parse response: {content}", childrenContent);
-					throw new DGUnderpinningException(this._errors.UnderpinningService.Code, this._errors.UnderpinningService.Message, null, UnderpinningServiceType.AAI, this._logCorrelationScope.CorrelationId);
+					throw new DGIncompatibleResponseException(this._errors.IncompatibleResponse.Code, this._errors.IncompatibleResponse.Message, UnderpinningServiceType.AAI, this._logCorrelationScope.CorrelationId, ex);
 				}
 				children.AddRange(pageChildren);
 				if (pageChildren.Count < max) break;
@@ -170,7 +170,7 @@ namespace DataGEMS.Gateway.App.Service.AAI
 				catch (System.Exception ex)
 				{
 					this._logger.LogError(ex, "Failed to parse response: {content}", groupsContent);
-					throw new DGUnderpinningException(this._errors.UnderpinningService.Code, this._errors.UnderpinningService.Message, null, UnderpinningServiceType.AAI, this._logCorrelationScope.CorrelationId);
+					throw new DGIncompatibleResponseException(this._errors.IncompatibleResponse.Code, this._errors.IncompatibleResponse.Message, UnderpinningServiceType.AAI, this._logCorrelationScope.CorrelationId, ex);
 				}
 				List<Model.Group> filteredGroups = pageGroups.Where(x => x.Path.StartsWith($"/{this._config.ContextGrantGroupPrefix}") && x.Path.Split('/', StringSplitOptions.RemoveEmptyEntries).Length == 2).ToList();
 				groups.AddRange(filteredGroups);
@@ -235,7 +235,7 @@ namespace DataGEMS.Gateway.App.Service.AAI
 				catch (System.Exception ex)
 				{
 					this._logger.LogError(ex, "Failed to parse response: {content}", groupsContent);
-					throw new DGUnderpinningException( this._errors.UnderpinningService.Code, this._errors.UnderpinningService.Message, null, UnderpinningServiceType.AAI, this._logCorrelationScope.CorrelationId);
+					throw new DGIncompatibleResponseException(this._errors.IncompatibleResponse.Code, this._errors.IncompatibleResponse.Message, UnderpinningServiceType.AAI, this._logCorrelationScope.CorrelationId, ex);
 				}
 				matchingGroups.AddRange(groups.Where(x => x.Name == name));
 				if (matchingGroups.Count > 1) throw new DGUnderpinningException(this._errors.UnderpinningService.Code, this._errors.UnderpinningService.Message, null, UnderpinningServiceType.AAI, this._logCorrelationScope.CorrelationId);
@@ -275,7 +275,7 @@ namespace DataGEMS.Gateway.App.Service.AAI
 			catch (System.Exception ex)
 			{
 				this._logger.LogError(ex, "Failed to parse response: {content}", rolesContent);
-				throw new DGUnderpinningException(this._errors.UnderpinningService.Code, this._errors.UnderpinningService.Message, null, UnderpinningServiceType.AAI, this._logCorrelationScope.CorrelationId);
+				throw new DGIncompatibleResponseException(this._errors.IncompatibleResponse.Code, this._errors.IncompatibleResponse.Message, UnderpinningServiceType.AAI, this._logCorrelationScope.CorrelationId, ex);
 			}
 			if(roles == null) throw new DGUnderpinningException(this._errors.UnderpinningService.Code, this._errors.UnderpinningService.Message, null, UnderpinningServiceType.AAI, this._logCorrelationScope.CorrelationId);
 
@@ -305,7 +305,7 @@ namespace DataGEMS.Gateway.App.Service.AAI
 			catch (System.Exception ex)
 			{
 				this._logger.LogError(ex, "Failed to parse response: {content}", rolesContent);
-				throw new DGUnderpinningException(this._errors.UnderpinningService.Code, this._errors.UnderpinningService.Message, null, UnderpinningServiceType.AAI, this._logCorrelationScope.CorrelationId);
+				throw new DGIncompatibleResponseException(this._errors.IncompatibleResponse.Code, this._errors.IncompatibleResponse.Message, UnderpinningServiceType.AAI, this._logCorrelationScope.CorrelationId, ex);
 			}
 			if (roles == null) throw new DGUnderpinningException(this._errors.UnderpinningService.Code, this._errors.UnderpinningService.Message, null, UnderpinningServiceType.AAI, this._logCorrelationScope.CorrelationId);
 
@@ -553,7 +553,7 @@ namespace DataGEMS.Gateway.App.Service.AAI
 			catch (System.Exception ex)
 			{
 				this._logger.LogError(ex, "Failed to parse response: {content}", groupsContent);
-				throw new DGUnderpinningException(this._errors.UnderpinningService.Code, this._errors.UnderpinningService.Message, null, UnderpinningServiceType.AAI, this._logCorrelationScope.CorrelationId);
+				throw new DGIncompatibleResponseException(this._errors.IncompatibleResponse.Code, this._errors.IncompatibleResponse.Message, UnderpinningServiceType.AAI, this._logCorrelationScope.CorrelationId, ex);
 			}
 			groups = groups.SelectMany(x => x.SubGroups.SelectMany(y => y.SubGroups)).Where(x => x.Name.Equals(targetIdToUse, StringComparison.OrdinalIgnoreCase) && x.Path.StartsWith($"/{this._config.ContextGrantGroupPrefix}")).ToList();
 
@@ -666,7 +666,7 @@ namespace DataGEMS.Gateway.App.Service.AAI
 					catch (System.Exception ex)
 					{
 						this._logger.LogError(ex, "Failed to parse response: {content}", content);
-						throw new DGUnderpinningException(this._errors.UnderpinningService.Code, this._errors.UnderpinningService.Message, null, UnderpinningServiceType.AAI, this._logCorrelationScope.CorrelationId);
+						throw new DGIncompatibleResponseException(this._errors.IncompatibleResponse.Code, this._errors.IncompatibleResponse.Message, UnderpinningServiceType.AAI, this._logCorrelationScope.CorrelationId, ex);
 					}
 
 					int pageResultCount = CountGroupsByName(roots, datasetIdToUse);

@@ -85,7 +85,7 @@ namespace DataGEMS.Gateway.App.Service.QueryRecommender
 			catch (System.Exception ex)
 			{
 				this._logger.LogError(ex, "Failed to parse response: {content}", content);
-				throw new DGUnderpinningException(this._errors.UnderpinningService.Code, this._errors.UnderpinningService.Message, null, UnderpinningServiceType.QueryRecommender, this._logCorrelationScope.CorrelationId);
+				throw new DGIncompatibleResponseException(this._errors.IncompatibleResponse.Code, this._errors.IncompatibleResponse.Message, UnderpinningServiceType.QueryRecommender, this._logCorrelationScope.CorrelationId, ex);
 			}
 			return await this._builderFactory.Builder<App.Model.Builder.QueryRecommenderBuilder>().Authorize(AuthorizationFlags.Any).Build(fieldSet, rawResponse.NextQueries);
 		}

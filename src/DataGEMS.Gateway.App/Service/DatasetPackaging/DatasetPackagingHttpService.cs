@@ -86,7 +86,7 @@ namespace DataGEMS.Gateway.App.Service.DatasetPackaging
 			catch (System.Exception ex)
 			{
 				this._logger.LogError(ex, "Failed to parse response: {content}", content);
-				throw new DGUnderpinningException(this._errors.UnderpinningService.Code, this._errors.UnderpinningService.Message, null, UnderpinningServiceType.DatasetPackaging, this._logCorrelationScope.CorrelationId);
+				throw new DGIncompatibleResponseException(this._errors.IncompatibleResponse.Code, this._errors.IncompatibleResponse.Message, UnderpinningServiceType.DatasetPackaging, this._logCorrelationScope.CorrelationId, ex);
 			}
 			HashSet<Guid> inPackaging = datasetIds.Except(rawResponse.MissingIds).ToHashSet();
 			return inPackaging;
@@ -121,7 +121,7 @@ namespace DataGEMS.Gateway.App.Service.DatasetPackaging
 			catch (System.Exception ex)
 			{
 				this._logger.LogError(ex, "Failed to parse response: {content}", content);
-				throw new DGUnderpinningException(this._errors.UnderpinningService.Code, this._errors.UnderpinningService.Message, null, UnderpinningServiceType.DatasetPackaging, this._logCorrelationScope.CorrelationId);
+				throw new DGIncompatibleResponseException(this._errors.IncompatibleResponse.Code, this._errors.IncompatibleResponse.Message, UnderpinningServiceType.DatasetPackaging, this._logCorrelationScope.CorrelationId, ex);
 			}
 			HashSet<Guid> datasetIds = rawResponse.Packages.SelectMany(x => x.DatasetIds).ToHashSet();
 			List<Service.DataManagement.Model.Dataset> datasets = (await this._queryFactory.Query<DatasetHttpQuery>().Ids(datasetIds).CollectAsync())?.Items ?? [];

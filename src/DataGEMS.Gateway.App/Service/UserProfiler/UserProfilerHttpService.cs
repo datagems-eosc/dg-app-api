@@ -85,7 +85,7 @@ namespace DataGEMS.Gateway.App.Service.UserProfiler
 			catch (System.Exception ex)
 			{
 				this._logger.Error(ex, "Failed to parse response: {content}", content);
-				throw new DGUnderpinningException(this._errors.UnderpinningService.Code, this._errors.UnderpinningService.Message, null, UnderpinningServiceType.UserProfiler, this._logCorrelationScope.CorrelationId);
+				throw new DGIncompatibleResponseException(this._errors.IncompatibleResponse.Code, this._errors.IncompatibleResponse.Message, UnderpinningServiceType.UserProfiler, this._logCorrelationScope.CorrelationId, ex);
 			}
 			return await this._builderFactory.Builder<App.Model.Builder.UserProfileBuilder>().Authorize(AuthorizationFlags.Any).Build(fieldSet, rawResponse);
 		}
@@ -123,7 +123,7 @@ namespace DataGEMS.Gateway.App.Service.UserProfiler
 			catch (System.Exception ex)
 			{
 				this._logger.Error(ex, "Failed to parse response: {content}", content);
-				throw new DGUnderpinningException(this._errors.UnderpinningService.Code, this._errors.UnderpinningService.Message, null, UnderpinningServiceType.UserProfiler, this._logCorrelationScope.CorrelationId);
+				throw new DGIncompatibleResponseException(this._errors.IncompatibleResponse.Code, this._errors.IncompatibleResponse.Message, UnderpinningServiceType.UserProfiler, this._logCorrelationScope.CorrelationId, ex);
 			}
 			return await this._builderFactory.Builder<App.Model.Builder.UserProfileBuilder>().Authorize(AuthorizationFlags.Any).Build(FieldSet.Build(fieldSet, nameof(App.Model.UserProfile.UserId)), rawResponse);
 		}

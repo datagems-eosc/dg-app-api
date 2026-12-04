@@ -104,7 +104,7 @@ namespace DataGEMS.Gateway.App.Query
 			catch (System.Exception ex)
 			{
 				this._logger.Error(ex, "problem converting response {content}", content);
-				throw new DGUnderpinningException(this._errors.UnderpinningService.Code, this._errors.UnderpinningService.Message, null, UnderpinningServiceType.Workflow, this._logCorrelationScope.CorrelationId);
+				throw new DGIncompatibleResponseException(this._errors.IncompatibleResponse.Code, this._errors.IncompatibleResponse.Message, UnderpinningServiceType.Workflow, this._logCorrelationScope.CorrelationId, ex);
 			}
 		}
 
@@ -234,7 +234,7 @@ namespace DataGEMS.Gateway.App.Query
 			catch (System.Exception ex)
 			{
 				this._logger.Error(ex, "problem converting response {content}", content);
-				throw new DGUnderpinningException(this._errors.UnderpinningService.Code, this._errors.UnderpinningService.Message, null, UnderpinningServiceType.Workflow, this._logCorrelationScope.CorrelationId);
+				throw new DGIncompatibleResponseException(this._errors.IncompatibleResponse.Code, this._errors.IncompatibleResponse.Message, UnderpinningServiceType.Workflow, this._logCorrelationScope.CorrelationId, ex);
 			}
 		}
 

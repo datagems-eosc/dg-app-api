@@ -77,7 +77,7 @@ namespace DataGEMS.Gateway.App.Service.DatasetRecommender
 			catch (System.Exception ex)
 			{
 				this._logger.LogError(ex, "Failed to parse response: {content}", content);
-				throw new DGUnderpinningException(this._errors.UnderpinningService.Code, this._errors.UnderpinningService.Message, null, UnderpinningServiceType.DatasetRecommender, this._logCorrelationScope.CorrelationId);
+				throw new DGIncompatibleResponseException(this._errors.IncompatibleResponse.Code, this._errors.IncompatibleResponse.Message, UnderpinningServiceType.DatasetRecommender, this._logCorrelationScope.CorrelationId, ex);
 			}
 			HashSet<Guid> inRecommender = rawResponse?.Where(x => x.Value)?.Select(x => x.Key)?.ToHashSet() ?? new HashSet<Guid>();
 			return inRecommender;
@@ -114,7 +114,7 @@ namespace DataGEMS.Gateway.App.Service.DatasetRecommender
 			catch (System.Exception ex)
 			{
 				this._logger.LogError(ex, "Failed to parse response: {content}", content);
-				throw new DGUnderpinningException(this._errors.UnderpinningService.Code, this._errors.UnderpinningService.Message, null, UnderpinningServiceType.DatasetRecommender, this._logCorrelationScope.CorrelationId);
+				throw new DGIncompatibleResponseException(this._errors.IncompatibleResponse.Code, this._errors.IncompatibleResponse.Message, UnderpinningServiceType.DatasetRecommender, this._logCorrelationScope.CorrelationId, ex);
 			}
 			return rawResponse;
 		}
