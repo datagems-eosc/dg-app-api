@@ -6,6 +6,7 @@
 		"MeEndpoint": "user/me",
 		"UpdateMeEndpoint": "user/me",
 		"OrcidSummaryEndpoint": "orcid/{id}/summary",
-		"LinkOrcidEndpoint": "user/me/orcid"
+		"LinkOrcidEndpoint": "user/me/orcid",
+		"UnlinkOrcidEndpoint": "user/me/orcid"
 	}
 }

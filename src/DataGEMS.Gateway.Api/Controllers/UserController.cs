@@ -168,8 +168,10 @@ namespace DataGEMS.Gateway.Api.Controllers
 		[SwaggerResponse(statusCode: 200, description: "The profile of the logged in user. orcid.name is never returned here; it is only returned by the ORCID summary endpoint", type: typeof(App.Model.UserProfile))]
 		[SwaggerResponse(statusCode: 401, description: "The request is not authenticated")]
 		[SwaggerResponse(statusCode: 403, description: "The requested operation is not permitted based on granted permissions")]
+		[SwaggerResponse(statusCode: 404, description: "No fields were requested")]
+		[SwaggerResponse(statusCode: 424, description: "An underpinning service indicated failure")]
 		[SwaggerResponse(statusCode: 500, description: "Internal error")]
-		[SwaggerResponse(statusCode: 503, description: "An underpinning service indicated failure")]
+		[SwaggerResponse(statusCode: 502, description: "An underpinning service returned a response that does not match the expected model")]
 		[Produces(System.Net.Mime.MediaTypeNames.Application.Json)]
 		public async Task<App.Model.UserProfile> ProfileMe(
 			[ModelBinder(Name = "f")]
@@ -205,6 +207,7 @@ namespace DataGEMS.Gateway.Api.Controllers
 		[SwaggerResponse(statusCode: 403, description: "The requested operation is not permitted based on granted permissions")]
 		[SwaggerResponse(statusCode: 424, description: "An underpinning service indicated failure")]
 		[SwaggerResponse(statusCode: 500, description: "Internal error")]
+		[SwaggerResponse(statusCode: 502, description: "An underpinning service returned a response that does not match the expected model")]
 		[Consumes(System.Net.Mime.MediaTypeNames.Application.Json)]
 		[Produces(System.Net.Mime.MediaTypeNames.Application.Json)]
 		public async Task<App.Model.UserProfile> PersistProfileMe(
@@ -242,6 +245,7 @@ namespace DataGEMS.Gateway.Api.Controllers
 		[SwaggerResponse(statusCode: 403, description: "The requested operation is not permitted based on granted permissions")]
 		[SwaggerResponse(statusCode: 424, description: "An underpinning service indicated failure")]
 		[SwaggerResponse(statusCode: 500, description: "Internal error")]
+		[SwaggerResponse(statusCode: 502, description: "An underpinning service returned a response that does not match the expected model")]
 		[Consumes(System.Net.Mime.MediaTypeNames.Application.Json)]
 		[Produces(System.Net.Mime.MediaTypeNames.Application.Json)]
 		public async Task<App.Model.UserProfile> LinkOrcidMe(
@@ -268,6 +272,26 @@ namespace DataGEMS.Gateway.Api.Controllers
 			return persisted;
 		}
 
+		[HttpDelete("profile/me/orcid")]
+		[Authorize]
+		[ModelStateValidationFilter]
+		[SwaggerOperation(Summary = "Unlink the ORCID iD from the profile of the logged in user")]
+		[SwaggerResponse(statusCode: 200, description: "The ORCID iD was unlinked")]
+		[SwaggerResponse(statusCode: 401, description: "The request is not authenticated")]
+		[SwaggerResponse(statusCode: 424, description: "An underpinning service indicated failure")]
+		[SwaggerResponse(statusCode: 500, description: "Internal error")]
+		public async Task UnlinkOrcidMe()
+		{
+			this._logger.Debug(new MapLogEntry("delete").And("type", nameof(App.Model.Orcid)).And("subject", "me"));
+
+			Guid? userId = await this._authorizationContentResolver.CurrentUserId();
+			if (!userId.HasValue) throw new DGApplicationException(this._errors.UserSync.Code, this._errors.UserSync.Message);
+
+			await this._userProfilerService.UnlinkOrcidAsync();
+
+			this._accountingService.AccountFor(KnownActions.Delete, KnownResources.UserProfile.AsAccountable());
+		}
+
 		[HttpGet("profile/orcid/{id}/summary")]
 		[Authorize]
 		[ModelStateValidationFilter]
@@ -278,6 +302,7 @@ namespace DataGEMS.Gateway.Api.Controllers
 		[SwaggerResponse(statusCode: 404, description: "No fields were requested")]
 		[SwaggerResponse(statusCode: 424, description: "An underpinning service indicated failure")]
 		[SwaggerResponse(statusCode: 500, description: "Internal error")]
+		[SwaggerResponse(statusCode: 502, description: "An underpinning service returned a response that does not match the expected model")]
 		[Produces(System.Net.Mime.MediaTypeNames.Application.Json)]
 		public async Task<App.Model.Orcid> GetOrcidSummary(
 			[FromRoute]

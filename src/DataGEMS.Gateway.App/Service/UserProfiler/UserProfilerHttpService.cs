@@ -183,6 +183,20 @@ namespace DataGEMS.Gateway.App.Service.UserProfiler
 			return await this._builderFactory.Builder<App.Model.Builder.UserProfileBuilder>().Authorize(AuthorizationFlags.Any).Build(FieldSet.Build(fieldSet, nameof(App.Model.UserProfile.UserId)), rawResponse);
 		}
 
+		public async Task UnlinkOrcidAsync()
+		{
+			String token = await this._accessTokenService.GetExchangeAccessTokenAsync(this._requestAccessToken.AccessToken, this._config.Scope);
+			if (token == null) throw new DGApplicationException(this._errors.TokenExchange.Code, this._errors.TokenExchange.Message);
+
+			String requestUrl = $"{this._config.BaseUrl}{this._config.UnlinkOrcidEndpoint}";
+			this._logger.Debug("Sending request to {requestUrl}", requestUrl);
+			HttpRequestMessage httpRequest = new HttpRequestMessage(HttpMethod.Delete, requestUrl);
+			httpRequest.Headers.Authorization = new AuthenticationHeaderValue("Bearer", token);
+			httpRequest.Headers.Add(this._logTrackingCorrelationConfig.HeaderName, this._logCorrelationScope.CorrelationId);
+
+			await this.SendRequest(httpRequest);
+		}
+
 		private async Task<String> SendRequest(HttpRequestMessage request)
 		{
 			HttpResponseMessage response = null;
