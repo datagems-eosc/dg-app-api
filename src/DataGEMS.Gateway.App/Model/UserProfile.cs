@@ -99,4 +99,33 @@ namespace DataGEMS.Gateway.App.Model
 			}
 		}
 	}
+
+	public class UserProfileOrcidPersist
+	{
+		public String Id { get; set; }
+
+		public class PersistValidator : BaseValidator<UserProfileOrcidPersist>
+		{
+			public PersistValidator(
+				IStringLocalizer<DataGEMS.Gateway.Resources.MySharedResources> localizer,
+				ValidatorFactory validatorFactory,
+				ILogger<PersistValidator> logger,
+				ErrorThesaurus errors) : base(validatorFactory, logger, errors)
+			{
+				this._localizer = localizer;
+			}
+
+			private readonly IStringLocalizer<DataGEMS.Gateway.Resources.MySharedResources> _localizer;
+
+			protected override IEnumerable<ISpecification> Specifications(UserProfileOrcidPersist item)
+			{
+				return new ISpecification[]{
+					//id must always be set
+					this.Spec()
+						.Must(() => !this.IsEmpty(item.Id))
+						.FailOn(nameof(UserProfileOrcidPersist.Id)).FailWith(this._localizer["validation_required", nameof(UserProfileOrcidPersist.Id)]),
+				};
+			}
+		}
+	}
 }

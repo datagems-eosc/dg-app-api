@@ -8,4 +8,5 @@ public class UserProfilerHttpConfig
 	public String MeEndpoint { get; set; }
 	public String UpdateMeEndpoint { get; set; }
 	public String OrcidSummaryEndpoint { get; set; }
+	public String LinkOrcidEndpoint { get; set; }
 }

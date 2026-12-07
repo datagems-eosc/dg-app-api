@@ -5,6 +5,7 @@
 		"BootstrapEndpoint": "user/me",
 		"MeEndpoint": "user/me",
 		"UpdateMeEndpoint": "user/me",
-		"OrcidSummaryEndpoint": "orcid/{id}/summary"
+		"OrcidSummaryEndpoint": "orcid/{id}/summary",
+		"LinkOrcidEndpoint": "user/me/orcid"
 	}
 }

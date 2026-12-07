@@ -165,7 +165,7 @@ namespace DataGEMS.Gateway.Api.Controllers
 		[Authorize]
 		[ModelStateValidationFilter]
 		[SwaggerOperation(Summary = "Retrieve the profile of the logged in user")]
-		[SwaggerResponse(statusCode: 200, description: "The profile of the logged in user", type: typeof(App.Model.UserProfile))]
+		[SwaggerResponse(statusCode: 200, description: "The profile of the logged in user. orcid.name is never returned here; it is only returned by the ORCID summary endpoint", type: typeof(App.Model.UserProfile))]
 		[SwaggerResponse(statusCode: 401, description: "The request is not authenticated")]
 		[SwaggerResponse(statusCode: 403, description: "The requested operation is not permitted based on granted permissions")]
 		[SwaggerResponse(statusCode: 500, description: "Internal error")]
@@ -199,7 +199,7 @@ namespace DataGEMS.Gateway.Api.Controllers
 		[ModelStateValidationFilter]
 		[ValidationFilter(typeof(App.Model.UserProfilePersist.PersistValidator), "model")]
 		[SwaggerOperation(Summary = "Update the profile of the logged in user")]
-		[SwaggerResponse(statusCode: 200, description: "The updated profile of the logged in user", type: typeof(App.Model.UserProfile))]
+		[SwaggerResponse(statusCode: 200, description: "The updated profile of the logged in user. orcid.name is never returned here; it is only returned by the ORCID summary endpoint", type: typeof(App.Model.UserProfile))]
 		[SwaggerResponse(statusCode: 400, description: "Validation problem with the request")]
 		[SwaggerResponse(statusCode: 401, description: "The request is not authenticated")]
 		[SwaggerResponse(statusCode: 403, description: "The requested operation is not permitted based on granted permissions")]
@@ -225,6 +225,43 @@ namespace DataGEMS.Gateway.Api.Controllers
 			if (fieldSet.CensoredAsUnauthorized(censoredFields)) throw new DGForbiddenException(this._errors.Forbidden.Code, this._errors.Forbidden.Message);
 
 			App.Model.UserProfile persisted = await this._userProfilerService.UpdateMeAsync(model, censoredFields);
+
+			this._accountingService.AccountFor(KnownActions.Persist, KnownResources.UserProfile.AsAccountable());
+
+			return persisted;
+		}
+
+		[HttpPost("profile/me/orcid/persist")]
+		[Authorize]
+		[ModelStateValidationFilter]
+		[ValidationFilter(typeof(App.Model.UserProfileOrcidPersist.PersistValidator), "model")]
+		[SwaggerOperation(Summary = "Link an ORCID iD to the profile of the logged in user")]
+		[SwaggerResponse(statusCode: 200, description: "The updated profile of the logged in user. orcid.name is never returned here; it is only returned by the ORCID summary endpoint", type: typeof(App.Model.UserProfile))]
+		[SwaggerResponse(statusCode: 400, description: "Validation problem with the request")]
+		[SwaggerResponse(statusCode: 401, description: "The request is not authenticated")]
+		[SwaggerResponse(statusCode: 403, description: "The requested operation is not permitted based on granted permissions")]
+		[SwaggerResponse(statusCode: 424, description: "An underpinning service indicated failure")]
+		[SwaggerResponse(statusCode: 500, description: "Internal error")]
+		[Consumes(System.Net.Mime.MediaTypeNames.Application.Json)]
+		[Produces(System.Net.Mime.MediaTypeNames.Application.Json)]
+		public async Task<App.Model.UserProfile> LinkOrcidMe(
+			[FromBody]
+			[SwaggerRequestBody(description: "The ORCID iD to link. The id is required.", Required = true)]
+			App.Model.UserProfileOrcidPersist model,
+			[ModelBinder(Name = "f")]
+			[SwaggerParameter(description: "The fields to include in the response model", Required = true)]
+			[LookupFieldSetQueryStringOpenApi]
+			IFieldSet fieldSet)
+		{
+			this._logger.Debug(new MapLogEntry("persisting").And("type", nameof(App.Model.UserProfileOrcidPersist)).And("subject", "me").And("fields", fieldSet));
+
+			Guid? userId = await this._authorizationContentResolver.CurrentUserId();
+			if (!userId.HasValue) throw new DGApplicationException(this._errors.UserSync.Code, this._errors.UserSync.Message);
+
+			IFieldSet censoredFields = await this._censorFactory.Censor<UserProfileCensor>().Censor(fieldSet, CensorContext.AsCensor(), userId);
+			if (fieldSet.CensoredAsUnauthorized(censoredFields)) throw new DGForbiddenException(this._errors.Forbidden.Code, this._errors.Forbidden.Message);
+
+			App.Model.UserProfile persisted = await this._userProfilerService.LinkOrcidAsync(model, censoredFields);
 
 			this._accountingService.AccountFor(KnownActions.Persist, KnownResources.UserProfile.AsAccountable());
 
