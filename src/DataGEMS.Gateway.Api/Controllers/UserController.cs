@@ -196,6 +196,41 @@ namespace DataGEMS.Gateway.Api.Controllers
 			return model;
 		}
 
+		[HttpGet("profile/me/keywords")]
+		[Authorize]
+		[ModelStateValidationFilter]
+		[SwaggerOperation(Summary = "Retrieve the keywords of the logged in user's profile")]
+		[SwaggerResponse(statusCode: 200, description: "The keywords of the logged in user's profile. status is ok when keywords are available; otherwise it says why there are none: pending, no_queries, no_keywords, error or no_profile", type: typeof(App.Model.UserProfileKeywords))]
+		[SwaggerResponse(statusCode: 401, description: "The request is not authenticated")]
+		[SwaggerResponse(statusCode: 403, description: "The requested operation is not permitted based on granted permissions")]
+		[SwaggerResponse(statusCode: 404, description: "No fields were requested")]
+		[SwaggerResponse(statusCode: 424, description: "An underpinning service indicated failure")]
+		[SwaggerResponse(statusCode: 500, description: "Internal error")]
+		[SwaggerResponse(statusCode: 502, description: "An underpinning service returned a response that does not match the expected model")]
+		[Produces(System.Net.Mime.MediaTypeNames.Application.Json)]
+		public async Task<App.Model.UserProfileKeywords> ProfileKeywordsMe(
+			[ModelBinder(Name = "f")]
+			[SwaggerParameter(description: "The fields to include in the response model", Required = true)]
+			[LookupFieldSetQueryStringOpenApi]
+			IFieldSet fieldSet)
+		{
+			this._logger.Debug(new MapLogEntry("get").And("type", nameof(App.Model.UserProfileKeywords)).And("subject", "me").And("fields", fieldSet));
+
+			Guid? userId = await this._authorizationContentResolver.CurrentUserId();
+			if (!userId.HasValue) throw new DGApplicationException(this._errors.UserSync.Code, this._errors.UserSync.Message);
+
+			IFieldSet censoredFields = await this._censorFactory.Censor<UserProfileKeywordsCensor>().Censor(fieldSet, CensorContext.AsCensor(), userId);
+			if (fieldSet.CensoredAsUnauthorized(censoredFields)) throw new DGForbiddenException(this._errors.Forbidden.Code, this._errors.Forbidden.Message);
+
+			App.Model.UserProfileKeywords model = await this._userProfilerService.GetMyKeywordsAsync(censoredFields);
+			if (model == null)
+				throw new DGNotFoundException(this._localizer["general_notFoundDueToEmptyFieldset", nameof(App.Model.UserProfileKeywords)]);
+
+			this._accountingService.AccountFor(KnownActions.Query, KnownResources.UserProfile.AsAccountable());
+
+			return model;
+		}
+
 		[HttpPost("profile/me/persist")]
 		[Authorize]
 		[ModelStateValidationFilter]

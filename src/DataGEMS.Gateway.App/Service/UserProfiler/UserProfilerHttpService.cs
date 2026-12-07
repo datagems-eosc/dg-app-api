@@ -197,6 +197,29 @@ namespace DataGEMS.Gateway.App.Service.UserProfiler
 			await this.SendRequest(httpRequest);
 		}
 
+		public async Task<App.Model.UserProfileKeywords> GetMyKeywordsAsync(IFieldSet fieldSet)
+		{
+			String token = await this._accessTokenService.GetExchangeAccessTokenAsync(this._requestAccessToken.AccessToken, this._config.Scope);
+			if (token == null) throw new DGApplicationException(this._errors.TokenExchange.Code, this._errors.TokenExchange.Message);
+
+			String requestUrl = $"{this._config.BaseUrl}{this._config.KeywordsEndpoint}";
+			this._logger.Debug("Sending request to {requestUrl}", requestUrl);
+			HttpRequestMessage httpRequest = new HttpRequestMessage(HttpMethod.Get, requestUrl);
+			httpRequest.Headers.Add(HeaderNames.Accept, "application/json");
+			httpRequest.Headers.Authorization = new AuthenticationHeaderValue("Bearer", token);
+			httpRequest.Headers.Add(this._logTrackingCorrelationConfig.HeaderName, this._logCorrelationScope.CorrelationId);
+
+			String content = await this.SendRequest(httpRequest);
+			UserProfileKeywordsResponse rawResponse = null;
+			try { rawResponse = this._jsonHandlingService.FromJson<UserProfileKeywordsResponse>(content); }
+			catch (System.Exception ex)
+			{
+				this._logger.Error(ex, "Failed to parse response: {content}", content);
+				throw new DGIncompatibleResponseException(this._errors.IncompatibleResponse.Code, this._errors.IncompatibleResponse.Message, UnderpinningServiceType.UserProfiler, this._logCorrelationScope.CorrelationId, ex);
+			}
+			return await this._builderFactory.Builder<App.Model.Builder.UserProfileKeywordsBuilder>().Authorize(AuthorizationFlags.Any).Build(fieldSet, rawResponse);
+		}
+
 		private async Task<String> SendRequest(HttpRequestMessage request)
 		{
 			HttpResponseMessage response = null;

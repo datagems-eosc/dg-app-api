@@ -230,12 +230,12 @@
 			},
 			//Orcid
 			"BrowseOrcid": {
-				"Roles": [],
+				"Roles": ["GLOBAL_dg_user"],
 				"ContextRoles": [],
 				"Claims": [],
 				"Clients": [],
 				"AllowAnonymous": false,
-				"AllowAuthenticated": true
+				"AllowAuthenticated": false
 			},
 			//Pilot
 			"CanExecuteLinguisticFeatures": {

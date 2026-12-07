@@ -33,6 +33,7 @@ namespace DataGEMS.Gateway.App.Model.Builder
 
 			IFieldSet locationFields = fields.ExtractPrefixed(this.AsPrefix(nameof(UserProfile.Location)));
 			IFieldSet orcidFields = fields.ExtractPrefixed(this.AsPrefix(nameof(UserProfile.Orcid)));
+			Dictionary<String, Orcid> orcidMap = await this.CollectOrcids(orcidFields, datas);
 
 			List<UserProfile> models = new List<UserProfile>();
 			foreach (Service.UserProfiler.Model.UserProfileResponse d in datas ?? new List<Service.UserProfiler.Model.UserProfileResponse>())
@@ -46,7 +47,7 @@ namespace DataGEMS.Gateway.App.Model.Builder
 				if (fields.HasField(nameof(UserProfile.Email))) m.Email = d.Email;
 				if (fields.HasField(nameof(UserProfile.Affiliation))) m.Affiliation = d.Affiliation;
 				if (!locationFields.IsEmpty() && d.Location != null) m.Location = this.BuildLocation(locationFields, d.Location);
-				if (!orcidFields.IsEmpty() && d.Orcid != null) m.Orcid = await this.BuildOrcid(orcidFields, d.Orcid);
+				if (!orcidFields.IsEmpty() && orcidMap != null && d.Orcid?.Id != null && orcidMap.ContainsKey(d.Orcid.Id)) m.Orcid = orcidMap[d.Orcid.Id];
 
 				models.Add(m);
 			}
@@ -61,9 +62,23 @@ namespace DataGEMS.Gateway.App.Model.Builder
 			return m;
 		}
 
-		private async Task<Orcid> BuildOrcid(IFieldSet fields, Service.UserProfiler.Model.OrcidResponse item)
+		private async Task<Dictionary<String, Orcid>> CollectOrcids(IFieldSet fields, IEnumerable<Service.UserProfiler.Model.UserProfileResponse> datas)
 		{
-			return await this._builderFactory.Builder<OrcidBuilder>().Authorize(this._authorize).Build(fields, item);
+			if (fields.IsEmpty() || !datas.Any()) return null;
+			this._logger.Debug(new MapLogEntry("building related").And("type", nameof(App.Model.Orcid)).And("fields", fields).And("dataCount", datas?.Count()));
+
+			List<Service.UserProfiler.Model.OrcidResponse> orcidDatas = datas.Where(x => x.Orcid?.Id != null).Select(x => x.Orcid).DistinctBy(x => x.Id).ToList();
+
+			Dictionary<String, Orcid> itemMap = null;
+			if (!fields.HasOtherField(this.AsIndexer(nameof(Orcid.Id)))) itemMap = this.AsEmpty(orcidDatas.Select(x => x.Id), x => new Orcid() { Id = x }, x => x.Id);
+			else
+			{
+				IFieldSet clone = new FieldSet(fields.Fields).Ensure(nameof(Orcid.Id));
+				itemMap = await this._builderFactory.Builder<OrcidBuilder>().Authorize(this._authorize).AsForeignKey(orcidDatas, clone, x => x.Id);
+			}
+			if (!fields.HasField(nameof(Orcid.Id))) itemMap.Values.Where(x => x != null).ToList().ForEach(x => x.Id = null);
+
+			return itemMap;
 		}
 	}
 }

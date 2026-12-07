@@ -36,7 +36,7 @@ namespace DataGEMS.Gateway.Api.AccessToken
 			User user = await dbContext.Users.FirstOrDefaultAsync(x => x.IdpSubjectId == idpSubjectId);
 			if (user == null)
 			{
-				user = new User() { Id = Guid.NewGuid(), IdpSubjectId = idpSubjectId, CreatedAt = DateTime.UtcNow, };
+				user = new User() { Id = Guid.NewGuid(), IdpSubjectId = idpSubjectId, CreatedAt = DateTime.UtcNow, IsProfiled = false };
 				dbContext.Users.Add(user);
 			}
 

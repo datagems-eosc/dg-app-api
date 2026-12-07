@@ -10,4 +10,5 @@ public class UserProfilerHttpConfig
 	public String OrcidSummaryEndpoint { get; set; }
 	public String LinkOrcidEndpoint { get; set; }
 	public String UnlinkOrcidEndpoint { get; set; }
+	public String KeywordsEndpoint { get; set; }
 }
