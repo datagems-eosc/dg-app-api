@@ -19,5 +19,6 @@ namespace DataGEMS.Gateway.App.ErrorCode
 		public ErrorDescription NotFound { get; set; }
 		public ErrorDescription Unauthorized { get; set; }
 		public ErrorDescription IncompatibleResponse { get; set; }
+		public ErrorDescription ProcessConflict { get; set; }
 	}
 }

@@ -6,5 +6,6 @@
 		Failed = 1,
 		Succeeded = 2,
 		Pending = 3,
+		Skipped = 4,
 	}
 }

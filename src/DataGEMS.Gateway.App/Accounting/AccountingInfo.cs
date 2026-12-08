@@ -22,6 +22,7 @@ namespace DataGEMS.Gateway.App.Accounting
 		LinkingResult = 16,
 		LinkingStatus = 17,
 		LinkingRefinement = 18,
+		MetadataUpdate = 19,
 	}
 
 	public enum KnownUnits : short

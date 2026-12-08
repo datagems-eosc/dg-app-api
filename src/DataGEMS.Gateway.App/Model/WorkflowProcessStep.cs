@@ -295,4 +295,42 @@ namespace DataGEMS.Gateway.App.Model
 			}
 		}
 	}
+
+	public class WorkflowMetadataUpdateStepFinalize
+	{
+		public WorkflowProcessStepPersist WorkflowProcessStep { get; set; }
+		public Guid? DatasetId { get; set; }
+
+		public class Validator : BaseValidator<WorkflowMetadataUpdateStepFinalize>
+		{
+			public Validator(
+				IStringLocalizer<DataGEMS.Gateway.Resources.MySharedResources> localizer,
+				ValidatorFactory validatorFactory,
+				ILogger<Validator> logger,
+				ErrorThesaurus errors) : base(validatorFactory, logger, errors)
+			{
+				this._localizer = localizer;
+			}
+			private readonly IStringLocalizer<DataGEMS.Gateway.Resources.MySharedResources> _localizer;
+			protected override IEnumerable<ISpecification> Specifications(WorkflowMetadataUpdateStepFinalize item)
+			{
+				return [
+					//WorkflowProcessStepPersist must not be null
+					this.Spec()
+						.Must(() => item.WorkflowProcessStep != null)
+						.FailOn(nameof(WorkflowMetadataUpdateStepFinalize.WorkflowProcessStep)).FailWith(this._localizer["validation_required", nameof(WorkflowMetadataUpdateStepFinalize.WorkflowProcessStep)]),
+					//WorkflowProcessStepPersist must be valid
+					this.RefSpec()
+						.If(() => item.WorkflowProcessStep != null)
+						.On(nameof(WorkflowMetadataUpdateStepFinalize.WorkflowProcessStep))
+						.Over(item.WorkflowProcessStep)
+						.Using(() => _validatorFactory[typeof(WorkflowProcessStepPersist.PersistValidator)]),
+					//DatasetId must be valid
+					this.Spec()
+						.Must(() => this.IsValidGuid(item.DatasetId))
+						.FailOn(nameof(WorkflowMetadataUpdateStepFinalize.DatasetId)).FailWith(this._localizer["validation_required", nameof(WorkflowMetadataUpdateStepFinalize.DatasetId)]),
+				];
+			}
+		}
+	}
 }

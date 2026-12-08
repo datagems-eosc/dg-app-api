@@ -15,6 +15,8 @@ namespace DataGEMS.Gateway.App.Common
 		[Description("Dataset Recommendation Registering")]
 		DatasetRecommendationRegistering = 4,
 		[Description("Dataset CDD Ingest")]
-		CDD_Ingest = 5
+		CDD_Ingest = 5,
+		[Description("Dataset Metadata Update")]
+		DatasetMetadataUpdate = 6,
 	}
 }

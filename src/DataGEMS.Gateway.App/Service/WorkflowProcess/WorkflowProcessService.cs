@@ -349,6 +349,188 @@ namespace DataGEMS.Gateway.App.Service.WorkflowProcess
 			return persisted;
 		}
 
+		public async Task<App.Model.WorkflowProcess> ExecuteMetadataUpdateFlow(DatasetPersist model, IFieldSet fields = null)
+		{
+			this._logger.Debug(new MapLogEntry("execute-metadata-update-flow").And("model", model).And("fields", fields));
+
+			Guid datasetId = model.Id.Value;
+			if (!await this._authorizationContentResolver.HasPermission(Permission.EditDataset))
+			{
+				List<Guid> datasetIds = await this._authorizationContentResolver.EffectiveContextAffiliatedDatasets(Permission.EditDataset);
+				if (datasetIds == null || !datasetIds.Contains(datasetId)) throw new DGForbiddenException(this._errors.Forbidden.Code, this._errors.Forbidden.Message);
+			}
+
+			WorkflowProcessConfig.WorkflowProcessConfigItem configuration = this._config.Items.FirstOrDefault(x => x.Kind == Common.WorkflowProcessKind.DatasetMetadataUpdate);
+			if (configuration == null) throw new DGApplicationException(this._errors.SystemError.Code, $"no workflow process configured for kind {Common.WorkflowProcessKind.DatasetMetadataUpdate}");
+
+			App.Model.Dataset current = await this.LoadDatasetMetadata(datasetId);
+
+			if (!String.Equals(current.Status, Common.Enum.DatasetState.Ready.ToString(), StringComparison.OrdinalIgnoreCase))
+				throw new DGConflictException(this._errors.ProcessConflict.Code, String.Format(this._errors.ProcessConflict.Message, datasetId, $"its status is '{current.Status}' instead of 'ready'"));
+
+			List<Data.WorkflowProcess> datasetProcesses = await this._queryFactory.Query<WorkflowProcessQuery>().DatasetIds(datasetId).CollectAsync();
+
+			//Every onboarding process of the dataset must have ended, either succeeded or failed
+			HashSet<Guid> onboardingProcessIds = this._config.Items.Where(x => x.Kind == Common.WorkflowProcessKind.DatasetOnboarding).Select(x => x.Id).ToHashSet();
+			if (datasetProcesses.Any(x => onboardingProcessIds.Contains(x.ProcessId) && x.Status != Common.Enum.WorkflowProcessStatus.Succeeded && x.Status != Common.Enum.WorkflowProcessStatus.Failed))
+				throw new DGConflictException(this._errors.ProcessConflict.Code, String.Format(this._errors.ProcessConflict.Message, datasetId, "its onboarding process has not finished"));
+
+			if (datasetProcesses.Any(x => x.Status == Common.Enum.WorkflowProcessStatus.InProgress))
+				throw new DGConflictException(this._errors.ProcessConflict.Code, String.Format(this._errors.ProcessConflict.Message, datasetId, "another workflow process for it is in progress"));
+
+			MetadataUpdateValues values = MetadataUpdateValues.Merge(model, current);
+			List<String> changedFields = values.ChangedFields(current);
+			//Nothing differs from MoMa, e.g. a retry after a failed update where MoMa already holds the new values
+			//while other components may not: resync every component
+			if (changedFields.Count == 0) changedFields = MetadataUpdateValues.AllFields.ToList();
+
+			(Data.WorkflowProcess data, IOrderedEnumerable<WorkflowProcessConfig.WorkflowProcessConfigItem.WorkflowProcessConfigItemStep> steps, List<Data.WorkflowProcessStep> stepData) = await this.PersistFlow(configuration, datasetId);
+
+			try
+			{
+				HashSet<Guid> skippedStepIds = steps
+					.Where(x => x.TriggerFields != null && !x.TriggerFields.Intersect(changedFields).Any())
+					.Select(x => x.Id)
+					.ToHashSet();
+				List<Data.WorkflowProcessStep> skippedSteps = stepData.Where(x => skippedStepIds.Contains(x.StepId)).ToList();
+				if (skippedSteps.Count > 0)
+				{
+					DateTime now = DateTime.UtcNow;
+					foreach (Data.WorkflowProcessStep item in skippedSteps)
+					{
+						item.Status = Common.Enum.WorkflowProcessStatus.Skipped;
+						item.UpdatedAt = now;
+					}
+					this._dbContext.UpdateRange(skippedSteps);
+					await this._dbContext.SaveChangesAsync();
+					this._eventBroker.EmitWorkflowProcessStepTouched(skippedSteps.Select(x => x.Id));
+				}
+
+				await this.TriggerMetadataUpdateStep(steps.First(), stepData.First(x => x.StepId == steps.First().Id), values, data.Id, data.UserId);
+			}
+			catch
+			{
+				await PersistFailedFlow(data, stepData);
+				throw;
+			}
+
+			App.Model.WorkflowProcess persisted = await this._builderFactory.Builder<App.Model.Builder.WorkflowProcessBuilder>().Build(FieldSet.Build(fields, nameof(App.Model.WorkflowProcess.Id)), data);
+			return persisted;
+		}
+
+		public async Task FinilizeMetadataUpdateStep(WorkflowProcessStepPersist model, Guid datasetId)
+		{
+			this._logger.Debug(new MapLogEntry("finalize-metadata-update-step").And("model", model).And("datasetId", datasetId));
+			await this._authorizationService.AuthorizeForce(Permission.EditWorkflowProcessStep);
+
+			WorkflowProcessConfig.WorkflowProcessConfigItem configuration = this._config.Items.FirstOrDefault(x => x.Kind == Common.WorkflowProcessKind.DatasetMetadataUpdate);
+			Data.WorkflowProcess process = await this._queryFactory.Query<WorkflowProcessQuery>().Ids(model.ProcessId.Value).FirstAsync();
+			if (process == null || configuration == null || process.ProcessId != configuration.Id || process.DatasetId != datasetId)
+				throw new DGNotFoundException(this._localizer["general_notFound", model.ProcessId.Value, nameof(App.Model.WorkflowProcess)]);
+
+			await this.UpdateWorkflowProcessStep(model);
+			if (model.Status.Value != Common.Enum.WorkflowProcessStatus.Succeeded) return;
+
+			//Next configured step that is still pending; the steps whose fields did not change were marked as skipped when the process started
+			List<Data.WorkflowProcessStep> stepData = await this._queryFactory.Query<WorkflowProcessStepQuery>().ProcessIds(process.Id).CollectAsync();
+			WorkflowProcessConfig.WorkflowProcessConfigItem.WorkflowProcessConfigItemStep nextStep = configuration.Steps
+				.OrderBy(x => x.Order)
+				.FirstOrDefault(x => stepData.Any(s => s.StepId == x.Id && s.Status == Common.Enum.WorkflowProcessStatus.Pending));
+
+			if (nextStep == null)
+			{
+				Boolean allDone = stepData.All(x => x.Status == Common.Enum.WorkflowProcessStatus.Succeeded || x.Status == Common.Enum.WorkflowProcessStatus.Skipped);
+				process.Status = allDone ? Common.Enum.WorkflowProcessStatus.Succeeded : Common.Enum.WorkflowProcessStatus.Failed;
+				process.UpdatedAt = DateTime.UtcNow;
+				this._dbContext.Update(process);
+				await this._dbContext.SaveChangesAsync();
+				this._eventBroker.EmitWorkflowProcessTouched(process.Id);
+				return;
+			}
+
+			Data.WorkflowProcessStep nextStepData = stepData.First(x => x.StepId == nextStep.Id);
+			try
+			{
+				//MoMa already holds the new metadata once the DMM step has succeeded, so the next DAGs get it from there
+				App.Model.Dataset current = await this.LoadDatasetMetadata(datasetId);
+				await this.TriggerMetadataUpdateStep(nextStep, nextStepData, MetadataUpdateValues.FromDataset(current), process.Id, process.UserId);
+			}
+			catch (System.Exception ex)
+			{
+				//Do not rethrow: the reported step must stay recorded, only the remaining flow fails
+				this._logger.Error(ex, "could not trigger metadata update step {taskId} of process {processId}", nextStep.TaskId, process.Id);
+				await this.PersistFailedFlow(process, [nextStepData]);
+			}
+		}
+
+		private async Task<App.Model.Dataset> LoadDatasetMetadata(Guid datasetId)
+		{
+			List<DataManagement.Model.Dataset> datas = (await this._queryFactory.Query<DatasetHttpQuery>().Ids(datasetId).CollectAsync())?.Items ?? [];
+			if (datas.Count == 0) throw new DGNotFoundException(this._localizer["general_notFound", datasetId, nameof(App.Model.Dataset)]);
+			if (datas.Count > 1) throw new DGFoundManyException(this._localizer["general_nonUnique", datasetId, nameof(App.Model.Dataset)]);
+			return await this._builderFactory.Builder<App.Model.Builder.DatasetBuilder>().Build(new FieldSet(
+				nameof(App.Model.Dataset.Id),
+				nameof(App.Model.Dataset.Name),
+				nameof(App.Model.Dataset.Description),
+				nameof(App.Model.Dataset.Headline),
+				nameof(App.Model.Dataset.FieldOfScience),
+				nameof(App.Model.Dataset.Language),
+				nameof(App.Model.Dataset.Keywords),
+				nameof(App.Model.Dataset.Country),
+				nameof(App.Model.Dataset.Url),
+				nameof(App.Model.Dataset.Doi),
+				nameof(App.Model.Dataset.DatePublished),
+				nameof(App.Model.Dataset.CiteAs),
+				nameof(App.Model.Dataset.License),
+				nameof(App.Model.Dataset.Status)), datas.First());
+		}
+
+		private async Task TriggerMetadataUpdateStep(
+			WorkflowProcessConfig.WorkflowProcessConfigItem.WorkflowProcessConfigItemStep step,
+			Data.WorkflowProcessStep stepData,
+			MetadataUpdateValues values,
+			Guid processId,
+			Guid? userId)
+		{
+			this._logger.Debug(new MapLogEntry("trigger-metadata-update-step").And("datasetId", values.Id).And("processId", processId).And("taskId", step.TaskId));
+
+			List<Airflow.Model.AirflowDag> definitions = await this._queryFactory.Query<WorkflowDefinitionHttpQuery>().Kinds(step.Kind).ExcludeStaled(true).CollectAsync();
+			if (definitions == null || definitions.Count == 0) throw new DGNotFoundException(this._localizer["general_notFound", step.Kind, nameof(App.Model.WorkflowDefinition)]);
+			if (definitions.Count > 1) throw new DGFoundManyException(this._localizer["general_nonUnique", step.Kind, nameof(App.Model.WorkflowDefinition)]);
+			Airflow.Model.AirflowDag selectedDefinition = definitions.First();
+
+			_ = await this._airflowService.ExecuteWorkflowAsync(new App.Model.WorkflowExecutionArgs
+			{
+				WorkflowId = selectedDefinition.Id,
+				Configurations = new
+				{
+					id = values.Id,
+					name = values.Name,
+					description = values.Description,
+					headline = values.Headline,
+					fields_of_science = values.FieldOfScience,
+					languages = values.Language,
+					keywords = values.Keywords,
+					countries = values.Country,
+					url = values.Url,
+					doi = values.Doi,
+					date_published = values.DatePublished,
+					citeAs = values.CiteAs,
+					license = values.License,
+					userId = userId,
+					workflow_process_step_information = new
+					{
+						id = stepData.Id,
+						step_id = stepData.StepId,
+						process_id = processId,
+					},
+				}
+			}, new FieldSet
+			{
+				Fields = [nameof(App.Model.WorkflowExecution.Id), nameof(App.Model.WorkflowExecution.WorkflowId),]
+			});
+		}
+
 		private async Task PersistFailedFlow(Data.WorkflowProcess data, List<Data.WorkflowProcessStep> stepData)
 		{
 			DateTime now = DateTime.UtcNow;

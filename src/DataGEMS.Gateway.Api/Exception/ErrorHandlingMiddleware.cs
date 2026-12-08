@@ -78,6 +78,12 @@ namespace DataGEMS.Gateway.Api.Exception
 				statusCode = HttpStatusCode.Unauthorized;
 				result = this.Build(CodeOr(unauthorized.Code, this._errors.Unauthorized), ErrorVisibility.User, unauthorized.Message, correlationId);
 			}
+			else if (exception is DGConflictException conflict)
+			{
+				logLevel = LogLevel.Debug;
+				statusCode = HttpStatusCode.Conflict;
+				result = this.Build(CodeOr(conflict.Code, this._errors.ProcessConflict), ErrorVisibility.User, conflict.Message, correlationId);
+			}
 			else if (exception is DGUnderpinningException underpinning)
 			{
 				logLevel = LogLevel.Error;

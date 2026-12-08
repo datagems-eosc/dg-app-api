@@ -67,6 +67,10 @@
     "IncompatibleResponse": {
       "Code": 115,
       "Message": "an underpinning service returned a response that could not be understood"
+    },
+    "ProcessConflict": {
+      "Code": 116,
+      "Message": "the dataset with Id = {0} cannot be modified right now: {1}"
     }
   }
 }

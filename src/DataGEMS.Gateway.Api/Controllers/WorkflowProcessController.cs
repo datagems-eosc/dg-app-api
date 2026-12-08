@@ -459,6 +459,46 @@ namespace DataGEMS.Gateway.Api.Controllers
 			return process;
 		}
 
+		[HttpPost("update-metadata")]
+		[Authorize]
+		[ModelStateValidationFilter]
+		[ValidationFilter(typeof(App.Model.DatasetPersist.PersistValidator), "model")]
+		[ServiceFilter(typeof(AppTransactionFilter))]
+		[SwaggerOperation(Summary = "Update the top-level metadata of a dataset and propagate it to the platform components")]
+		[SwaggerResponse(statusCode: 200, description: "The metadata update process", type: typeof(WorkflowProcess))]
+		[SwaggerResponse(statusCode: 400, description: "Validation problem with the request")]
+		[SwaggerResponse(statusCode: 401, description: "The request is not authenticated")]
+		[SwaggerResponse(statusCode: 404, description: "Could not locate item with the provided id")]
+		[SwaggerResponse(statusCode: 403, description: "The requested operation is not permitted based on granted permissions")]
+		[SwaggerResponse(statusCode: 409, description: "The dataset is not ready or another workflow process for it is in progress")]
+		[SwaggerResponse(statusCode: 500, description: "Internal error")]
+		[SwaggerResponse(statusCode: 503, description: "An underpinning service indicated failure")]
+		[Consumes(System.Net.Mime.MediaTypeNames.Application.Json)]
+		[Produces(System.Net.Mime.MediaTypeNames.Application.Json)]
+		public async Task<WorkflowProcess> UpdateMetadata(
+			[FromBody]
+			[SwaggerRequestBody(description: "The dataset metadata to apply", Required = true)]
+			App.Model.DatasetPersist model,
+
+			[FromQuery]
+			[ModelBinder(Name = "f")]
+			[SwaggerParameter(description: "The fields to include in the response model", Required = true)]
+			[LookupFieldSetQueryStringOpenApi]
+			IFieldSet fieldSet)
+		{
+			this._logger.Debug(new MapLogEntry("update-metadata").And("model", model).And("fields", fieldSet));
+
+			IFieldSet censoredFields = await this._censorFactory.Censor<WorkflowProcessCensor>().Censor(fieldSet, CensorContext.AsCensor());
+			if (fieldSet.CensoredAsUnauthorized(censoredFields)) throw new DGForbiddenException(this._errors.Forbidden.Code, this._errors.Forbidden.Message);
+
+			WorkflowProcess process = await this._workflowProcessService.ExecuteMetadataUpdateFlow(model, censoredFields);
+
+			this._accountingService.AccountFor(KnownActions.MetadataUpdate, KnownResources.Dataset.AsAccountable());
+			this._accountingService.AccountFor(KnownActions.Invoke, KnownResources.Workflow.AsAccountable());
+
+			return process;
+		}
+
 		[HttpPost("step/persist")]
 		[Authorize]
 		[ModelStateValidationFilter]
@@ -645,6 +685,32 @@ namespace DataGEMS.Gateway.Api.Controllers
 			this._logger.Debug(new MapLogEntry("persisting").And("type", nameof(App.Model.WorkflowCddIngestionStepFinalize)));
 
 			await this._workflowProcessService.FinilizeCddIngestionStep(model.WorkflowProcessStep, model.DatasetId.Value);
+
+			this._accountingService.AccountFor(KnownActions.Persist, KnownResources.WorkflowProcessStep.AsAccountable());
+			this._accountingService.AccountFor(KnownActions.Invoke, KnownResources.Workflow.AsAccountable());
+		}
+
+		[HttpPost("step/finalize-metadata-update")]
+		[Authorize]
+		[ModelStateValidationFilter]
+		[ValidationFilter(typeof(App.Model.WorkflowMetadataUpdateStepFinalize.Validator), "model")]
+		[ServiceFilter(typeof(AppTransactionFilter))]
+		[SwaggerOperation(Summary = "Finalize a step of a dataset metadata update process and trigger the next one")]
+		[SwaggerResponse(statusCode: 400, description: "Validation problem with the request")]
+		[SwaggerResponse(statusCode: 401, description: "The request is not authenticated")]
+		[SwaggerResponse(statusCode: 404, description: "Could not locate item with the provided id")]
+		[SwaggerResponse(statusCode: 403, description: "The requested operation is not permitted based on granted permissions")]
+		[SwaggerResponse(statusCode: 500, description: "Internal error")]
+		[SwaggerResponse(statusCode: 503, description: "An underpinning service indicated failure")]
+		[Consumes(System.Net.Mime.MediaTypeNames.Application.Json)]
+		public async Task WorkflowMetadataUpdateStepFinalize(
+			[FromBody]
+			[SwaggerRequestBody(description: "The step to finalize", Required = true)]
+			App.Model.WorkflowMetadataUpdateStepFinalize model)
+		{
+			this._logger.Debug(new MapLogEntry("persisting").And("type", nameof(App.Model.WorkflowMetadataUpdateStepFinalize)));
+
+			await this._workflowProcessService.FinilizeMetadataUpdateStep(model.WorkflowProcessStep, model.DatasetId.Value);
 
 			this._accountingService.AccountFor(KnownActions.Persist, KnownResources.WorkflowProcessStep.AsAccountable());
 			this._accountingService.AccountFor(KnownActions.Invoke, KnownResources.Workflow.AsAccountable());

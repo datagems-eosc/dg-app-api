@@ -114,6 +114,49 @@
             "TaskId": "CDD_Ingest"
           }
         ]
+      },
+      {
+        "Id": "40bafc09-ffdd-4b21-a11d-adc2f886fcf7",
+        "Kind": 6,
+        "Name": "Dataset Metadata Update",
+        "Description": "Updates the top-level metadata of a dataset and propagates the change to every component that holds a copy of it.",
+        "Steps": [
+          {
+            "Id": "48118507-e18b-459e-b0c3-2478c156735a",
+            "Kind": 6,
+            "Order": 0,
+            "TaskId": "DatasetDmmMetadataUpdate",
+            "TriggerFields": null
+          },
+          {
+            "Id": "c85b69d4-d757-4fd4-9105-93cbaea65e52",
+            "Kind": 7,
+            "Order": 1,
+            "TaskId": "DatasetCddMetadataUpdate",
+            "TriggerFields": [ "name", "headline", "description", "keywords", "fields_of_science" ]
+          },
+          {
+            "Id": "6c6b3d68-44c8-45ed-ae84-a28f953b6f1f",
+            "Kind": 8,
+            "Order": 2,
+            "TaskId": "DatasetPackagingMetadataUpdate",
+            "TriggerFields": [ "name", "headline", "description", "keywords", "fields_of_science" ]
+          },
+          {
+            "Id": "c86676f1-2382-4e7e-8e47-21bb54a1bf6a",
+            "Kind": 9,
+            "Order": 3,
+            "TaskId": "DatasetRecommenderMetadataUpdate",
+            "TriggerFields": [ "name", "headline", "description", "keywords", "fields_of_science" ]
+          },
+          {
+            "Id": "f0d975a9-50e9-4bc7-a18f-c1c9b9e1a864",
+            "Kind": 10,
+            "Order": 4,
+            "TaskId": "DatasetLinkingMetadataUpdate",
+            "TriggerFields": [ "name", "headline", "description", "keywords" ]
+          }
+        ]
       }
     ]
   }
