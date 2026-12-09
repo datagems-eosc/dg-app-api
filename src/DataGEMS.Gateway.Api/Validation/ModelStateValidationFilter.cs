@@ -30,11 +30,12 @@ namespace DataGEMS.Gateway.Api.Validation
 				}
 
 				List<KeyValuePair<string, List<string>>> errors = context.ModelState
+					.Where(x => x.Value.Errors.Count > 0)
 					.Select(x => new KeyValuePair<string, List<string>>(
-						x.Key, 
-						(this._sensitiveKeys == null || !this._sensitiveKeys.Contains(x.Key)) ? x.Value.Errors.Select(y => y.ErrorMessage).ToList() : null)).ToList();
+						x.Key,
+						(this._sensitiveKeys == null || !this._sensitiveKeys.Contains(x.Key)) ? x.Value.Errors.Select(y => String.IsNullOrWhiteSpace(y.ErrorMessage) ? "The value is not valid." : y.ErrorMessage).ToList() : null)).ToList();
 
-				throw new DGValidationException("unsucessful model binding", errors);
+				throw new DGValidationException("The request is not valid.", errors);
 			}
 		}
 	}

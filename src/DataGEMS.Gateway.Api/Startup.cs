@@ -162,7 +162,10 @@ namespace DataGEMS.Gateway.Api
 				options.SerializerSettings.DateFormatHandling = Newtonsoft.Json.DateFormatHandling.IsoDateFormat;
 				options.SerializerSettings.NullValueHandling = Newtonsoft.Json.NullValueHandling.Ignore;
 			})
-			.AddApiExplorer(); //needed because of Swashbuckle
+			.AddApiExplorer() //needed because of Swashbuckle
+			//The automatic model state validation of [ApiController] runs before ModelStateValidationFilter and returns its own ProblemDetails body.
+			//Suppress it, so that ModelStateValidationFilter reports model state errors in the common error format.
+			.ConfigureApiBehaviorOptions(options => options.SuppressModelStateInvalidFilter = true);
 
 			services.AddOpenApiServices(this._config.GetSection("OpenApi"));
 		}
