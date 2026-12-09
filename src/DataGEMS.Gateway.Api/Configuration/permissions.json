@@ -256,7 +256,7 @@
 				"AllowAuthenticated": false
 			},
 			"SearchDataset": {
-				"Roles": [ "GLOBAL_dg_admin", "GLOBAL_dg_user" ],
+				"Roles": [ "GLOBAL_dg_admin" ],
 				"ContextRoles": [ "dg_ds-search" ],
 				"Claims": [],
 				"Clients": [],
