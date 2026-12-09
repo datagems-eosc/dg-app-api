@@ -185,7 +185,7 @@ namespace DataGEMS.Gateway.Api.Controllers
 			this._logger.Debug(new MapLogEntry("linguistic features").And("request", lookup));
 
 			Boolean canExecute = await this._authorizationContentResolver.HasPermission(Permission.CanExecuteLinguisticFeatures);
-			if (!canExecute) throw new DGUnauthorizedException(this._errors.Forbidden.Code, this._errors.Forbidden.Message);
+			if (!canExecute) throw new DGForbiddenException(this._errors.Forbidden.Code, this._errors.Forbidden.Message);
 			var corpusAnalysisRequest = new LanguagePilotRequest
 			{
 				DatasetIds = lookup.DatasetIds,

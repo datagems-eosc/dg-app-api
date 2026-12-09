@@ -53,7 +53,7 @@ The service exposes the following error codes:
 | Code | HTTP Status | Visibility | Meaning | What the caller can do |
 |---|---|---|---|---|
 | 100 | 500 | system | An unexpected system error occurred | Retry later; if the error persists, report it with the `correlationId` |
-| 101 | 401, 403 | user | Insufficient rights for the requested resource or action | Request access to the resource, or authenticate with a user that has it |
+| 101 | 403 | user | Insufficient rights for the requested resource or action | Request access to the resource, or authenticate with a user that has it |
 | 102 | 400 | user | The request is not valid; the offending fields are listed in `context.errors` | Correct the request based on `context.errors` |
 | 103 | 405 | system | Request for an unsupported action | Use a method supported by the endpoint, as documented in the [OpenAPI document](openapi.md) |
 | 104 | 424 | user | An underpinning service failed while serving the request | Inspect `causes` for the initial cause; fix the request if the cause is a client error, otherwise retry later |
@@ -65,7 +65,7 @@ The service exposes the following error codes:
 | 110 | 401 | user | The authorization token cannot be exchanged | Authenticate again to obtain a valid token |
 | 111 | 400, 500 | user (400), system (500) | Invalid value for a parameter | Correct the value of the parameter named in the `message` |
 | 112 | 500 | system | The user ID was not found | Authenticate again; if the error persists, report it with the `correlationId` |
-| 113 | 404 | user (missing item), system (unknown endpoint) | The requested item or resource was not found | Check the identifier of the item or the requested endpoint |
+| 113 | 404 | user | The requested item or resource was not found | Check the identifier of the item or the requested endpoint |
 | 114 | 401 | user | Authentication is required or the provided token is not valid | Authenticate and send a valid bearer token |
 | 115 | 502 | user | An underpinning service returned a response that does not match the model expected by the service | Retry later; if the error persists, report it with the `correlationId` |
 
@@ -186,10 +186,10 @@ The response of the underpinning service is not an error object, so it is never 
     "correlationId": "4f0c2a...",
     "causes": [
         {
-            "source": "UserProfiler",
+            "source": "user-profiler",
             "code": "UPSTREAM_ERROR",
             "visibility": "system",
-            "message": "The response of the UserProfiler service does not match the model expected by the gateway."
+            "message": "The response of the user-profiler service does not match the model expected by the gateway."
         }
     ]
 }

@@ -70,7 +70,7 @@ namespace DataGEMS.Gateway.App.Service.DatasetLinking
 			if (!await this._authorizationContentResolver.HasPermission(Permission.LinkRefineDataset))
 			{
 				List<Guid> allowedDatasetIds = await this._authorizationContentResolver.EffectiveContextAffiliatedDatasets(Permission.LinkRefineDataset);
-				if (!allowedDatasetIds.Contains(model.Id1.Value) || !allowedDatasetIds.Contains(model.Id2.Value)) throw new DGUnauthorizedException(this._errors.Forbidden.Code, this._errors.Forbidden.Message);
+				if (!allowedDatasetIds.Contains(model.Id1.Value) || !allowedDatasetIds.Contains(model.Id2.Value)) throw new DGForbiddenException(this._errors.Forbidden.Code, this._errors.Forbidden.Message);
 			}
 
 			string token = await this._accessTokenService.GetExchangeAccessTokenAsync(this._requestAccessToken.AccessToken, this._config.Scope);
@@ -110,16 +110,16 @@ namespace DataGEMS.Gateway.App.Service.DatasetLinking
 		public async Task<DatasetLinkingStatus> GetJobStatusByIdAsync(string id)
 		{
 			string[] fragments = id.Split('_');
-			if (fragments.Length != 2 || string.IsNullOrEmpty(fragments[0]) || string.IsNullOrEmpty(fragments[1])) throw new DGUnauthorizedException(this._errors.Forbidden.Code, this._errors.Forbidden.Message);
+			if (fragments.Length != 2 || string.IsNullOrEmpty(fragments[0]) || string.IsNullOrEmpty(fragments[1])) throw new DGForbiddenException(this._errors.Forbidden.Code, this._errors.Forbidden.Message);
 			try
 			{
 				string encodedUserId = Uri.UnescapeDataString(fragments[1]);
 				string decodedUserId = this._cipherService.DecryptSymetricAes(encodedUserId, this._cipherProfiles.GenericProfileName);
-				if (decodedUserId != (await this._authorizationContentResolver.CurrentUserId()).ToString()) throw new DGUnauthorizedException(this._errors.Forbidden.Code, this._errors.Forbidden.Message);
+				if (decodedUserId != (await this._authorizationContentResolver.CurrentUserId()).ToString()) throw new DGForbiddenException(this._errors.Forbidden.Code, this._errors.Forbidden.Message);
 			}
 			catch
 			{
-				throw new DGUnauthorizedException(this._errors.Forbidden.Code, this._errors.Forbidden.Message);
+				throw new DGForbiddenException(this._errors.Forbidden.Code, this._errors.Forbidden.Message);
 			}
 
 			string token = await this._accessTokenService.GetExchangeAccessTokenAsync(this._requestAccessToken.AccessToken, this._config.Scope);
@@ -145,16 +145,16 @@ namespace DataGEMS.Gateway.App.Service.DatasetLinking
 		public async Task<string> GetJobByIdAsync(string id)
 		{
 			string[] fragments = id.Split('_');
-			if (fragments.Length != 2 || string.IsNullOrEmpty(fragments[0]) || string.IsNullOrEmpty(fragments[1])) throw new DGUnauthorizedException(this._errors.Forbidden.Code, this._errors.Forbidden.Message);
+			if (fragments.Length != 2 || string.IsNullOrEmpty(fragments[0]) || string.IsNullOrEmpty(fragments[1])) throw new DGForbiddenException(this._errors.Forbidden.Code, this._errors.Forbidden.Message);
 			try
 			{
 				string encodedUserId = Uri.UnescapeDataString(fragments[1]);
 				string decodedUserId = this._cipherService.DecryptSymetricAes(encodedUserId, this._cipherProfiles.GenericProfileName);
-				if (decodedUserId != (await this._authorizationContentResolver.CurrentUserId()).ToString()) throw new DGUnauthorizedException(this._errors.Forbidden.Code, this._errors.Forbidden.Message);
+				if (decodedUserId != (await this._authorizationContentResolver.CurrentUserId()).ToString()) throw new DGForbiddenException(this._errors.Forbidden.Code, this._errors.Forbidden.Message);
 			}
 			catch
 			{
-				throw new DGUnauthorizedException(this._errors.Forbidden.Code, this._errors.Forbidden.Message);
+				throw new DGForbiddenException(this._errors.Forbidden.Code, this._errors.Forbidden.Message);
 			}
 
 			string token = await this._accessTokenService.GetExchangeAccessTokenAsync(this._requestAccessToken.AccessToken, this._config.Scope);

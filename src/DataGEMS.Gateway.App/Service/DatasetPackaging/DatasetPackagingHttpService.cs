@@ -97,7 +97,7 @@ namespace DataGEMS.Gateway.App.Service.DatasetPackaging
 			if (!await this._authorizationContentResolver.HasPermission(Permission.CanRetrievePackage))
 			{
 				List<Guid> allowedDatasetIds = await this._authorizationContentResolver.EffectiveContextAffiliatedDatasets(Permission.CanRetrievePackage);
-				if (request.DatasetIds != null && request.DatasetIds.Any(x => !allowedDatasetIds.Contains(x))) throw new DGUnauthorizedException(this._errors.Forbidden.Code, this._errors.Forbidden.Message);
+				if (request.DatasetIds != null && request.DatasetIds.Any(x => !allowedDatasetIds.Contains(x))) throw new DGForbiddenException(this._errors.Forbidden.Code, this._errors.Forbidden.Message);
 			}
 
 			string token = await this._accessTokenService.GetExchangeAccessTokenAsync(this._requestAccessToken.AccessToken, this._config.Scope);

@@ -38,7 +38,23 @@ namespace DataGEMS.Gateway.Api.Exception
 			}
 			catch (System.Exception ex)
 			{
+				if (context.Response.HasStarted)
+				{
+					this._logger.LogError(ex, "unhandled exception after the response has started; cannot write error response");
+					throw;
+				}
 				await this.HandleAsync(context, logCorrelationScope, ex);
+				return;
+			}
+
+			// Errors produced by the framework without an exception (failed authentication or authorization, unknown endpoint,
+			// unsupported method) end with an error status code and no body. Give them a body in the common error format.
+			if (!context.Response.HasStarted &&
+				context.Response.StatusCode >= 400 &&
+				context.Response.ContentLength is null &&
+				String.IsNullOrEmpty(context.Response.ContentType))
+			{
+				await this.HandleStatusCodeAsync(context, logCorrelationScope);
 			}
 		}
 
@@ -48,6 +64,27 @@ namespace DataGEMS.Gateway.Api.Exception
 
 			this._logger.Log(handled.Level, exception, "returning code {code} and payload {seralization}", handled.StatusCode, handled.Message);
 
+			await WriteAsync(context, handled);
+		}
+
+		private async Task HandleStatusCodeAsync(HttpContext context, LogCorrelationScope logCorrelationScope)
+		{
+			HttpStatusCode statusCode = (HttpStatusCode)context.Response.StatusCode;
+			ErrorResponse error = this.BuildForStatusCode(statusCode, logCorrelationScope.CorrelationId);
+			HandledException handled = new HandledException()
+			{
+				StatusCode = statusCode,
+				Message = JsonConvert.SerializeObject(error, SerializerSettings),
+				Level = LogLevel.Debug
+			};
+
+			this._logger.Log(handled.Level, "returning code {code} and payload {seralization}", handled.StatusCode, handled.Message);
+
+			await WriteAsync(context, handled);
+		}
+
+		private static async Task WriteAsync(HttpContext context, HandledException handled)
+		{
 			context.Response.ContentType = "application/json";
 			context.Response.StatusCode = (int)handled.StatusCode;
 			await context.Response.WriteAsync(handled.Message);
@@ -140,6 +177,22 @@ namespace DataGEMS.Gateway.Api.Exception
 			};
 		}
 
+		private ErrorResponse BuildForStatusCode(HttpStatusCode statusCode, String correlationId)
+		{
+			switch (statusCode)
+			{
+				case HttpStatusCode.Unauthorized: return this.Build(this._errors.Unauthorized.Code, ErrorVisibility.User, this._errors.Unauthorized.Message, correlationId);
+				case HttpStatusCode.Forbidden: return this.Build(this._errors.Forbidden.Code, ErrorVisibility.User, this._errors.Forbidden.Message, correlationId);
+				case HttpStatusCode.NotFound: return this.Build(this._errors.NotFound.Code, ErrorVisibility.User, "The requested resource does not exist.", correlationId);
+				case HttpStatusCode.MethodNotAllowed: return this.Build(this._errors.UnsupportedAction.Code, ErrorVisibility.System, this._errors.UnsupportedAction.Message, correlationId);
+				default:
+					{
+						if ((int)statusCode >= 500) return this.Build(this._errors.SystemError.Code, ErrorVisibility.System, this._errors.SystemError.Message, correlationId);
+						return this.Build(this._errors.ModelValidation.Code, ErrorVisibility.System, "The request could not be processed.", correlationId);
+					}
+			}
+		}
+
 		/// <summary>
 		/// Builds the flat list of causes: the error object returned by the underpinning service, with its
 		/// <c>statusCode</c> and without its <c>causes</c>, followed unchanged and in order by the entries of its <c>causes</c>.
@@ -147,7 +200,7 @@ namespace DataGEMS.Gateway.Api.Exception
 		/// </summary>
 		private List<JObject> BuildCauses(DGUnderpinningException exception)
 		{
-			String source = exception.ErrorSource?.ToString() ?? "underpinning";
+			String source = this.SourceOf(exception.ErrorSource);
 			JObject received = TryParseErrorObject(exception.ResponsePayload);
 
 			int errorStatusCode = exception.ErrorStatusCode.HasValue ? exception.ErrorStatusCode.Value : -1;
@@ -181,7 +234,7 @@ namespace DataGEMS.Gateway.Api.Exception
 		/// </summary>
 		private List<JObject> BuildCauses(DGIncompatibleResponseException exception)
 		{
-			String source = exception.ErrorSource?.ToString() ?? "underpinning";
+			String source = this.SourceOf(exception.ErrorSource);
 
 			JObject cause = new JObject();
 			cause["source"] = source;
@@ -218,6 +271,18 @@ namespace DataGEMS.Gateway.Api.Exception
 		#region Helpers
 
 		private static int CodeOr(int code, ErrorDescription fallback) => code > 0 ? code : fallback.Code;
+
+		/// <summary>
+		/// The repository name of the underpinning service, as configured in <see cref="ErrorResponseConfig.ServiceSources"/>.
+		/// Falls back to the service type name if no mapping is configured.
+		/// </summary>
+		private String SourceOf(UnderpinningServiceType? type)
+		{
+			if (!type.HasValue) return "underpinning";
+			String key = type.Value.ToString();
+			if (this._config.ServiceSources != null && this._config.ServiceSources.TryGetValue(key, out String source) && !String.IsNullOrWhiteSpace(source)) return source;
+			return key;
+		}
 
 		#endregion
 

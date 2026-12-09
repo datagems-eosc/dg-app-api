@@ -1,7 +1,22 @@
 {
   "ErrorResponse": {
     "Source": "dg-app-api",
-    "UpstreamErrorCode": "UPSTREAM_ERROR"
+    "UpstreamErrorCode": "UPSTREAM_ERROR",
+    "ServiceSources": {
+      "AAI": "dg-aai",
+      "DataManagement": "data-model-management",
+      "CrossDatasetDiscovery": "cross-dataset-discovery",
+      "InDataExploration": "in-dataset-discovery",
+      "Workflow": "dg-data-workflow",
+      "QueryRecommender": "query-recommender",
+      "TaskOrchestrator": "data-model-management",
+      "DatasetRecommender": "dataset-recsys",
+      "DatasetPackaging": "dataset-packaging",
+      "DatasetLinking": "dataset-linking",
+      "IntentDisambiguation": "dg-intent-disambiguation",
+      "APGenerator": "ap-generator",
+      "UserProfiler": "user-profiler"
+    }
   },
   "ErrorThesaurus": {
     "SystemError": {
