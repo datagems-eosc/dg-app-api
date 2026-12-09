@@ -22,11 +22,6 @@ namespace DataGEMS.Gateway.App.Service.WorkflowProcess
 				public string KindName => Kind.ToString(); //No builder maps Kind
 				public int Order { get; set; }
 				public string TaskId { get; set; }
-				/// <summary>
-				/// Optional. The dataset metadata fields (named as in the DAG parameters) that this step depends on.
-				/// When set, the step is marked as skipped if none of them changed. When null, the step always runs.
-				/// </summary>
-				public List<string> TriggerFields { get; set; }
 			}
 		}
 	}

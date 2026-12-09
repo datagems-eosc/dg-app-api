@@ -20,7 +20,7 @@ namespace DataGEMS.Gateway.App.Service.WorkflowProcess
 		Task FinilizePackagingStep(WorkflowProcessStepPersist model, Guid datasetId);
 		Task FinilizeRecommendationStep(WorkflowProcessStepPersist model, Guid datasetId);
 		Task FinilizeCddIngestionStep(WorkflowProcessStepPersist model, Guid datasetId);
-		Task FinilizeMetadataUpdateStep(WorkflowProcessStepPersist model, Guid datasetId);
+		Task FinilizeMetadataUpdateStep(WorkflowProcessStepPersist model, Guid datasetId, WorkflowMetadataUpdateStepFinalize.MetadataValues metadata);
 
 	}
 }

@@ -710,7 +710,7 @@ namespace DataGEMS.Gateway.Api.Controllers
 		{
 			this._logger.Debug(new MapLogEntry("persisting").And("type", nameof(App.Model.WorkflowMetadataUpdateStepFinalize)));
 
-			await this._workflowProcessService.FinilizeMetadataUpdateStep(model.WorkflowProcessStep, model.DatasetId.Value);
+			await this._workflowProcessService.FinilizeMetadataUpdateStep(model.WorkflowProcessStep, model.DatasetId.Value, model.Metadata);
 
 			this._accountingService.AccountFor(KnownActions.Persist, KnownResources.WorkflowProcessStep.AsAccountable());
 			this._accountingService.AccountFor(KnownActions.Invoke, KnownResources.Workflow.AsAccountable());

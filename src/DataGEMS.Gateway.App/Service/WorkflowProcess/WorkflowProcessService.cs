@@ -379,34 +379,12 @@ namespace DataGEMS.Gateway.App.Service.WorkflowProcess
 				throw new DGConflictException(this._errors.ProcessConflict.Code, String.Format(this._errors.ProcessConflict.Message, datasetId, "another workflow process for it is in progress"));
 
 			MetadataUpdateValues values = MetadataUpdateValues.Merge(model, current);
-			List<String> changedFields = values.ChangedFields(current);
-			//Nothing differs from MoMa, e.g. a retry after a failed update where MoMa already holds the new values
-			//while other components may not: resync every component
-			if (changedFields.Count == 0) changedFields = MetadataUpdateValues.AllFields.ToList();
 
 			(Data.WorkflowProcess data, IOrderedEnumerable<WorkflowProcessConfig.WorkflowProcessConfigItem.WorkflowProcessConfigItemStep> steps, List<Data.WorkflowProcessStep> stepData) = await this.PersistFlow(configuration, datasetId);
 
 			try
 			{
-				HashSet<Guid> skippedStepIds = steps
-					.Where(x => x.TriggerFields != null && !x.TriggerFields.Intersect(changedFields).Any())
-					.Select(x => x.Id)
-					.ToHashSet();
-				List<Data.WorkflowProcessStep> skippedSteps = stepData.Where(x => skippedStepIds.Contains(x.StepId)).ToList();
-				if (skippedSteps.Count > 0)
-				{
-					DateTime now = DateTime.UtcNow;
-					foreach (Data.WorkflowProcessStep item in skippedSteps)
-					{
-						item.Status = Common.Enum.WorkflowProcessStatus.Skipped;
-						item.UpdatedAt = now;
-					}
-					this._dbContext.UpdateRange(skippedSteps);
-					await this._dbContext.SaveChangesAsync();
-					this._eventBroker.EmitWorkflowProcessStepTouched(skippedSteps.Select(x => x.Id));
-				}
-
-				await this.TriggerMetadataUpdateStep(steps.First(), stepData.First(x => x.StepId == steps.First().Id), values, data.Id, data.UserId);
+				await this.TriggerMetadataUpdateStep(steps.First(), stepData.First(x => x.StepId == steps.First().Id), values, data.Id);
 			}
 			catch
 			{
@@ -418,9 +396,9 @@ namespace DataGEMS.Gateway.App.Service.WorkflowProcess
 			return persisted;
 		}
 
-		public async Task FinilizeMetadataUpdateStep(WorkflowProcessStepPersist model, Guid datasetId)
+		public async Task FinilizeMetadataUpdateStep(WorkflowProcessStepPersist model, Guid datasetId, WorkflowMetadataUpdateStepFinalize.MetadataValues metadata)
 		{
-			this._logger.Debug(new MapLogEntry("finalize-metadata-update-step").And("model", model).And("datasetId", datasetId));
+			this._logger.Debug(new MapLogEntry("finalize-metadata-update-step").And("model", model).And("datasetId", datasetId).And("metadata", metadata));
 			await this._authorizationService.AuthorizeForce(Permission.EditWorkflowProcessStep);
 
 			WorkflowProcessConfig.WorkflowProcessConfigItem configuration = this._config.Items.FirstOrDefault(x => x.Kind == Common.WorkflowProcessKind.DatasetMetadataUpdate);
@@ -431,7 +409,7 @@ namespace DataGEMS.Gateway.App.Service.WorkflowProcess
 			await this.UpdateWorkflowProcessStep(model);
 			if (model.Status.Value != Common.Enum.WorkflowProcessStatus.Succeeded) return;
 
-			//Next configured step that is still pending; the steps whose fields did not change were marked as skipped when the process started
+			//Next configured step that is still pending
 			List<Data.WorkflowProcessStep> stepData = await this._queryFactory.Query<WorkflowProcessStepQuery>().ProcessIds(process.Id).CollectAsync();
 			WorkflowProcessConfig.WorkflowProcessConfigItem.WorkflowProcessConfigItemStep nextStep = configuration.Steps
 				.OrderBy(x => x.Order)
@@ -439,7 +417,7 @@ namespace DataGEMS.Gateway.App.Service.WorkflowProcess
 
 			if (nextStep == null)
 			{
-				Boolean allDone = stepData.All(x => x.Status == Common.Enum.WorkflowProcessStatus.Succeeded || x.Status == Common.Enum.WorkflowProcessStatus.Skipped);
+				Boolean allDone = stepData.All(x => x.Status == Common.Enum.WorkflowProcessStatus.Succeeded);
 				process.Status = allDone ? Common.Enum.WorkflowProcessStatus.Succeeded : Common.Enum.WorkflowProcessStatus.Failed;
 				process.UpdatedAt = DateTime.UtcNow;
 				this._dbContext.Update(process);
@@ -451,9 +429,8 @@ namespace DataGEMS.Gateway.App.Service.WorkflowProcess
 			Data.WorkflowProcessStep nextStepData = stepData.First(x => x.StepId == nextStep.Id);
 			try
 			{
-				//MoMa already holds the new metadata once the DMM step has succeeded, so the next DAGs get it from there
-				App.Model.Dataset current = await this.LoadDatasetMetadata(datasetId);
-				await this.TriggerMetadataUpdateStep(nextStep, nextStepData, MetadataUpdateValues.FromDataset(current), process.Id, process.UserId);
+				//Every step gets the same arguments: pass on the ones the finished step reported back
+				await this.TriggerMetadataUpdateStep(nextStep, nextStepData, MetadataUpdateValues.FromStepMetadata(datasetId, metadata), process.Id);
 			}
 			catch (System.Exception ex)
 			{
@@ -478,8 +455,6 @@ namespace DataGEMS.Gateway.App.Service.WorkflowProcess
 				nameof(App.Model.Dataset.Keywords),
 				nameof(App.Model.Dataset.Country),
 				nameof(App.Model.Dataset.Url),
-				nameof(App.Model.Dataset.Doi),
-				nameof(App.Model.Dataset.DatePublished),
 				nameof(App.Model.Dataset.CiteAs),
 				nameof(App.Model.Dataset.License),
 				nameof(App.Model.Dataset.Status)), datas.First());
@@ -489,8 +464,7 @@ namespace DataGEMS.Gateway.App.Service.WorkflowProcess
 			WorkflowProcessConfig.WorkflowProcessConfigItem.WorkflowProcessConfigItemStep step,
 			Data.WorkflowProcessStep stepData,
 			MetadataUpdateValues values,
-			Guid processId,
-			Guid? userId)
+			Guid processId)
 		{
 			this._logger.Debug(new MapLogEntry("trigger-metadata-update-step").And("datasetId", values.Id).And("processId", processId).And("taskId", step.TaskId));
 
@@ -508,16 +482,13 @@ namespace DataGEMS.Gateway.App.Service.WorkflowProcess
 					name = values.Name,
 					description = values.Description,
 					headline = values.Headline,
-					fields_of_science = values.FieldOfScience,
-					languages = values.Language,
+					fields_of_science = values.FieldsOfScience,
+					languages = values.Languages,
 					keywords = values.Keywords,
-					countries = values.Country,
+					countries = values.Countries,
 					url = values.Url,
-					doi = values.Doi,
-					date_published = values.DatePublished,
-					citeAs = values.CiteAs,
+					cite_as = values.CiteAs,
 					license = values.License,
-					userId = userId,
 					workflow_process_step_information = new
 					{
 						id = stepData.Id,

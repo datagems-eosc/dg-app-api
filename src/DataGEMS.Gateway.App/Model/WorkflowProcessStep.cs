@@ -300,6 +300,24 @@ namespace DataGEMS.Gateway.App.Model
 	{
 		public WorkflowProcessStepPersist WorkflowProcessStep { get; set; }
 		public Guid? DatasetId { get; set; }
+		/// <summary>
+		/// The metadata the finished DAG run received, reported back so that it is passed as is to the next step
+		/// </summary>
+		public MetadataValues Metadata { get; set; }
+
+		public class MetadataValues
+		{
+			public String Name { get; set; }
+			public String Headline { get; set; }
+			public String Description { get; set; }
+			public List<String> Keywords { get; set; }
+			public String License { get; set; }
+			public List<String> FieldsOfScience { get; set; }
+			public List<String> Languages { get; set; }
+			public List<String> Countries { get; set; }
+			public String CiteAs { get; set; }
+			public String Url { get; set; }
+		}
 
 		public class Validator : BaseValidator<WorkflowMetadataUpdateStepFinalize>
 		{
@@ -329,6 +347,10 @@ namespace DataGEMS.Gateway.App.Model
 					this.Spec()
 						.Must(() => this.IsValidGuid(item.DatasetId))
 						.FailOn(nameof(WorkflowMetadataUpdateStepFinalize.DatasetId)).FailWith(this._localizer["validation_required", nameof(WorkflowMetadataUpdateStepFinalize.DatasetId)]),
+					//Metadata must not be null
+					this.Spec()
+						.Must(() => item.Metadata != null)
+						.FailOn(nameof(WorkflowMetadataUpdateStepFinalize.Metadata)).FailWith(this._localizer["validation_required", nameof(WorkflowMetadataUpdateStepFinalize.Metadata)]),
 				];
 			}
 		}
