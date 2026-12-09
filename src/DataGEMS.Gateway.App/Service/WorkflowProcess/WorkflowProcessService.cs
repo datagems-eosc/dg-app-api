@@ -349,7 +349,7 @@ namespace DataGEMS.Gateway.App.Service.WorkflowProcess
 			return persisted;
 		}
 
-		public async Task<App.Model.WorkflowProcess> ExecuteMetadataUpdateFlow(DatasetPersist model, IFieldSet fields = null)
+		public async Task<App.Model.WorkflowProcess> ExecuteMetadataUpdateFlow(DatasetMetadataUpdate model, IFieldSet fields = null)
 		{
 			this._logger.Debug(new MapLogEntry("execute-metadata-update-flow").And("model", model).And("fields", fields));
 

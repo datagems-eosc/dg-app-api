@@ -342,6 +342,93 @@ namespace DataGEMS.Gateway.App.Model
 		}
 	}
 
+	/// <summary>
+	/// The full top-level metadata of a dataset to apply through the metadata update process: every field carries
+	/// either its current value or the changed one. The fields required on onboarding are required here too;
+	/// Language, CiteAs and Url are optional on onboarding, so they may be empty. Clearing a field is not supported.
+	/// </summary>
+	public class DatasetMetadataUpdate
+	{
+		public Guid? Id { get; set; }
+		public String Name { get; set; }
+		public String Headline { get; set; }
+		public String Description { get; set; }
+		public List<String> Keywords { get; set; }
+		public String License { get; set; }
+		public List<String> FieldOfScience { get; set; }
+		public List<String> Language { get; set; }
+		public List<String> Country { get; set; }
+		public String CiteAs { get; set; }
+		public String Url { get; set; }
+
+		public class MetadataUpdateValidator : BaseValidator<DatasetMetadataUpdate>
+		{
+			public MetadataUpdateValidator(
+				IStringLocalizer<DataGEMS.Gateway.Resources.MySharedResources> localizer,
+				ValidatorFactory validatorFactory,
+				ILogger<MetadataUpdateValidator> logger,
+				ErrorThesaurus errors) : base(validatorFactory, logger, errors)
+			{
+				this._localizer = localizer;
+			}
+
+			private readonly IStringLocalizer<DataGEMS.Gateway.Resources.MySharedResources> _localizer;
+
+			protected override IEnumerable<ISpecification> Specifications(DatasetMetadataUpdate item)
+			{
+				return [
+					//id must be set
+					this.Spec()
+						.Must(() => this.IsValidGuid(item.Id))
+						.FailOn(nameof(DatasetMetadataUpdate.Id)).FailWith(this._localizer["validation_required", nameof(DatasetMetadataUpdate.Id)]),
+					//name must always be set
+					this.Spec()
+						.Must(() => !this.IsEmpty(item.Name))
+						.FailOn(nameof(DatasetMetadataUpdate.Name)).FailWith(this._localizer["validation_required", nameof(DatasetMetadataUpdate.Name)]),
+					//headline must always be set
+					this.Spec()
+						.Must(() => !this.IsEmpty(item.Headline))
+						.FailOn(nameof(DatasetMetadataUpdate.Headline)).FailWith(this._localizer["validation_required", nameof(DatasetMetadataUpdate.Headline)]),
+					//description must always be set
+					this.Spec()
+						.Must(() => !this.IsEmpty(item.Description))
+						.FailOn(nameof(DatasetMetadataUpdate.Description)).FailWith(this._localizer["validation_required", nameof(DatasetMetadataUpdate.Description)]),
+					//license must always be set
+					this.Spec()
+						.Must(() => !this.IsEmpty(item.License))
+						.FailOn(nameof(DatasetMetadataUpdate.License)).FailWith(this._localizer["validation_required", nameof(DatasetMetadataUpdate.License)]),
+					//keywords must always be set
+					this.Spec()
+						.Must(() => item.Keywords != null && item.Keywords.Count > 0)
+						.FailOn(nameof(DatasetMetadataUpdate.Keywords)).FailWith(this._localizer["validation_required", nameof(DatasetMetadataUpdate.Keywords)]),
+					//fields of science must always be set
+					this.Spec()
+						.Must(() => item.FieldOfScience != null && item.FieldOfScience.Count > 0)
+						.FailOn(nameof(DatasetMetadataUpdate.FieldOfScience)).FailWith(this._localizer["validation_required", nameof(DatasetMetadataUpdate.FieldOfScience)]),
+					//country must always be set
+					this.Spec()
+						.Must(() => item.Country != null && item.Country.Count > 0)
+						.FailOn(nameof(DatasetMetadataUpdate.Country)).FailWith(this._localizer["validation_required", nameof(DatasetMetadataUpdate.Country)]),
+					//countries given must be exactly one, as on onboarding
+					this.Spec()
+						.If(() => item.Country != null && item.Country.Count > 0)
+						.Must(() => item.Country.Count == 1)
+						.FailOn(nameof(DatasetMetadataUpdate.Country)).FailWith(this._localizer["validation_exactlyOneCountry"]),
+					//url, if given, must be an absolute http(s) uri, as the workflows expect one
+					this.Spec()
+						.If(() => !this.IsEmpty(item.Url))
+						.Must(() => IsHttpUrl(item.Url))
+						.FailOn(nameof(DatasetMetadataUpdate.Url)).FailWith(this._localizer["validation_invalidValue", nameof(DatasetMetadataUpdate.Url)]),
+				];
+			}
+
+			private static Boolean IsHttpUrl(String value)
+			{
+				return Uri.TryCreate(value, UriKind.Absolute, out Uri uri) && (uri.Scheme == Uri.UriSchemeHttp || uri.Scheme == Uri.UriSchemeHttps);
+			}
+		}
+	}
+
 	public class DatasetLinkingRefinement
 	{
 		public Guid? Id1 { get; set; }

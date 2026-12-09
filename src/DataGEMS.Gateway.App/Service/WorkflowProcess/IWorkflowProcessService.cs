@@ -12,7 +12,7 @@ namespace DataGEMS.Gateway.App.Service.WorkflowProcess
 		Task<App.Model.WorkflowProcess> ExecutePackagingFlow(App.Model.DatasetPackaging model, IFieldSet fields = null);
 		Task<App.Model.WorkflowProcess> ExecuteRecommendationFlow(App.Model.DatasetRecommendationRegistering model, IFieldSet fields = null);
 		Task<App.Model.WorkflowProcess> ExecuteCddIngestionFlow(App.Model.DatasetCddIngest model, IFieldSet fields = null);
-		Task<App.Model.WorkflowProcess> ExecuteMetadataUpdateFlow(DatasetPersist model, IFieldSet fields = null);
+		Task<App.Model.WorkflowProcess> ExecuteMetadataUpdateFlow(DatasetMetadataUpdate model, IFieldSet fields = null);
 		Task UpdateWorkflowProcessStep(WorkflowProcessStepPersist model);
 		Task FinilizeOnboardingStep(WorkflowProcessStepPersist model, DatasetProfiling profiling);
 		Task FinilizeProfilingStep(WorkflowProcessStepPersist model, Guid datasetId);

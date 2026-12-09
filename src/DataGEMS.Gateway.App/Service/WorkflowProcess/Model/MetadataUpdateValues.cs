@@ -22,10 +22,11 @@ namespace DataGEMS.Gateway.App.Service.WorkflowProcess.Model
 
 		/// <summary>
 		/// Takes each field from the request, or from the current dataset when the request leaves it empty.
+		/// The request carries the full metadata, so this only matters for the optional fields (languages, cite as, url).
 		/// Clearing a field is not supported: the AP sent to MoMa drops empty values and MoMa merges properties,
 		/// so an empty value in the request means "keep the current one".
 		/// </summary>
-		public static MetadataUpdateValues Merge(DatasetPersist requested, Dataset current)
+		public static MetadataUpdateValues Merge(DatasetMetadataUpdate requested, Dataset current)
 		{
 			return new MetadataUpdateValues
 			{

@@ -462,7 +462,7 @@ namespace DataGEMS.Gateway.Api.Controllers
 		[HttpPost("update-metadata")]
 		[Authorize]
 		[ModelStateValidationFilter]
-		[ValidationFilter(typeof(App.Model.DatasetPersist.PersistValidator), "model")]
+		[ValidationFilter(typeof(App.Model.DatasetMetadataUpdate.MetadataUpdateValidator), "model")]
 		[ServiceFilter(typeof(AppTransactionFilter))]
 		[SwaggerOperation(Summary = "Update the top-level metadata of a dataset and propagate it to the platform components")]
 		[SwaggerResponse(statusCode: 200, description: "The metadata update process", type: typeof(WorkflowProcess))]
@@ -477,8 +477,8 @@ namespace DataGEMS.Gateway.Api.Controllers
 		[Produces(System.Net.Mime.MediaTypeNames.Application.Json)]
 		public async Task<WorkflowProcess> UpdateMetadata(
 			[FromBody]
-			[SwaggerRequestBody(description: "The dataset metadata to apply", Required = true)]
-			App.Model.DatasetPersist model,
+			[SwaggerRequestBody(description: "The full dataset metadata to apply, with each field holding its current or its changed value", Required = true)]
+			App.Model.DatasetMetadataUpdate model,
 
 			[FromQuery]
 			[ModelBinder(Name = "f")]
