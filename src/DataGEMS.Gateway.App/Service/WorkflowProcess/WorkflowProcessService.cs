@@ -681,7 +681,8 @@ namespace DataGEMS.Gateway.App.Service.WorkflowProcess
 				nameof(App.Model.Dataset.CiteAs),
 				nameof(App.Model.Dataset.License),
 				nameof(App.Model.Dataset.ArchivedAt),
-				nameof(App.Model.Dataset.Status)), datas.First());
+				nameof(App.Model.Dataset.Status),
+				nameof(App.Model.Dataset.UploadedBy)), datas.First());
 
 			List<Airflow.Model.AirflowDag> definitions = await this._queryFactory.Query<WorkflowDefinitionHttpQuery>()
 				.Kinds(Common.WorkflowDefinitionKind.DatasetProfiling)
@@ -710,7 +711,7 @@ namespace DataGEMS.Gateway.App.Service.WorkflowProcess
 					citeAs = model.CiteAs,
 					license = model.License,
 					dataset_file_path = await this._storageService.DirectoryOf(Common.StorageType.Dataset, model.Id.ToString()),
-					userId = await this._authorizationContentResolver.CurrentUserId(),
+					userId = model.UploadedBy,
 					data_store_kind = profilingModel.Kind,
 					archivedAt = model.ArchivedAt,
 					database_name = profilingModel.DatabaseName,
