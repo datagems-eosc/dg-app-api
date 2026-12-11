@@ -452,7 +452,7 @@ namespace DataGEMS.Gateway.Api.Controllers
 			[FromQuery]
 			[SwaggerRequestBody(description: "The number of recommendations to return", Required = false)]
 			int? n,
-			
+
 			[ModelBinder(Name = "f")]
 			[SwaggerParameter(description: "The fields to include in the response model", Required = true)]
 			[LookupFieldSetQueryStringOpenApi]
@@ -466,7 +466,7 @@ namespace DataGEMS.Gateway.Api.Controllers
 			int finalN = n.HasValue ? n.Value : 2;
 			if (n <= 0) throw new DGValidationException(this._errors.InvalidValue.Code, string.Format(this._errors.InvalidValue.Message, nameof(n)));
 			List<Guid> response = await this._taskOrchestratorService.DatasetRecommendationAsync(datasetId, finalN);
-			
+
 			DatasetHttpQuery query = this._queryFactory.Query<DatasetHttpQuery>().Ids(response ?? []);
 			DatasetHttpQuery.QueryResult results = await query.CollectAsync();
 
@@ -571,9 +571,11 @@ namespace DataGEMS.Gateway.Api.Controllers
 			IFieldSet fieldSet)
 		{
 			this._logger.Debug(new MapLogEntry("get").And("type", nameof(App.Model.AdHocQuery)).And("id", id).And("fields", fieldSet));
-			Guid? userId = await this._authorizationContentResolver.CurrentUserId();
-			if (!userId.HasValue) throw new DGApplicationException(this._errors.UserSync.Code, this._errors.UserSync.Message);
-			IFieldSet censoredFields = await this._censorFactory.Censor<AdHocQueryCensor>().Censor(fieldSet, CensorContext.AsCensor(), userId);
+
+			Guid ownerId = await this._queryFactory.Query<AdHocQueryQuery>().Authorize(AuthorizationFlags.None).Ids(id).FirstAsync(x => x.UserId);
+			if (ownerId == default(Guid)) throw new DGNotFoundException(this._localizer["general_notFound", id, nameof(App.Model.AdHocQuery)]);
+
+			IFieldSet censoredFields = await this._censorFactory.Censor<AdHocQueryCensor>().Censor(fieldSet, CensorContext.AsCensor(), ownerId);
 			if (fieldSet.CensoredAsUnauthorized(censoredFields)) throw new DGForbiddenException(this._errors.Forbidden.Code, this._errors.Forbidden.Message);
 
 			AdHocQueryQuery query = this._queryFactory.Query<AdHocQueryQuery>().Ids(id).DisableTracking().Authorize(AuthorizationFlags.Any);
@@ -607,7 +609,7 @@ namespace DataGEMS.Gateway.Api.Controllers
 			uint lines)
 		{
 			this._logger.Debug(new MapLogEntry("get").And("type", nameof(App.Model.AdHocQuery)).And("id", id).And("lines", lines));
-			
+
 			string model = await this._taskOrchestratorService.AdHocQueryPreviewAsync(id, (int)lines);
 
 			this._accountingService.AccountFor(KnownActions.Preview, KnownResources.AdHocQuery.AsAccountable());

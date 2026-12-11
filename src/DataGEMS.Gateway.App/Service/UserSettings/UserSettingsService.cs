@@ -85,7 +85,7 @@ namespace DataGEMS.Gateway.App.Service.UserSettings
 			Data.UserSettings data = null;
 			if (isUpdate)
 			{
-				data = await this._queryFactory.Query<UserSettingsQuery>().Find(model.Id.Value);
+				data = await this._dbContext.UserSettings.FindAsync(model.Id.Value);
 				if (data == null) throw new DGNotFoundException(this._localizer["general_notFound", model.Id.Value, nameof(Model.UserSettings)]);
 				if (!String.Equals(model.ETag, data.UpdatedAt.ToETag())) throw new DGValidationException(this._errors.HashConflict.Code, string.Format(this._errors.HashConflict.Message, data.Id, nameof(Data.UserSettings)));
 			}

@@ -89,8 +89,8 @@ namespace DataGEMS.Gateway.App.Query
 			if (item.Match(nameof(Model.UserSettings.Id))) orderedQuery = this.OrderOn(query, orderedQuery, item, x => x.Id);
 			else if (item.Match(nameof(Model.UserSettings.Key))) orderedQuery = this.OrderOn(query, orderedQuery, item, x => x.Key);
 			else if (item.Match(nameof(Model.UserSettings.User), nameof(Model.User.Id))) orderedQuery = this.OrderOn(query, orderedQuery, item, x => x.UserId);
-			else if (item.Match(nameof(Model.User.CreatedAt))) orderedQuery = this.OrderOn(query, orderedQuery, item, x => x.CreatedAt);
-			else if (item.Match(nameof(Model.User.UpdatedAt))) orderedQuery = this.OrderOn(query, orderedQuery, item, x => x.UpdatedAt);
+			else if (item.Match(nameof(Model.UserSettings.CreatedAt))) orderedQuery = this.OrderOn(query, orderedQuery, item, x => x.CreatedAt);
+			else if (item.Match(nameof(Model.UserSettings.UpdatedAt))) orderedQuery = this.OrderOn(query, orderedQuery, item, x => x.UpdatedAt);
 			else return null;
 
 			return orderedQuery;
@@ -105,9 +105,9 @@ namespace DataGEMS.Gateway.App.Query
 				else if (item.Match(nameof(Model.UserSettings.Key))) projectionFields.Add(nameof(UserSettings.Key));
 				else if (item.Prefix(nameof(Model.UserSettings.User))) projectionFields.Add(nameof(UserSettings.UserId));
 				else if (item.Match(nameof(Model.UserSettings.Value))) projectionFields.Add(nameof(UserSettings.Value));
-				else if (item.Match(nameof(Model.UserSettings.CreatedAt))) projectionFields.Add(nameof(User.CreatedAt));
-				else if (item.Match(nameof(Model.UserSettings.UpdatedAt))) projectionFields.Add(nameof(User.UpdatedAt));
-				else if (item.Match(nameof(Model.UserSettings.ETag))) projectionFields.Add(nameof(User.UpdatedAt));
+				else if (item.Match(nameof(Model.UserSettings.CreatedAt))) projectionFields.Add(nameof(UserSettings.CreatedAt));
+				else if (item.Match(nameof(Model.UserSettings.UpdatedAt))) projectionFields.Add(nameof(UserSettings.UpdatedAt));
+				else if (item.Match(nameof(Model.UserSettings.ETag))) projectionFields.Add(nameof(UserSettings.UpdatedAt));
 			}
 			return projectionFields.ToList();
 		}

@@ -88,13 +88,13 @@ namespace DataGEMS.Gateway.Api.Controllers
 		{
 			this._logger.Debug(new MapLogEntry("get").And("type", nameof(App.Model.UserSettings)).And("id", id).And("fields", fieldSet));
 
-			Guid? userId = await this._authorizationContentResolver.CurrentUserId();
-			if (!userId.HasValue) throw new DGApplicationException(this._errors.UserSync.Code, this._errors.UserSync.Message);
+			Guid ownerId = await this._queryFactory.Query<UserSettingsQuery>().Authorize(AuthorizationFlags.None).Ids(id).FirstAsync(x => x.UserId);
+			if (ownerId == default(Guid)) throw new DGNotFoundException(this._localizer["general_notFound", id, nameof(App.Model.UserSettings)]);
 
-			IFieldSet censoredFields = await this._censorFactory.Censor<UserSettingsCensor>().Censor(fieldSet, CensorContext.AsCensor(), userId);
+			IFieldSet censoredFields = await this._censorFactory.Censor<UserSettingsCensor>().Censor(fieldSet, CensorContext.AsCensor(), ownerId);
 			if (fieldSet.CensoredAsUnauthorized(censoredFields)) throw new DGForbiddenException(this._errors.Forbidden.Code, this._errors.Forbidden.Message);
 
-			UserSettingsQuery query = this._queryFactory.Query<UserSettingsQuery>().Ids(id).UserIds(userId.Value).DisableTracking().Authorize(AuthorizationFlags.Any);
+			UserSettingsQuery query = this._queryFactory.Query<UserSettingsQuery>().Ids(id).UserIds(ownerId).DisableTracking().Authorize(AuthorizationFlags.Any);
 			App.Data.UserSettings data = await query.FirstAsync(censoredFields);
 			App.Model.UserSettings model = await this._builderFactory.Builder<UserSettingsBuilder>().Authorize(AuthorizationFlags.Any).Build(censoredFields, data);
 			if (model == null) throw new DGNotFoundException(this._localizer["general_notFound", id, nameof(App.Model.UserSettings)]);
@@ -171,7 +171,14 @@ namespace DataGEMS.Gateway.Api.Controllers
 			Guid? userId = await this._authorizationContentResolver.CurrentUserId();
 			if (!userId.HasValue) throw new DGApplicationException(this._errors.UserSync.Code, this._errors.UserSync.Message);
 
-			IFieldSet censoredFields = await this._censorFactory.Censor<UserSettingsCensor>().Censor(fieldSet, CensorContext.AsCensor(), userId);
+			Guid ownerId = userId.Value;
+			if (model.Id.HasValue)
+			{
+				ownerId = await this._queryFactory.Query<UserSettingsQuery>().Authorize(AuthorizationFlags.None).Ids(model.Id.Value).FirstAsync(x => x.UserId);
+				if (ownerId == default(Guid)) throw new DGNotFoundException(this._localizer["general_notFound", model.Id.Value, nameof(App.Model.UserSettings)]);
+			}
+
+			IFieldSet censoredFields = await this._censorFactory.Censor<UserSettingsCensor>().Censor(fieldSet, CensorContext.AsCensor(), ownerId);
 			if (fieldSet.CensoredAsUnauthorized(censoredFields)) throw new DGForbiddenException(this._errors.Forbidden.Code, this._errors.Forbidden.Message);
 
 			UserSettings persisted = await this._userSettingsService.PersistAsync(model, censoredFields);
