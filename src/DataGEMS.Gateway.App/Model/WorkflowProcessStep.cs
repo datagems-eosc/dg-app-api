@@ -301,7 +301,8 @@ namespace DataGEMS.Gateway.App.Model
 		public WorkflowProcessStepPersist WorkflowProcessStep { get; set; }
 		public Guid? DatasetId { get; set; }
 		/// <summary>
-		/// The metadata the finished DAG run received, reported back so that it is passed as is to the next step
+		/// The metadata the finished DAG run received, reported back so that it is passed as is to the next step.
+		/// Required only when the step succeeded, as a failed step starts no next step.
 		/// </summary>
 		public MetadataValues Metadata { get; set; }
 
@@ -347,8 +348,9 @@ namespace DataGEMS.Gateway.App.Model
 					this.Spec()
 						.Must(() => this.IsValidGuid(item.DatasetId))
 						.FailOn(nameof(WorkflowMetadataUpdateStepFinalize.DatasetId)).FailWith(this._localizer["validation_required", nameof(WorkflowMetadataUpdateStepFinalize.DatasetId)]),
-					//Metadata must not be null
+					//Metadata must not be null when the step succeeded, as it is passed on to the next step
 					this.Spec()
+						.If(() => item.WorkflowProcessStep != null && item.WorkflowProcessStep.Status == WorkflowProcessStatus.Succeeded)
 						.Must(() => item.Metadata != null)
 						.FailOn(nameof(WorkflowMetadataUpdateStepFinalize.Metadata)).FailWith(this._localizer["validation_required", nameof(WorkflowMetadataUpdateStepFinalize.Metadata)]),
 				];

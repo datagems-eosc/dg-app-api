@@ -15,6 +15,7 @@ using DataGEMS.Gateway.App.Service.AAI;
 using DataGEMS.Gateway.App.Service.Airflow;
 using DataGEMS.Gateway.App.Service.Storage;
 using DataGEMS.Gateway.App.Service.WorkflowProcess.Model;
+using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Localization;
 using Microsoft.Extensions.Logging;
 
@@ -384,7 +385,9 @@ namespace DataGEMS.Gateway.App.Service.WorkflowProcess
 
 			try
 			{
-				await this.TriggerMetadataUpdateStep(steps.First(), stepData.First(x => x.StepId == steps.First().Id), values, data.Id);
+				Data.WorkflowProcessStep firstStepData = stepData.First(x => x.StepId == steps.First().Id);
+				await this.StartPendingStep(firstStepData);
+				await this.TriggerMetadataUpdateStep(steps.First(), firstStepData, values, data.Id);
 			}
 			catch
 			{
@@ -406,14 +409,33 @@ namespace DataGEMS.Gateway.App.Service.WorkflowProcess
 			if (process == null || configuration == null || process.ProcessId != configuration.Id || process.DatasetId != datasetId)
 				throw new DGNotFoundException(this._localizer["general_notFound", model.ProcessId.Value, nameof(App.Model.WorkflowProcess)]);
 
+			Data.WorkflowProcessStep reportedStepData = await this._queryFactory.Query<WorkflowProcessStepQuery>().Ids(model.Id.Value).FirstAsync();
+			if (reportedStepData == null || reportedStepData.ProcessId != process.Id)
+				throw new DGNotFoundException(this._localizer["general_notFound", model.Id.Value, nameof(App.Model.WorkflowProcessStep)]);
+
+			List<WorkflowProcessConfig.WorkflowProcessConfigItem.WorkflowProcessConfigItemStep> steps = configuration.Steps.OrderBy(x => x.Order).ToList();
+			int reportedIndex = steps.FindIndex(x => x.Id == reportedStepData.StepId);
+			if (reportedIndex < 0) throw new DGNotFoundException(this._localizer["general_notFound", model.Id.Value, nameof(App.Model.WorkflowProcessStep)]);
+
+			//A late or repeated callback for a process that has already ended: keep its diagnostics, but a failed or succeeded process is terminal,
+			//so neither the process nor its steps change status and no further step is started
+			if (process.Status != Common.Enum.WorkflowProcessStatus.InProgress)
+			{
+				this._logger.Warning(new MapLogEntry("ignoring metadata update step callback of ended process").And("processId", process.Id).And("processStatus", process.Status).And("stepId", reportedStepData.Id).And("reportedStatus", model.Status));
+				reportedStepData.UpdatedAt = DateTime.UtcNow;
+				reportedStepData.WorkflowTaskInstanceDetails += model.WorkflowTaskInstanceDetails + "\n";
+				this._dbContext.Update(reportedStepData);
+				await this._dbContext.SaveChangesAsync();
+				this._eventBroker.EmitWorkflowProcessStepTouched(reportedStepData.Id);
+				return;
+			}
+
 			await this.UpdateWorkflowProcessStep(model);
 			if (model.Status.Value != Common.Enum.WorkflowProcessStatus.Succeeded) return;
 
-			//Next configured step that is still pending
+			//The step after the reported one, not the first pending one: a repeated callback of an earlier step must not jump ahead
+			WorkflowProcessConfig.WorkflowProcessConfigItem.WorkflowProcessConfigItemStep nextStep = reportedIndex + 1 < steps.Count ? steps[reportedIndex + 1] : null;
 			List<Data.WorkflowProcessStep> stepData = await this._queryFactory.Query<WorkflowProcessStepQuery>().ProcessIds(process.Id).CollectAsync();
-			WorkflowProcessConfig.WorkflowProcessConfigItem.WorkflowProcessConfigItemStep nextStep = configuration.Steps
-				.OrderBy(x => x.Order)
-				.FirstOrDefault(x => stepData.Any(s => s.StepId == x.Id && s.Status == Common.Enum.WorkflowProcessStatus.Pending));
 
 			if (nextStep == null)
 			{
@@ -427,6 +449,13 @@ namespace DataGEMS.Gateway.App.Service.WorkflowProcess
 			}
 
 			Data.WorkflowProcessStep nextStepData = stepData.First(x => x.StepId == nextStep.Id);
+			//A repeated callback of the reported step finds the next step already started
+			if (!await this.StartPendingStep(nextStepData))
+			{
+				this._logger.Warning(new MapLogEntry("ignoring repeated metadata update step callback").And("processId", process.Id).And("stepId", reportedStepData.Id).And("nextStepId", nextStepData.Id));
+				return;
+			}
+
 			try
 			{
 				//Every step gets the same arguments: pass on the ones the finished step reported back
@@ -438,6 +467,26 @@ namespace DataGEMS.Gateway.App.Service.WorkflowProcess
 				this._logger.Error(ex, "could not trigger metadata update step {taskId} of process {processId}", nextStep.TaskId, process.Id);
 				await this.PersistFailedFlow(process, [nextStepData]);
 			}
+		}
+
+		/// <summary>
+		/// Moves the step from Pending to InProgress, only if it is still pending. The conditional update locks the row,
+		/// so when two callbacks race to start the same step, only one of them gets true.
+		/// </summary>
+		private async Task<Boolean> StartPendingStep(Data.WorkflowProcessStep stepData)
+		{
+			DateTime now = DateTime.UtcNow;
+			int started = await this._dbContext.WorkflowProcessSteps
+				.Where(x => x.Id == stepData.Id && x.Status == Common.Enum.WorkflowProcessStatus.Pending)
+				.ExecuteUpdateAsync(x => x
+					.SetProperty(s => s.Status, Common.Enum.WorkflowProcessStatus.InProgress)
+					.SetProperty(s => s.UpdatedAt, now));
+			if (started == 0) return false;
+
+			stepData.Status = Common.Enum.WorkflowProcessStatus.InProgress;
+			stepData.UpdatedAt = now;
+			this._eventBroker.EmitWorkflowProcessStepTouched(stepData.Id);
+			return true;
 		}
 
 		private async Task<App.Model.Dataset> LoadDatasetMetadata(Guid datasetId)
