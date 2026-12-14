@@ -196,6 +196,7 @@ namespace DataGEMS.Gateway.Api.Controllers
 
 			Boolean canExecute = await this._authorizationContentResolver.HasPermission(Permission.CanExecuteLinguisticFeatures);
 			if (!canExecute) throw new DGForbiddenException(this._errors.Forbidden.Code, this._errors.Forbidden.Message);
+			await this.AuthorizeDatasetsForce(lookup.DatasetIds, nameof(LanguagePilotLookup.DatasetIds));
 			var corpusAnalysisRequest = new LanguagePilotRequest
 			{
 				DatasetIds = lookup.DatasetIds,
@@ -230,6 +231,18 @@ namespace DataGEMS.Gateway.Api.Controllers
 			return new SearchResult<LanguagePilotResponse>(
 				conversationId,
 				inDatasetDiscoveryResponse);
+		}
+
+		/// <summary>
+		/// Requires at least one dataset and the <see cref="Permission.PowerSearchDataset"/> permission on every requested dataset.
+		/// </summary>
+		/// <exception cref="DGValidationException">No dataset was requested, or an empty id was given.</exception>
+		/// <exception cref="DGForbiddenException">The permission is not held on one or more of the requested datasets.</exception>
+		private async Task AuthorizeDatasetsForce(IEnumerable<Guid> datasetIds, String key)
+		{
+			List<Guid> ids = datasetIds?.ToList() ?? [];
+			if (ids.Count == 0 || ids.Any(x => x == Guid.Empty)) throw new DGValidationException(this._errors.ModelValidation.Code, key, this._localizer["validation_required", key]);
+			if (!await this._authorizationContentResolver.HasPermissionOnAllDatasets(Permission.PowerSearchDataset, ids)) throw new DGForbiddenException(this._errors.Forbidden.Code, this._errors.Forbidden.Message);
 		}
 
 		private async Task<Guid?> UpdateConversation(Guid? conversationId, Boolean? autoCreateConversation, String currentQuery, IEnumerable<Guid> datasetIds, params App.Common.Conversation.ConversationEntry[] entries)

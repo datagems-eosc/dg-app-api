@@ -274,6 +274,18 @@ namespace DataGEMS.Gateway.App.Authorization
 		Task<List<Guid>> EffectiveContextAffiliatedDatasets(String permission);
 
 		/// <summary>
+		/// Does the current principal hold the permission on every one of the given datasets?
+		/// </summary>
+		/// <remarks>
+		/// Holding the permission globally (see <see cref="HasPermission"/>) covers every dataset.
+		/// Otherwise each dataset must be among the <see cref="EffectiveContextAffiliatedDatasets"/> of the permission.
+		/// </remarks>
+		/// <param name="permission">The permission to check.</param>
+		/// <param name="datasetIds">The dataset IDs.</param>
+		/// <returns><c>true</c> if the permission is held on all the datasets. <c>false</c> if <paramref name="datasetIds"/> is <c>null</c> or empty, or any dataset is not covered.</returns>
+		Task<Boolean> HasPermissionOnAllDatasets(String permission, IEnumerable<Guid> datasetIds);
+
+		/// <summary>
 		/// Gets the context grants of every user and group on each of the given datasets.
 		/// </summary>
 		/// <remarks>

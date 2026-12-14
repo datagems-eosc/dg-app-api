@@ -113,6 +113,7 @@ namespace DataGEMS.Gateway.Api.Controllers
 			CrossDatasetDiscoveryLookup lookup)
 		{
 			this._logger.Debug(new MapLogEntry("cross dataset discovering").And("type", nameof(App.Model.CrossDatasetDiscovery)).And("request", lookup));
+			await this.AuthorizeDatasetsForce(lookup.DatasetIds, nameof(CrossDatasetDiscoveryLookup.DatasetIds));
 
 			IFieldSet censoredFields = await this._censorFactory.Censor<CrossDatasetDiscoveryCensor>().Censor(lookup.Project, CensorContext.AsCensor());
 			if (lookup.Project.CensoredAsUnauthorized(censoredFields)) throw new DGForbiddenException(this._errors.Forbidden.Code, this._errors.Forbidden.Message);
@@ -171,6 +172,7 @@ namespace DataGEMS.Gateway.Api.Controllers
 			InDataExplorationLookup lookup)
 		{
 			this._logger.Debug(new MapLogEntry("in data exploration").And("type", nameof(App.Model.InDataExplore)).And("request", lookup));
+			await this.AuthorizeDatasetsForce(lookup.DatasetIds, nameof(InDataExplorationLookup.DatasetIds));
 
 			IFieldSet censoredFields = await this._censorFactory.Censor<InDataExplorationCensor>().Censor(lookup.Project, CensorContext.AsCensor());
 			if (lookup.Project.CensoredAsUnauthorized(censoredFields)) throw new DGForbiddenException(this._errors.Forbidden.Code, this._errors.Forbidden.Message);
@@ -235,6 +237,7 @@ namespace DataGEMS.Gateway.Api.Controllers
 		)
 		{
 			this._logger.Debug(new MapLogEntry("intent disambiguation").And("request", request));
+			await this.AuthorizeDatasetsForce(request.Context?.DatasetIds, nameof(IntentDisambiguationRequest.Context.DatasetIds));
 
 			IFieldSet censoredFields = await this._censorFactory.Censor<IntentDisambiguationCensor>().Censor(fieldSet, CensorContext.AsCensor());
 			if (fieldSet.CensoredAsUnauthorized(censoredFields)) throw new DGForbiddenException(this._errors.Forbidden.Code, this._errors.Forbidden.Message);
@@ -295,6 +298,7 @@ namespace DataGEMS.Gateway.Api.Controllers
 			DocumentKeywordSearchLookup lookup)
 		{
 			this._logger.Debug(new MapLogEntry("document keyword search").And("request", lookup));
+			await this.AuthorizeDatasetsForce(lookup.DatasetId.HasValue ? [lookup.DatasetId.Value] : null, nameof(DocumentKeywordSearchLookup.DatasetId));
 
 			GenericDocumentKeywordSearch search = lookup.ToSearch();
 
@@ -345,6 +349,7 @@ namespace DataGEMS.Gateway.Api.Controllers
 		)
 		{
 			this._logger.Debug(new MapLogEntry("query disambiguation").And("request", lookup));
+			await this.AuthorizeDatasetsForce(lookup.DatasetIds, nameof(QueryDisambiguationLookup.DatasetIds));
 
 			IFieldSet censoredFields = await this._censorFactory.Censor<QueryDisambiguationCensor>().Censor(lookup.Project, CensorContext.AsCensor(), lookup.DatasetIds);
 			if (lookup.Project.CensoredAsUnauthorized(censoredFields)) throw new DGForbiddenException(this._errors.Forbidden.Code, this._errors.Forbidden.Message);
@@ -435,6 +440,18 @@ namespace DataGEMS.Gateway.Api.Controllers
 			return new SearchResult<List<App.Model.QueryRecommendation>>(conversationId, results);
 		}
 
+		/// <summary>
+		/// Requires at least one dataset and the <see cref="Permission.PowerSearchDataset"/> permission on every requested dataset.
+		/// </summary>
+		/// <exception cref="DGValidationException">No dataset was requested, or an empty id was given.</exception>
+		/// <exception cref="DGForbiddenException">The permission is not held on one or more of the requested datasets.</exception>
+		private async Task AuthorizeDatasetsForce(IEnumerable<Guid> datasetIds, String key)
+		{
+			List<Guid> ids = datasetIds?.ToList() ?? [];
+			if (ids.Count == 0 || ids.Any(x => x == Guid.Empty)) throw new DGValidationException(this._errors.ModelValidation.Code, key, this._localizer["validation_required", key]);
+			if (!await this._authorizationContentResolver.HasPermissionOnAllDatasets(Permission.PowerSearchDataset, ids)) throw new DGForbiddenException(this._errors.Forbidden.Code, this._errors.Forbidden.Message);
+		}
+
 		private async Task<Guid?> UpdateConversation(Guid? conversationId, Boolean? autoCreateConversation, String currentQuery, IEnumerable<Guid> datasetIds, params App.Common.Conversation.ConversationEntry[] entries)
 		{
 			if (!conversationId.HasValue && (!autoCreateConversation.HasValue || (autoCreateConversation.HasValue && !autoCreateConversation.Value))) return null;
@@ -479,6 +496,7 @@ namespace DataGEMS.Gateway.Api.Controllers
 			IFieldSet fieldSet)
 		{
 			this._logger.Debug(new MapLogEntry("dataset recommendation").And("type", nameof(App.Model.Dataset)).And("datasetId", datasetId).And("recommendationsCount", n));
+			await this.AuthorizeDatasetsForce([datasetId], nameof(datasetId));
 
 			IFieldSet censoredFields = await this._censorFactory.Censor<DatasetCensor>().Censor(fieldSet, CensorContext.AsCensor());
 			if (fieldSet.CensoredAsUnauthorized(censoredFields)) throw new DGForbiddenException(this._errors.Forbidden.Code, this._errors.Forbidden.Message);
@@ -526,6 +544,7 @@ namespace DataGEMS.Gateway.Api.Controllers
 			IFieldSet fieldSet)
 		{
 			this._logger.Debug(new MapLogEntry("Ad-hoc query").And("type", nameof(App.Model.AdHocQuery)).And("query", query).And("fields", fieldSet));
+			await this.AuthorizeDatasetsForce(query.Arguments?.Where(x => x.DatasetId.HasValue).Select(x => x.DatasetId.Value), nameof(AdHocQueryEvaluateArgument.DatasetId));
 			Guid? userId = await this._authorizationContentResolver.CurrentUserId();
 			if (!userId.HasValue) throw new DGApplicationException(this._errors.UserSync.Code, this._errors.UserSync.Message);
 			IFieldSet censoredFields = await this._censorFactory.Censor<AdHocQueryCensor>().Censor(fieldSet, CensorContext.AsCensor(), userId);
@@ -666,6 +685,7 @@ namespace DataGEMS.Gateway.Api.Controllers
 			PackageRecommendationLookup lookup)
 		{
 			this._logger.Debug(new MapLogEntry("package recommendation").And("type", nameof(App.Model.PackageRecommendation)).And("request", lookup));
+			await this.AuthorizeDatasetsForce(lookup.DatasetIds, nameof(PackageRecommendationLookup.DatasetIds));
 
 			IFieldSet censoredFields = await this._censorFactory.Censor<PackageRecommenderCensor>().Censor(lookup.Project, CensorContext.AsCensor());
 			if (lookup.Project.CensoredAsUnauthorized(censoredFields)) throw new DGForbiddenException(this._errors.Forbidden.Code, this._errors.Forbidden.Message);

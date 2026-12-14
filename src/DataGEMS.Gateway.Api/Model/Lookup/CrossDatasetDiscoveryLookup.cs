@@ -14,7 +14,7 @@ namespace DataGEMS.Gateway.Api.Model
 		public String Query { get; set; }
 		[SwaggerSchema(description: "The number of results to retrieve for the query")]
 		public int? ResultCount { get; set; }
-		[SwaggerSchema(description: "Limit lookup to datasets from the specific ids. If set, the list of ids must not be empty")]
+		[SwaggerSchema(description: "Limit lookup to datasets from the specific ids. Cannot be empty.")]
 		public List<Guid> DatasetIds { get; set; }
 		[SwaggerSchema(description: "Limit lookup to datasets from the specific collections Ids. If set, the list of ids must not be empty")]
 		public List<Guid> CollectionIds { get; set; }
@@ -55,10 +55,10 @@ namespace DataGEMS.Gateway.Api.Model
 						.On(nameof(CrossDatasetDiscoveryLookup.ConversationOptions))
 						.Over(item.ConversationOptions)
 						.Using(()=>_validatorFactory[typeof(ConversationOptions.ConversationOptionsValidator)]),
-					//datasetIds must be null or not empty
+					//datasetIds must always be set and not empty
 					this.Spec()
-						.Must(() => !item.DatasetIds.IsNotNullButEmpty())
-						.FailOn(nameof(CrossDatasetDiscoveryLookup.DatasetIds)).FailWith(this._localizer["validation_setButEmpty", nameof(CrossDatasetDiscoveryLookup.DatasetIds)]),
+						.Must(() => item.DatasetIds != null && item.DatasetIds.Count > 0)
+						.FailOn(nameof(CrossDatasetDiscoveryLookup.DatasetIds)).FailWith(this._localizer["validation_required", nameof(CrossDatasetDiscoveryLookup.DatasetIds)]),
 					//collectionIds must be null or not empty
 					this.Spec()
 						.Must(() => !item.CollectionIds.IsNotNullButEmpty())
