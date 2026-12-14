@@ -4,6 +4,7 @@ using DataGEMS.Gateway.App.Exception;
 using DataGEMS.Gateway.App.LogTracking;
 using Newtonsoft.Json;
 using Newtonsoft.Json.Linq;
+using System.ComponentModel;
 using System.Net;
 
 namespace DataGEMS.Gateway.Api.Exception
@@ -294,21 +295,35 @@ namespace DataGEMS.Gateway.Api.Exception
 			public const String System = "system";
 		}
 
+		//The Description and DefaultValue attributes only document the model in Swagger (the default values are the example shown there)
+		[Description("The error object returned by every error response of the gateway")]
 		public class ErrorResponse
 		{
 			[JsonProperty("source")]
+			[Description("The service that produced the error. At the top level this is always the gateway")]
+			[DefaultValue("dg-app-api")]
 			public String Source { get; set; }
 			[JsonProperty("code")]
+			[Description("The error code. The codes are listed in the error codes page of the documentation")]
+			[DefaultValue(113)]
 			public Object Code { get; set; }
 			[JsonProperty("visibility")]
+			[Description("'user' if the message can be shown to the end user, 'system' if it is meant for developers")]
+			[DefaultValue(ErrorVisibility.User)]
 			public String Visibility { get; set; }
 			[JsonProperty("message")]
+			[Description("A description of the error")]
+			[DefaultValue("Item 3fa85f64-5717-4562-b3fc-2c963f66afa6 of type Collection not found")]
 			public String Message { get; set; }
 			[JsonProperty("context")]
+			[Description("Additional details, when available. For validation errors (400), 'errors' lists each field with its problem")]
 			public Dictionary<String, Object> Context { get; set; }
 			[JsonProperty("correlationId")]
+			[Description("The id of the request, to find it in the logs")]
+			[DefaultValue("c565d65c-5c6d-4841-a57d-7b80172f0021")]
 			public String CorrelationId { get; set; }
 			[JsonProperty("causes")]
+			[Description("Only for 424 and 502: the errors reported by the underpinning services, nearest service first and original error last")]
 			public List<JObject> Causes { get; set; }
 		}
 

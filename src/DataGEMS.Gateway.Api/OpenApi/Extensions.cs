@@ -1,4 +1,5 @@
 ﻿using Microsoft.OpenApi.Models;
+using Swashbuckle.AspNetCore.SwaggerUI;
 
 namespace DataGEMS.Gateway.Api.OpenApi
 {
@@ -48,7 +49,7 @@ namespace DataGEMS.Gateway.Api.OpenApi
 							}
 						}
 					});
-					if(!string.IsNullOrEmpty(openApiConfig.BasePath)) options.AddServer(new OpenApiServer { Url = openApiConfig.BasePath });
+					if (!string.IsNullOrEmpty(openApiConfig.BasePath)) options.AddServer(new OpenApiServer { Url = openApiConfig.BasePath });
 					options.EnableAnnotations();
 					options.SchemaFilter<LookupPageSchemaFilter>();
 					options.SchemaFilter<LookupOrderSchemaFilter>();
@@ -79,6 +80,8 @@ namespace DataGEMS.Gateway.Api.OpenApi
 				options.OAuthClientId(openApiConfig.OAuth2.ClientId);
 				options.OAuthAppName(openApiConfig.OAuth2.ClientName);
 				if (openApiConfig.OAuth2.UsePkce) options.OAuthUsePkce();
+				options.DefaultModelRendering(ModelRendering.Model);
+				options.DefaultModelExpandDepth(0);
 			});
 
 			return app;

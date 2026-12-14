@@ -7,6 +7,7 @@ using DataGEMS.Gateway.App.Service.Vocabulary;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Swashbuckle.AspNetCore.Annotations;
+using DataGEMS.Gateway.Api.Exception;
 
 namespace DataGEMS.Gateway.Api.Controllers
 {
@@ -44,9 +45,11 @@ namespace DataGEMS.Gateway.Api.Controllers
 		[Authorize]
 		[SwaggerOperation(Summary = "Returns the fields of science vocabulary")]
 		[SwaggerResponse(statusCode: 200, description: "Successfully retrieved the fields of science vocabulary", type: typeof(App.Service.Vocabulary.FieldsOfScienceVocabulary))]
-		[SwaggerResponse(statusCode: 401, description: "The request is not authenticated")]
-		[SwaggerResponse(statusCode: 403, description: "The user does not have permission to access this resource")]
-		[SwaggerResponse(statusCode: 500, description: "Internal error")]
+		[SwaggerResponse(statusCode: 401, description: "The request is not authenticated", type: typeof(ErrorHandlingMiddleware.ErrorResponse))]
+		[SwaggerResponse(statusCode: 403, description: "The user does not have permission to access this resource", type: typeof(ErrorHandlingMiddleware.ErrorResponse))]
+		[SwaggerResponse(statusCode: 424, description: "An underpinning service failed: dg-aai", type: typeof(ErrorHandlingMiddleware.ErrorResponse))]
+		[SwaggerResponse(statusCode: 500, description: "Internal error", type: typeof(ErrorHandlingMiddleware.ErrorResponse))]
+		[SwaggerResponse(statusCode: 502, description: "An underpinning service returned a response that does not match the expected model: dg-aai", type: typeof(ErrorHandlingMiddleware.ErrorResponse))]
 		[Produces(System.Net.Mime.MediaTypeNames.Application.Json)]
 		[ResponseCache(VaryByHeader = "User-Agent", Duration = 3600, Location = ResponseCacheLocation.Client)]
 		public async Task<App.Service.Vocabulary.FieldsOfScienceVocabulary> GetFieldsOfScienceVocabulary()
@@ -64,9 +67,11 @@ namespace DataGEMS.Gateway.Api.Controllers
 		[Authorize]
 		[SwaggerOperation(Summary = " Returns the license vocabulary")]
 		[SwaggerResponse(statusCode: 200, description: "Successfully retrieved the license vocabulary", type: typeof(App.Service.Vocabulary.LicenseVocabulary))]
-		[SwaggerResponse(statusCode: 401, description: "The request is not authenticated")]
-		[SwaggerResponse(statusCode: 403, description: "The user does not have permission to access this resource")]
-		[SwaggerResponse(statusCode: 500, description: "Internal error")]
+		[SwaggerResponse(statusCode: 401, description: "The request is not authenticated", type: typeof(ErrorHandlingMiddleware.ErrorResponse))]
+		[SwaggerResponse(statusCode: 403, description: "The user does not have permission to access this resource", type: typeof(ErrorHandlingMiddleware.ErrorResponse))]
+		[SwaggerResponse(statusCode: 424, description: "An underpinning service failed: dg-aai", type: typeof(ErrorHandlingMiddleware.ErrorResponse))]
+		[SwaggerResponse(statusCode: 500, description: "Internal error", type: typeof(ErrorHandlingMiddleware.ErrorResponse))]
+		[SwaggerResponse(statusCode: 502, description: "An underpinning service returned a response that does not match the expected model: dg-aai", type: typeof(ErrorHandlingMiddleware.ErrorResponse))]
 		[Produces(System.Net.Mime.MediaTypeNames.Application.Json)]
 		[ResponseCache(VaryByHeader = " User-Agent", Duration = 3600, Location = ResponseCacheLocation.Client)]
 		public async Task<App.Service.Vocabulary.LicenseVocabulary> GetLicenceVocabulary([FromQuery(Name = "like")] string like)

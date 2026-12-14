@@ -23,6 +23,7 @@ using Microsoft.AspNetCore.Mvc;
 using Microsoft.Extensions.Localization;
 using Swashbuckle.AspNetCore.Annotations;
 using System.Net.Mime;
+using DataGEMS.Gateway.Api.Exception;
 
 namespace DataGEMS.Gateway.Api.Controllers
 {
@@ -72,12 +73,10 @@ namespace DataGEMS.Gateway.Api.Controllers
 		[ModelStateValidationFilter]
 		[SwaggerOperation(Summary = "Retrieve allowed extensions for upload")]
 		[SwaggerResponse(statusCode: 200, description: "The allowed extensions to upload", type: typeof(List<String>))]
-		[SwaggerResponse(statusCode: 400, description: "Validation problem with the request")]
-		[SwaggerResponse(statusCode: 401, description: "The request is not authenticated")]
-		[SwaggerResponse(statusCode: 404, description: "Could not locate item with the provided id")]
-		[SwaggerResponse(statusCode: 403, description: "The requested operation is not permitted based on granted permissions")]
-		[SwaggerResponse(statusCode: 500, description: "Internal error")]
-		[SwaggerResponse(statusCode: 503, description: "An underpinning service indicated failure")]
+		[SwaggerResponse(statusCode: 401, description: "The request is not authenticated", type: typeof(ErrorHandlingMiddleware.ErrorResponse))]
+		[SwaggerResponse(statusCode: 424, description: "An underpinning service failed: dg-aai", type: typeof(ErrorHandlingMiddleware.ErrorResponse))]
+		[SwaggerResponse(statusCode: 500, description: "Internal error", type: typeof(ErrorHandlingMiddleware.ErrorResponse))]
+		[SwaggerResponse(statusCode: 502, description: "An underpinning service returned a response that does not match the expected model: dg-aai", type: typeof(ErrorHandlingMiddleware.ErrorResponse))]
 		[Produces(System.Net.Mime.MediaTypeNames.Application.Json)]
 		public async Task<List<String>> Get()
 		{
@@ -95,11 +94,12 @@ namespace DataGEMS.Gateway.Api.Controllers
 		[ModelStateValidationFilter]
 		[SwaggerOperation(Summary = "Upload dataset files")]
 		[SwaggerResponse(statusCode: 200, description: "The list of uploaded dataset files", type: typeof(List<String>))]
-		[SwaggerResponse(statusCode: 400, description: "Validation problem with the request")]
-		[SwaggerResponse(statusCode: 401, description: "The request is not authenticated")]
-		[SwaggerResponse(statusCode: 403, description: "The requested operation is not permitted based on granted permissions")]
-		[SwaggerResponse(statusCode: 500, description: "Internal error")]
-		[SwaggerResponse(statusCode: 503, description: "An underpinning service indicated failure")]
+		[SwaggerResponse(statusCode: 400, description: "Validation problem with the request", type: typeof(ErrorHandlingMiddleware.ErrorResponse))]
+		[SwaggerResponse(statusCode: 401, description: "The request is not authenticated", type: typeof(ErrorHandlingMiddleware.ErrorResponse))]
+		[SwaggerResponse(statusCode: 403, description: "The requested operation is not permitted based on granted permissions", type: typeof(ErrorHandlingMiddleware.ErrorResponse))]
+		[SwaggerResponse(statusCode: 424, description: "An underpinning service failed: dg-aai", type: typeof(ErrorHandlingMiddleware.ErrorResponse))]
+		[SwaggerResponse(statusCode: 500, description: "Internal error", type: typeof(ErrorHandlingMiddleware.ErrorResponse))]
+		[SwaggerResponse(statusCode: 502, description: "An underpinning service returned a response that does not match the expected model: dg-aai", type: typeof(ErrorHandlingMiddleware.ErrorResponse))]
 		[Produces(System.Net.Mime.MediaTypeNames.Application.Json)]
 		public async Task<List<String>> UploadDatasetFiles()
 		{
@@ -146,12 +146,13 @@ namespace DataGEMS.Gateway.Api.Controllers
 		[ModelStateValidationFilter]
 		[SwaggerOperation(Summary = "Download dataset files")]
 		[SwaggerResponse(statusCode: 200, description: "The downloaded dataset file", type: typeof(FileContentResult))]
-		[SwaggerResponse(statusCode: 400, description: "Validation problem with the request")]
-		[SwaggerResponse(statusCode: 401, description: "The request is not authenticated")]
-		[SwaggerResponse(statusCode: 403, description: "The requested operation is not permitted based on granted permissions")]
-		[SwaggerResponse(statusCode: 404, description: "Could not locate item with the provided id")]
-		[SwaggerResponse(statusCode: 500, description: "Internal error")]
-		[SwaggerResponse(statusCode: 503, description: "An underpinning service indicated failure")]
+		[SwaggerResponse(statusCode: 400, description: "Validation problem with the request", type: typeof(ErrorHandlingMiddleware.ErrorResponse))]
+		[SwaggerResponse(statusCode: 401, description: "The request is not authenticated", type: typeof(ErrorHandlingMiddleware.ErrorResponse))]
+		[SwaggerResponse(statusCode: 403, description: "The requested operation is not permitted based on granted permissions", type: typeof(ErrorHandlingMiddleware.ErrorResponse))]
+		[SwaggerResponse(statusCode: 404, description: "Could not locate item with the provided id", type: typeof(ErrorHandlingMiddleware.ErrorResponse))]
+		[SwaggerResponse(statusCode: 424, description: "An underpinning service failed: data-model-management, dg-aai", type: typeof(ErrorHandlingMiddleware.ErrorResponse))]
+		[SwaggerResponse(statusCode: 500, description: "Internal error", type: typeof(ErrorHandlingMiddleware.ErrorResponse))]
+		[SwaggerResponse(statusCode: 502, description: "An underpinning service returned a response that does not match the expected model: data-model-management, dg-aai", type: typeof(ErrorHandlingMiddleware.ErrorResponse))]
 		public async Task<FileContentResult> DownloadDatasetFile(
 			[FromRoute][SwaggerParameter(description: "The id of the dataset", Required = true)]
 			Guid datasetId,
@@ -172,12 +173,13 @@ namespace DataGEMS.Gateway.Api.Controllers
 		[ModelStateValidationFilter]
 		[SwaggerOperation(Summary = "Browse dataset files")]
 		[SwaggerResponse(statusCode: 200, description: "The dataset files", type: typeof(DatasetObject))]
-		[SwaggerResponse(statusCode: 400, description: "Validation problem with the request")]
-		[SwaggerResponse(statusCode: 401, description: "The request is not authenticated")]
-		[SwaggerResponse(statusCode: 403, description: "The requested operation is not permitted based on granted permissions")]
-		[SwaggerResponse(statusCode: 404, description: "Could not locate item with the provided id")]
-		[SwaggerResponse(statusCode: 500, description: "Internal error")]
-		[SwaggerResponse(statusCode: 503, description: "An underpinning service indicated failure")]
+		[SwaggerResponse(statusCode: 400, description: "Validation problem with the request", type: typeof(ErrorHandlingMiddleware.ErrorResponse))]
+		[SwaggerResponse(statusCode: 401, description: "The request is not authenticated", type: typeof(ErrorHandlingMiddleware.ErrorResponse))]
+		[SwaggerResponse(statusCode: 403, description: "The requested operation is not permitted based on granted permissions", type: typeof(ErrorHandlingMiddleware.ErrorResponse))]
+		[SwaggerResponse(statusCode: 404, description: "Could not locate item with the provided id", type: typeof(ErrorHandlingMiddleware.ErrorResponse))]
+		[SwaggerResponse(statusCode: 424, description: "An underpinning service failed: data-model-management, dg-aai", type: typeof(ErrorHandlingMiddleware.ErrorResponse))]
+		[SwaggerResponse(statusCode: 500, description: "Internal error", type: typeof(ErrorHandlingMiddleware.ErrorResponse))]
+		[SwaggerResponse(statusCode: 502, description: "An underpinning service returned a response that does not match the expected model: data-model-management, dg-aai", type: typeof(ErrorHandlingMiddleware.ErrorResponse))]
 		[Produces(System.Net.Mime.MediaTypeNames.Application.Json)]
 		public async Task<DatasetObject> BrowseDatasetFile(
 			[FromRoute][SwaggerParameter(description: "The id of the dataset", Required = true)]
@@ -200,12 +202,13 @@ namespace DataGEMS.Gateway.Api.Controllers
 		[ModelStateValidationFilter]
 		[SwaggerOperation(Summary = "Download ad-hoc query results")]
 		[SwaggerResponse(statusCode: 200, description: "The result", type: typeof(FileContentResult))]
-		[SwaggerResponse(statusCode: 400, description: "Validation problem with the request")]
-		[SwaggerResponse(statusCode: 401, description: "The request is not authenticated")]
-		[SwaggerResponse(statusCode: 403, description: "The requested operation is not permitted based on granted permissions")]
-		[SwaggerResponse(statusCode: 404, description: "Could not locate item with the provided id")]
-		[SwaggerResponse(statusCode: 500, description: "Internal error")]
-		[SwaggerResponse(statusCode: 503, description: "An underpinning service indicated failure")]
+		[SwaggerResponse(statusCode: 400, description: "Validation problem with the request", type: typeof(ErrorHandlingMiddleware.ErrorResponse))]
+		[SwaggerResponse(statusCode: 401, description: "The request is not authenticated", type: typeof(ErrorHandlingMiddleware.ErrorResponse))]
+		[SwaggerResponse(statusCode: 403, description: "The requested operation is not permitted based on granted permissions", type: typeof(ErrorHandlingMiddleware.ErrorResponse))]
+		[SwaggerResponse(statusCode: 404, description: "Could not locate item with the provided id", type: typeof(ErrorHandlingMiddleware.ErrorResponse))]
+		[SwaggerResponse(statusCode: 424, description: "An underpinning service failed: dg-aai", type: typeof(ErrorHandlingMiddleware.ErrorResponse))]
+		[SwaggerResponse(statusCode: 500, description: "Internal error", type: typeof(ErrorHandlingMiddleware.ErrorResponse))]
+		[SwaggerResponse(statusCode: 502, description: "An underpinning service returned a response that does not match the expected model: dg-aai", type: typeof(ErrorHandlingMiddleware.ErrorResponse))]
 		public async Task<FileContentResult> DownloadAdHocResult(
 			[FromRoute]
 			[SwaggerParameter(description: "The id of the ad-hoc query evaluation item whose output nmust be downloaded", Required = true)]

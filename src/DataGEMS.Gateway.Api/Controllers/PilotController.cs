@@ -24,6 +24,7 @@ using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.Extensions.Localization;
 using Swashbuckle.AspNetCore.Annotations;
+using DataGEMS.Gateway.Api.Exception;
 
 namespace DataGEMS.Gateway.Api.Controllers
 {
@@ -78,11 +79,14 @@ namespace DataGEMS.Gateway.Api.Controllers
 		[ValidationFilter(typeof(MatheRecommendationLookup.RequestValidator), "lookup")]
 		[SwaggerOperation(Summary = "Generate material-based recommendations")]
 		[SwaggerResponse(statusCode: 200, description: "Matching results", type: typeof(SearchResult<App.Service.DatasetRecommender.Model.MatheRecommendationResponse>))]
-		[SwaggerResponse(statusCode: 400, description: "Validation problem with the request")]
-		[SwaggerResponse(statusCode: 401, description: "The request is not authenticated")]
-		[SwaggerResponse(statusCode: 403, description: "The requested operation is not permitted based on granted permissions")]
-		[SwaggerResponse(statusCode: 500, description: "Internal error")]
-		[SwaggerResponse(statusCode: 503, description: "An underpinning service indicated failure")]
+		[SwaggerResponse(statusCode: 400, description: "Validation problem with the request", type: typeof(ErrorHandlingMiddleware.ErrorResponse))]
+		[SwaggerResponse(statusCode: 401, description: "The request is not authenticated", type: typeof(ErrorHandlingMiddleware.ErrorResponse))]
+		[SwaggerResponse(statusCode: 403, description: "The requested operation is not permitted based on granted permissions", type: typeof(ErrorHandlingMiddleware.ErrorResponse))]
+		[SwaggerResponse(statusCode: 404, description: "The conversation given in the conversation options does not exist", type: typeof(ErrorHandlingMiddleware.ErrorResponse))]
+		[SwaggerResponse(statusCode: 415, description: "The request was sent with a content type other than application/json", type: typeof(ErrorHandlingMiddleware.ErrorResponse))]
+		[SwaggerResponse(statusCode: 424, description: "An underpinning service failed: dataset-recsys, dg-aai", type: typeof(ErrorHandlingMiddleware.ErrorResponse))]
+		[SwaggerResponse(statusCode: 500, description: "Internal error", type: typeof(ErrorHandlingMiddleware.ErrorResponse))]
+		[SwaggerResponse(statusCode: 502, description: "An underpinning service returned a response that does not match the expected model: dataset-recsys, dg-aai", type: typeof(ErrorHandlingMiddleware.ErrorResponse))]
 		[Consumes(System.Net.Mime.MediaTypeNames.Application.Json)]
 		[Produces(System.Net.Mime.MediaTypeNames.Application.Json)]
 		public async Task<SearchResult<App.Service.DatasetRecommender.Model.MatheRecommendationResponse>> RecommendDatasetsVideosAsync(
@@ -124,11 +128,14 @@ namespace DataGEMS.Gateway.Api.Controllers
 		[ValidationFilter(typeof(MatheRecommendationLookup.RequestValidator), "lookup")]
 		[SwaggerOperation(Summary = "Generate material-based recommendations")]
 		[SwaggerResponse(statusCode: 200, description: "Matching results", type: typeof(SearchResult<App.Service.DatasetRecommender.Model.MatheRecommendationResponse>))]
-		[SwaggerResponse(statusCode: 400, description: "Validation problem with the request")]
-		[SwaggerResponse(statusCode: 401, description: "The request is not authenticated")]
-		[SwaggerResponse(statusCode: 403, description: "The requested operation is not permitted based on granted permissions")]
-		[SwaggerResponse(statusCode: 500, description: "Internal error")]
-		[SwaggerResponse(statusCode: 503, description: "An underpinning service indicated failure")]
+		[SwaggerResponse(statusCode: 400, description: "Validation problem with the request", type: typeof(ErrorHandlingMiddleware.ErrorResponse))]
+		[SwaggerResponse(statusCode: 401, description: "The request is not authenticated", type: typeof(ErrorHandlingMiddleware.ErrorResponse))]
+		[SwaggerResponse(statusCode: 403, description: "The requested operation is not permitted based on granted permissions", type: typeof(ErrorHandlingMiddleware.ErrorResponse))]
+		[SwaggerResponse(statusCode: 404, description: "The conversation given in the conversation options does not exist", type: typeof(ErrorHandlingMiddleware.ErrorResponse))]
+		[SwaggerResponse(statusCode: 415, description: "The request was sent with a content type other than application/json", type: typeof(ErrorHandlingMiddleware.ErrorResponse))]
+		[SwaggerResponse(statusCode: 424, description: "An underpinning service failed: dataset-recsys, dg-aai", type: typeof(ErrorHandlingMiddleware.ErrorResponse))]
+		[SwaggerResponse(statusCode: 500, description: "Internal error", type: typeof(ErrorHandlingMiddleware.ErrorResponse))]
+		[SwaggerResponse(statusCode: 502, description: "An underpinning service returned a response that does not match the expected model: dataset-recsys, dg-aai", type: typeof(ErrorHandlingMiddleware.ErrorResponse))]
 		[Consumes(System.Net.Mime.MediaTypeNames.Application.Json)]
 		[Produces(System.Net.Mime.MediaTypeNames.Application.Json)]
 		public async Task<SearchResult<App.Service.DatasetRecommender.Model.MatheRecommendationResponse>> RecommendDatasetsDocumentsAsync(
@@ -169,11 +176,14 @@ namespace DataGEMS.Gateway.Api.Controllers
 		[ValidationFilter(typeof(LanguagePilotLookup.RequestValidator), "lookup")]
 		[SwaggerOperation(Summary = "Discover linguistic features")]
 		[SwaggerResponse(statusCode: 200, description: "Matching results", type: typeof(SearchResult<LanguagePilotResponse>))]
-		[SwaggerResponse(statusCode: 400, description: "Validation problem with the request")]
-		[SwaggerResponse(statusCode: 401, description: "The request is not authenticated")]
-		[SwaggerResponse(statusCode: 403, description: "The requested operation is not permitted based on granted permissions")]
-		[SwaggerResponse(statusCode: 500, description: "Internal error")]
-		[SwaggerResponse(statusCode: 503, description: "An underpinning service indicated failure")]
+		[SwaggerResponse(statusCode: 400, description: "Validation problem with the request", type: typeof(ErrorHandlingMiddleware.ErrorResponse))]
+		[SwaggerResponse(statusCode: 401, description: "The request is not authenticated", type: typeof(ErrorHandlingMiddleware.ErrorResponse))]
+		[SwaggerResponse(statusCode: 403, description: "The requested operation is not permitted based on granted permissions", type: typeof(ErrorHandlingMiddleware.ErrorResponse))]
+		[SwaggerResponse(statusCode: 404, description: "The conversation given in the conversation options does not exist", type: typeof(ErrorHandlingMiddleware.ErrorResponse))]
+		[SwaggerResponse(statusCode: 415, description: "The request was sent with a content type other than application/json", type: typeof(ErrorHandlingMiddleware.ErrorResponse))]
+		[SwaggerResponse(statusCode: 424, description: "An underpinning service failed: cross-dataset-discovery, in-dataset-discovery, dg-aai", type: typeof(ErrorHandlingMiddleware.ErrorResponse))]
+		[SwaggerResponse(statusCode: 500, description: "Internal error", type: typeof(ErrorHandlingMiddleware.ErrorResponse))]
+		[SwaggerResponse(statusCode: 502, description: "An underpinning service returned a response that does not match the expected model: cross-dataset-discovery, in-dataset-discovery, dg-aai", type: typeof(ErrorHandlingMiddleware.ErrorResponse))]
 		[Consumes(System.Net.Mime.MediaTypeNames.Application.Json)]
 		[Produces(System.Net.Mime.MediaTypeNames.Application.Json)]
 		public async Task<SearchResult<LanguagePilotResponse>> LinguisticFeaturesAsync(

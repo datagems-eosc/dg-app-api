@@ -7,6 +7,7 @@ namespace DataGEMS.Gateway.Api.OpenApi
 {
 	/// <summary>
 	/// Surfaces System.ComponentModel.DescriptionAttribute of models (types and their properties) into the generated schema,
+	/// and the DefaultValueAttribute of properties as their example value,
 	/// so that models living in projects without a Swashbuckle dependency can still be documented.
 	/// Enums are handled by <see cref="EnumDescriptionFilter"/>.
 	/// </summary>
@@ -29,6 +30,8 @@ namespace DataGEMS.Gateway.Api.OpenApi
 			foreach (String key in schema.Properties.Keys.ToList())
 			{
 				if (!properties.TryGetValue(key, out PropertyInfo property)) continue;
+				//Swagger UI builds its example values from 'example' only, so a DefaultValueAttribute (already in 'default') is also used as the example
+				if (property.GetCustomAttribute<DefaultValueAttribute>() != null && schema.Properties[key].Default != null) schema.Properties[key].Example = schema.Properties[key].Default;
 				String description = property.GetCustomAttribute<DescriptionAttribute>()?.Description;
 				if (String.IsNullOrWhiteSpace(description)) continue;
 
