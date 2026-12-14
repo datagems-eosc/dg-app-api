@@ -124,7 +124,7 @@ namespace DataGEMS.Gateway.App.Service.TaskOrchestrator
 			if (token == null) throw new DGApplicationException(this._errors.TokenExchange.Code, this._errors.TokenExchange.Message);
 			var apRequest = new
 			{
-				ap = BuildAdHocAnalyticalPattern(evaluate)
+				ap = BuildAdHocAnalyticalPattern(evaluate, await this.CurrentUserNodeId())
 			};
 			string apRequestJson = JsonConvert.SerializeObject(apRequest, new JsonSerializerSettings
 			{
@@ -192,8 +192,7 @@ namespace DataGEMS.Gateway.App.Service.TaskOrchestrator
 		{
 			String token = await this._accessTokenService.GetExchangeAccessTokenAsync(this._requestAccessToken.AccessToken, this._config.Scope);
 			if (token == null) throw new DGApplicationException(this._errors.TokenExchange.Code, this._errors.TokenExchange.Message);
-			Guid userId = await this._authorizationContentResolver.SubjectIdOfCurrentUserAsGuid()
-				?? throw new DGApplicationException(this._errors.UserIdNotFound.Code, this._errors.UserIdNotFound.Message);
+			Guid userId = await this.CurrentUserNodeId();
 			string apRequest = this._analyticalPatternTemplates.CrossDatasetDiscoveryLookup
 				.Replace("{{ap_node_id}}", Guid.NewGuid().ToString())
 				.Replace("{{op_node_id}}", Guid.NewGuid().ToString())
@@ -233,7 +232,7 @@ namespace DataGEMS.Gateway.App.Service.TaskOrchestrator
 			string requestUrl = $"{this._config.BaseUrl}{this._config.DatasetRecommendationEndpoint}";
 			string requestBody = this._jsonHandlingService.ToJsonSafe(new
 			{
-				ap = BuildDatasetRecommendationAnalyticalPattern(seedDatasetId, n)
+				ap = BuildDatasetRecommendationAnalyticalPattern(seedDatasetId, n, await this.CurrentUserNodeId())
 			});
 			this._logger.Debug("Sending request to {url} with request body {body}", requestUrl, requestBody);
 			HttpRequestMessage httpRequest = new HttpRequestMessage(HttpMethod.Post, requestUrl)
@@ -285,7 +284,7 @@ namespace DataGEMS.Gateway.App.Service.TaskOrchestrator
 			string requestUrl = $"{this._config.BaseUrl}{this._config.DatasetDisambiguationEndpoint}";
 			string requestBody = this._jsonHandlingService.ToJsonSafe(new
 			{
-				ap = BuildDatasetDisambiguationAnalyticalPattern(info.DatasetIds, info.Query)
+				ap = BuildDatasetDisambiguationAnalyticalPattern(info.DatasetIds, info.Query, await this.CurrentUserNodeId())
 			});
 			this._logger.Debug("Sending request to {url} with request body {body}", requestUrl, requestBody);
 			HttpRequestMessage httpRequest = new HttpRequestMessage(HttpMethod.Post, requestUrl)
@@ -322,7 +321,7 @@ namespace DataGEMS.Gateway.App.Service.TaskOrchestrator
 			string requestUrl = $"{this._config.BaseUrl}{this._config.DatasetUpdateEndpoint}";
 			string requestBody = this._jsonHandlingService.ToJsonSafe(new
 			{
-				ap = BuildDatasetUpdateAnalyticalPattern(model)
+				ap = BuildDatasetUpdateAnalyticalPattern(model, await this.CurrentUserNodeId())
 			});
 			this._logger.Debug("Sending request to {url} with request body {body}", requestUrl, requestBody);
 			HttpRequestMessage httpRequest = new HttpRequestMessage(HttpMethod.Put, requestUrl)
@@ -340,6 +339,12 @@ namespace DataGEMS.Gateway.App.Service.TaskOrchestrator
 			App.Model.Dataset returnModel = await this._builderFactory.Builder<DatasetBuilder>().Authorize(AuthorizationFlags.Any).Build(fields, data);
 			if (returnModel == null) throw new DGNotFoundException(this._localizer["general_notFound", model.Id.Value, nameof(App.Model.Dataset)]);
 			return returnModel;
+		}
+
+		private async Task<Guid> CurrentUserNodeId()
+		{
+			return await this._authorizationContentResolver.SubjectIdOfCurrentUserAsGuid()
+				?? throw new DGApplicationException(this._errors.UserIdNotFound.Code, this._errors.UserIdNotFound.Message);
 		}
 
 		private async Task<string> SendRequest(HttpRequestMessage request)
@@ -370,12 +375,12 @@ namespace DataGEMS.Gateway.App.Service.TaskOrchestrator
 			return content;
 		}
 
-		private static AnalyticalPattern BuildDatasetDisambiguationAnalyticalPattern(List<Guid> datasetIds, string query)
+		private static AnalyticalPattern BuildDatasetDisambiguationAnalyticalPattern(List<Guid> datasetIds, string query, Guid userNodeId)
 		{
 			DateTime now = DateTime.UtcNow;
 			AnalyticalPatternNode userNode = new AnalyticalPatternNode
 			{
-				Id = Guid.NewGuid(),
+				Id = userNodeId,
 				Labels = ["User"],
 				Properties = []
 			};
@@ -468,12 +473,12 @@ namespace DataGEMS.Gateway.App.Service.TaskOrchestrator
 			return analyticalPattern;
 		}
 
-		private static AnalyticalPattern BuildDatasetRecommendationAnalyticalPattern(Guid seedDatasetId, int n)
+		private static AnalyticalPattern BuildDatasetRecommendationAnalyticalPattern(Guid seedDatasetId, int n, Guid userNodeId)
 		{
 			DateTime now = DateTime.UtcNow;
 			AnalyticalPatternNode userNode = new AnalyticalPatternNode
 			{
-				Id = Guid.NewGuid(),
+				Id = userNodeId,
 				Labels = ["User"],
 				Properties = []
 			};
@@ -591,9 +596,10 @@ namespace DataGEMS.Gateway.App.Service.TaskOrchestrator
 		/// </remarks>
 		/// <param name="persist">AdHocQueryEvaluate that provides the SQL query and argument list used to populate operator properties and related
 		/// nodes and edges.</param>
+		/// <param name="userNodeId">Id of the user node: the subject id of the current user.</param>
 		/// <returns>An AnalyticalPattern containing nodes and edges that model the query execution graph, including the analytical
 		/// pattern, SQL operator, output, task, user, file objects, datasets, and database connections.</returns>
-		private static AnalyticalPattern BuildAdHocAnalyticalPattern(AdHocQueryEvaluate persist)
+		private static AnalyticalPattern BuildAdHocAnalyticalPattern(AdHocQueryEvaluate persist, Guid userNodeId)
 		{
 			DateTime now = DateTime.UtcNow;
 			AnalyticalPatternNode analyticalPatternNode = new AnalyticalPatternNode
@@ -628,7 +634,7 @@ namespace DataGEMS.Gateway.App.Service.TaskOrchestrator
 			};
 			AnalyticalPatternNode userNode = new AnalyticalPatternNode
 			{
-				Id = Guid.NewGuid(),
+				Id = userNodeId,
 				Labels = ["User"]
 			};
 			AnalyticalPatternNode taskNode = new AnalyticalPatternNode
@@ -732,7 +738,7 @@ namespace DataGEMS.Gateway.App.Service.TaskOrchestrator
 			return ap;
 		}
 
-		private static AnalyticalPattern BuildDatasetUpdateAnalyticalPattern(DatasetPersist model)
+		private static AnalyticalPattern BuildDatasetUpdateAnalyticalPattern(DatasetPersist model, Guid userNodeId)
 		{
 			DateTime now = DateTime.UtcNow;
 			AnalyticalPatternNode analyticalPatternNode = new AnalyticalPatternNode
@@ -784,7 +790,7 @@ namespace DataGEMS.Gateway.App.Service.TaskOrchestrator
 
 			AnalyticalPatternNode userNode = new AnalyticalPatternNode
 			{
-				Id = Guid.NewGuid(),
+				Id = userNodeId,
 				Labels = ["User"]
 			};
 			AnalyticalPatternNode taskNode = new AnalyticalPatternNode
