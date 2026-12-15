@@ -196,6 +196,7 @@ namespace DataGEMS.Gateway.App.Service.TaskOrchestrator
 			String token = await this._accessTokenService.GetExchangeAccessTokenAsync(this._requestAccessToken.AccessToken, this._config.Scope);
 			if (token == null) throw new DGApplicationException(this._errors.TokenExchange.Code, this._errors.TokenExchange.Message);
 			Guid userId = await this.CurrentUserNodeId();
+			string escapedQuery = JsonConvert.ToString(request.Query ?? String.Empty)[1..^1];
 			string apRequest = this._analyticalPatternTemplates.CrossDatasetDiscoveryLookup
 				.Replace("{{ap_node_id}}", Guid.NewGuid().ToString())
 				.Replace("{{op_node_id}}", Guid.NewGuid().ToString())
@@ -203,8 +204,8 @@ namespace DataGEMS.Gateway.App.Service.TaskOrchestrator
 				.Replace("{{task_node_id}}", Guid.NewGuid().ToString())
 				.Replace("{{user_node_id}}", userId.ToString())
 				.Replace("{{start_time}}", DateTime.UtcNow.ToString("O"))
-				.Replace("{{query}}", request.Query)
-				.Replace("{{k}}", request.ResultCount.ToString());
+				.Replace("{{k}}", request.ResultCount.ToString())
+				.Replace("{{query}}", escapedQuery);
 			string requestUrl = $"{this._config.BaseUrl}{this._config.CrossDatasetDiscoverySearchEndpoint}";
 			this._logger.Debug("Sending request to {url} with body {body}", requestUrl, apRequest);
 			HttpRequestMessage httpRequest = new HttpRequestMessage(HttpMethod.Post, requestUrl)
@@ -394,7 +395,8 @@ namespace DataGEMS.Gateway.App.Service.TaskOrchestrator
 				Properties = new Dictionary<string, object>
 				{
 					{ "description", "Disambiguate the provided natural-language query." },
-					{ "name", "Query Disambiguation Task" }
+					{ "name", "Query Disambiguation Task" },
+					{ "startTime", now.ToString("O") }
 				}
 			};
 			AnalyticalPatternNode apNode = new AnalyticalPatternNode
@@ -411,14 +413,12 @@ namespace DataGEMS.Gateway.App.Service.TaskOrchestrator
 			AnalyticalPatternNode opNode = new AnalyticalPatternNode
 			{
 				Id = Guid.NewGuid(),
-				Labels = ["Query_Operator",
-					"NLQ_Operator",
-					"Operator"],
+				Labels = ["Query_Disambiguation_Operator", "Operator"],
 				Properties = new Dictionary<string, object>
 				{
 					{ "description", "Disambiguation of the natural-language query." },
 					{ "name", "Query-Disambiguation" },
-					{ "process", "In-Dataset Discovery" },
+					{ "process", "Query Disambiguation" },
 					{"query", query },
 					{ "startTime", now.ToString("O") }
 				}
@@ -432,7 +432,7 @@ namespace DataGEMS.Gateway.App.Service.TaskOrchestrator
 			AnalyticalPatternNode outputNode = new AnalyticalPatternNode
 			{
 				Id = Guid.NewGuid(),
-				Labels = ["cr:FileObject", "Data"],
+				Labels = ["ResultType"],
 				Properties = [],
 			};
 
@@ -493,6 +493,7 @@ namespace DataGEMS.Gateway.App.Service.TaskOrchestrator
 				{
 					{ "description", "Retrieve the top-N recommendations for a given dataset." },
 					{ "name", "Get recommendations" },
+					{ "startTime", now.ToString("O") }
 				}
 			};
 			AnalyticalPatternNode apNode = new AnalyticalPatternNode
@@ -504,7 +505,7 @@ namespace DataGEMS.Gateway.App.Service.TaskOrchestrator
 					{ "description", $"Retrieve top-N recommendations for a given dataset." },
 					{ "name", "Dataset-to-Dataset Recommendations AP" },
 					{ "process", "recommend" },
-					{ "publishedDate", "publishedDate" },
+					{ "publishedDate", now.ToString("yyyy-MM-dd") },
 					{ "startTime", now.ToString("O") }
 				}
 			};
@@ -525,10 +526,7 @@ namespace DataGEMS.Gateway.App.Service.TaskOrchestrator
 			{
 				Id = seedDatasetId,
 				Labels = ["sc:Dataset"],
-				Properties = new Dictionary<string, object>
-				{
-					{ "description", "The seed dataset used as the basis for recommendations." }
-				}
+				Properties = []
 			};
 			IEnumerable<AnalyticalPatternNode> outputNodes = Enumerable.Range(0, n).Select(_ => new AnalyticalPatternNode
 			{
@@ -648,6 +646,7 @@ namespace DataGEMS.Gateway.App.Service.TaskOrchestrator
 				{
 					{ "description", "Task to query a dataset" },
 					{ "name", "Dataset Querying Task" },
+					{ "startTime", now.ToString("O") }
 				}
 			};
 			AnalyticalPatternEdge consistEdge = new AnalyticalPatternEdge
@@ -666,7 +665,7 @@ namespace DataGEMS.Gateway.App.Service.TaskOrchestrator
 			{
 				From = taskNode.Id,
 				To = analyticalPatternNode.Id,
-				Labels = ["is_accomplished"]
+				Labels = ["is_accomplished_by"]
 			};
 			AnalyticalPatternEdge requestEdge = new AnalyticalPatternEdge
 			{
@@ -760,7 +759,7 @@ namespace DataGEMS.Gateway.App.Service.TaskOrchestrator
 			AnalyticalPatternNode operatorNode = new AnalyticalPatternNode
 			{
 				Id = Guid.NewGuid(),
-				Labels = ["Operator"],
+				Labels = ["DataModelManagement_Operator", "Operator"],
 				Properties = new Dictionary<string, object>
 				{
 					{ "description", "An operator to update a dataset into DataGEMS" },
@@ -803,7 +802,7 @@ namespace DataGEMS.Gateway.App.Service.TaskOrchestrator
 				Properties = new Dictionary<string, object>
 				{
 					{ "description", "Task to update a dataset" },
-					{ "name", "Dataset Update Task" },
+					{ "name", "Dataset Updating Task" },
 				}
 			};
 

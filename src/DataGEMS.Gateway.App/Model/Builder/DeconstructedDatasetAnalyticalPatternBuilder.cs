@@ -63,6 +63,8 @@ namespace DataGEMS.Gateway.App.Model.Builder
 			if (fields.HasField(nameof(M.DatasetInfo.FieldOfScience))) m.FieldOfScience = node.PropertyAsStringList("fieldOfScience");
 			if (fields.HasField(nameof(M.DatasetInfo.Language))) m.Language = node.PropertyAsStringList("inLanguage");
 			if (fields.HasField(nameof(M.DatasetInfo.Country))) m.Country = node.PropertyAsStringList("country");
+			if (fields.HasField(nameof(M.DatasetInfo.ContentSizeBytes))) m.ContentSizeBytes = node.PropertyAsLong("size");
+			if (fields.HasField(nameof(M.DatasetInfo.EncodingFormats))) m.EncodingFormats = node.PropertyAsStringList("encodingFormat");
 			return m;
 		}
 

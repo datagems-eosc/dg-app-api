@@ -62,6 +62,10 @@ namespace DataGEMS.Gateway.App.Model
 			public List<String> Language { get; set; }
 			[Description("The countries the dataset relates to (e.g. 'GR')")]
 			public List<String> Country { get; set; }
+			[Description("The total size of the dataset in bytes, as computed by the profiler ('size')")]
+			public long? ContentSizeBytes { get; set; }
+			[Description("The mime types of the dataset distributions, as computed by the profiler ('encodingFormat', e.g. ['text/csv'])")]
+			public List<String> EncodingFormats { get; set; }
 		}
 
 		[Description("The kind of a distribution, derived from the labels of its profile node")]
