@@ -247,18 +247,6 @@ namespace DataGEMS.Gateway.App.Authorization
 			return datasetIds;
 		}
 
-		public async Task<Boolean> HasPermissionOnAllDatasets(String permission, IEnumerable<Guid> datasetIds)
-		{
-			if (datasetIds == null) return false;
-			HashSet<Guid> requested = datasetIds.ToHashSet();
-			if (requested.Count == 0) return false;
-
-			if (await this.HasPermission(permission)) return true;
-
-			List<Guid> allowed = await this.EffectiveContextAffiliatedDatasets(permission);
-			return requested.IsSubsetOf(allowed);
-		}
-
 		public async Task<List<DatasetContextGrants>> RetrieveAllDatasetContextGrants(IEnumerable<Guid> datasetIds)
 		{
 			if (datasetIds == null || !datasetIds.Any()) return [];

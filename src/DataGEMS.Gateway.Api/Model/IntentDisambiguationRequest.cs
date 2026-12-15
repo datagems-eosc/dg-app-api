@@ -54,10 +54,6 @@ namespace DataGEMS.Gateway.Api.Model
 					this.Spec()
 						.Must(() => item.Query.Length >= 1 && item.Query.Length <= 2000)
 						.FailOn(nameof(IntentDisambiguationRequest.Query)).FailWith(this._localizer["validation_minLength", nameof(IntentDisambiguationRequest.Query)]),
-					//context dataset ids must always be set and not empty
-					this.Spec()
-						.Must(() => item.Context != null && item.Context.DatasetIds != null && item.Context.DatasetIds.Count > 0)
-						.FailOn(nameof(IntentDisambiguationRequest.Context.DatasetIds)).FailWith(this._localizer["validation_required", nameof(IntentDisambiguationRequest.Context.DatasetIds)]),
 					//if history is set, it must be at most 5 entries
 					this.Spec()
 						.Must(() => item.Context == null || item.Context.History == null || item.Context.History.Count <= 5)
