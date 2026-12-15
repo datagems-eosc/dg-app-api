@@ -114,10 +114,13 @@ namespace DataGEMS.Gateway.App.Service.TaskOrchestrator
 
 		public async Task<AdHocQuery> AdHocQueryAsync(AdHocQueryEvaluate evaluate, IFieldSet fields = null)
 		{
+			//the query must address at least one dataset, and the PowerSearchDataset permission must be held on every one of them
+			List<Guid?> requestedDatasetIds = evaluate.Arguments?.Select(x => x.DatasetId).Distinct().ToList() ?? [];
+			if (requestedDatasetIds.Count == 0 || requestedDatasetIds.Any(x => !x.HasValue || x.Value == Guid.Empty)) throw new DGValidationException(this._errors.ModelValidation.Code, nameof(AdHocQueryEvaluateArgument.DatasetId), this._localizer["validation_required", nameof(AdHocQueryEvaluateArgument.DatasetId)]);
 			if (!await this._authorizationContentResolver.HasPermission(Permission.PowerSearchDataset))
 			{
-				List<Guid> datasetIds = await this._authorizationContentResolver.EffectiveContextAffiliatedDatasets(Permission.PowerSearchDataset);
-				if (evaluate.Arguments != null && evaluate.Arguments.Select(x => x.DatasetId).Any(x => !datasetIds.Contains(x.Value))) throw new DGForbiddenException(this._errors.Forbidden.Code, this._errors.Forbidden.Message);
+				HashSet<Guid> allowedDatasetIds = (await this._authorizationContentResolver.EffectiveContextAffiliatedDatasets(Permission.PowerSearchDataset)).ToHashSet();
+				if (requestedDatasetIds.Any(x => !allowedDatasetIds.Contains(x.Value))) throw new DGForbiddenException(this._errors.Forbidden.Code, this._errors.Forbidden.Message);
 			}
 
 			string token = await this._accessTokenService.GetExchangeAccessTokenAsync(this._requestAccessToken.AccessToken, this._config.Scope);

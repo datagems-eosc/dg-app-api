@@ -82,6 +82,10 @@ namespace DataGEMS.Gateway.App.Model
 					this.Spec()
 						.Must(() => !this.IsEmpty(item.Query))
 						.FailOn(nameof(AdHocQueryEvaluate.Query)).FailWith(this._localizer["validation_required", nameof(AdHocQueryEvaluate.Query)]),
+					//arguments must always be set and not empty, so that the query addresses at least one dataset
+					this.Spec()
+						.Must(() => item.Arguments != null && item.Arguments.Count > 0)
+						.FailOn(nameof(AdHocQueryEvaluate.Arguments)).FailWith(this._localizer["validation_required", nameof(AdHocQueryEvaluate.Arguments)]),
 					// arguments must be valid
 					 this.NavSpec()
 						.If(() => item.Arguments != null)
