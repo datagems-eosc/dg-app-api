@@ -8,6 +8,7 @@ using Cite.Tools.Logging.Extensions;
 using DataGEMS.Gateway.App.Authorization;
 using DataGEMS.Gateway.App.Common;
 using DataGEMS.Gateway.App.Query;
+using DataGEMS.Gateway.App.Service.CrossDatasetDiscovery;
 using DataGEMS.Gateway.App.Service.DatasetPackaging;
 using DataGEMS.Gateway.App.Service.DatasetRecommender;
 using Microsoft.Extensions.Logging;
@@ -22,6 +23,7 @@ namespace DataGEMS.Gateway.App.Model.Builder
 		private readonly JsonHandlingService _jsonHandlingService;
 		private readonly IDatasetRecommenderService _datasetRecommenderService;
 		private readonly IDatasetPackagingService _datasetPackagingService;
+		private readonly ICrossDatasetDiscoveryService _crossDatasetDiscoveryService;
 
 		private AuthorizationFlags _authorize { get; set; } = AuthorizationFlags.None;
 
@@ -32,7 +34,8 @@ namespace DataGEMS.Gateway.App.Model.Builder
 			ILogger<DatasetBuilder> logger,
 			JsonHandlingService jsonHandlingService,
 			IDatasetRecommenderService datasetRecommenderService,
-			IDatasetPackagingService datasetPackagingService) : base(logger)
+			IDatasetPackagingService datasetPackagingService,
+			ICrossDatasetDiscoveryService crossDatasetDiscoveryService) : base(logger)
 		{
 			this._queryFactory = queryFactory;
 			this._builderFactory = builderFactory;
@@ -40,6 +43,7 @@ namespace DataGEMS.Gateway.App.Model.Builder
 			this._jsonHandlingService = jsonHandlingService;
 			this._datasetRecommenderService = datasetRecommenderService;
 			this._datasetPackagingService = datasetPackagingService;
+			this._crossDatasetDiscoveryService = crossDatasetDiscoveryService;
 		}
 
 		public DatasetBuilder Authorize(AuthorizationFlags flags) { this._authorize = flags; return this; }
@@ -129,6 +133,10 @@ namespace DataGEMS.Gateway.App.Model.Builder
 
 			HashSet<Guid> inRecommender = await this._datasetRecommenderService.IsInRecommender(datas.Select(x => x.Id).ToList());
 			HashSet<Guid> inPackaging = await this._datasetPackagingService.IsInPackaging(datas.Select(x => x.Id).ToList());
+			HashSet<Guid> inCrossDatasetDiscovery = (await this._crossDatasetDiscoveryService.IsInCrossDatasetDiscovery(datas.Select(x => x.Id).ToList()))
+				?.Where(x => x.Status == DatasetIndexStatus.Available)
+				.Select(x => x.DatasetId)
+				.ToHashSet();
 
 			DatasetHttpQuery.QueryResult queryResult = await this._queryFactory.Query<DatasetHttpQuery>().State(Common.Enum.DatasetState.Ready).Ids(datas.Select(x => x.Id)).CollectAsync();
 			HashSet<Guid> inDmm = queryResult.Items?.Select(x => x.Id).ToHashSet();
@@ -141,6 +149,7 @@ namespace DataGEMS.Gateway.App.Model.Builder
 					Profiled = inDmm != null && inDmm.Contains(d.Id),
 					Recommendation = inRecommender != null && inRecommender.Contains(d.Id),
 					Packaged = inPackaging != null && inPackaging.Contains(d.Id),
+					CrossDatasetDiscovery = inCrossDatasetDiscovery != null && inCrossDatasetDiscovery.Contains(d.Id),
 				});
 			}
 			return result;

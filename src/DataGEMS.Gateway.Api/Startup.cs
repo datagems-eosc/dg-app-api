@@ -32,6 +32,7 @@ using DataGEMS.Gateway.App.Service.Airflow;
 using DataGEMS.Gateway.App.Service.Cipher;
 using DataGEMS.Gateway.App.Service.Collection;
 using DataGEMS.Gateway.App.Service.Conversation;
+using DataGEMS.Gateway.App.Service.CrossDatasetDiscovery;
 using DataGEMS.Gateway.App.Service.DataManagement;
 using DataGEMS.Gateway.App.Service.DatasetFileManagement;
 using DataGEMS.Gateway.App.Service.DatasetLinking;
@@ -106,6 +107,7 @@ namespace DataGEMS.Gateway.Api
 				.AddDataManagementServices(this._config.GetSection("DataManagementService")) //Data Management API
 				.AddTaskOrchestratorServices(this._config.GetSection("TaskOrchestratorService")) //Task Orchestrator API
 				.AddCrossDatasetDiscoveryServices(this._config.GetSection("CrossDatasetDiscoveryService")) //Cross Dataset Discovery API
+				.AddCrossDatasetDiscoveryHttpServices(this._config.GetSection("CrossDatasetDiscoveryService")) //Cross Dataset Discovery API - dataset operations
 				.AddInDataExplorationServices(this._config.GetSection("InDataExplorationService"))  //In Data Exploration API
 				.AddAirflowServices(this._config.GetSection("AirflowService")) //Airflow
 				.AddAAIServices(this._config.GetSection("AAIService:Service"), this._config.GetSection("AAIService:Cache")) //AAI Keycloak

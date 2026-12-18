@@ -14,6 +14,7 @@ namespace DataGEMS.Gateway.App.Model
 			public bool Profiled { get; set; }
 			public bool Packaged { get; set; }
 			public bool Recommendation { get; set; }
+			public bool CrossDatasetDiscovery { get; set; }
 		}
 
 		public Guid? Id { get; set; }
