@@ -62,13 +62,13 @@ namespace DataGEMS.Gateway.App.Service.Discovery
 			this._taskOrchestratorService = taskOrchestratorService;
 		}
 
-		public async Task<List<CrossDatasetDiscovery>> DiscoverAsync(DiscoverInfo request, IFieldSet fieldSet)
+		public async Task<List<App.Model.CrossDatasetDiscovery>> DiscoverAsync(DiscoverInfo request, IFieldSet fieldSet)
 		{
 			String token = await this._accessTokenService.GetExchangeAccessTokenAsync(this._requestAccessToken.AccessToken, this._config.Scope);
 			if (token == null) throw new DGApplicationException(this._errors.TokenExchange.Code, this._errors.TokenExchange.Message);
 
 			DatasetSubsetInfo datasetSubset = await this.DiscoverDatasetSubset(request);
-			if (datasetSubset.BreakQuery) return new List<CrossDatasetDiscovery>();
+			if (datasetSubset.BreakQuery) return new List<App.Model.CrossDatasetDiscovery>();
 
 			CrossDatasetDiscoveryRequest httpRequestModel = new CrossDatasetDiscoveryRequest
 			{
@@ -111,7 +111,7 @@ namespace DataGEMS.Gateway.App.Service.Discovery
 				results = rawResponse?.Results;
 			}
 
-			if (results == null) return new List<CrossDatasetDiscovery>();
+			if (results == null) return new List<App.Model.CrossDatasetDiscovery>();
 			
 			return await this._builderFactory.Builder<App.Model.Builder.CrossDatasetDiscoveryBuilder>().Authorize(AuthorizationFlags.Any).Build(fieldSet, results);
 		}

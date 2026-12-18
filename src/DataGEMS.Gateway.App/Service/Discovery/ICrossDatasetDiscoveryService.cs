@@ -6,7 +6,7 @@ namespace DataGEMS.Gateway.App.Service.Discovery
 {
 	public interface ICrossDatasetDiscoveryService
 	{
-		Task<List<CrossDatasetDiscovery>> DiscoverAsync(DiscoverInfo request, IFieldSet fieldSet);
+		Task<List<App.Model.CrossDatasetDiscovery>> DiscoverAsync(DiscoverInfo request, IFieldSet fieldSet);
 		Task<CorpusAnalysisResponse> CorpusAnalysisAsync(LanguagePilotRequest languagePilotRequest);
 	}
 

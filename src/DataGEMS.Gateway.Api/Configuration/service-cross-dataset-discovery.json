@@ -4,6 +4,8 @@
     "BaseUrl": "%{CrossDatasetDiscoveryBaseUrl}%",
     "SearchEndpoint": "search/",
     "CorpusAnalysisEndpoint": "corpus-analysis-search/",
+    "DatasetStatusEndpoint": "dataset/status/",
+    "DatasetStatusMaxBatchSize": 100,
     "DefaultResultCount": 5,
     "UseTaskOrcherstrator": true
   }
