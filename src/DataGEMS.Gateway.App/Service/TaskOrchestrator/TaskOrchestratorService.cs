@@ -310,41 +310,6 @@ namespace DataGEMS.Gateway.App.Service.TaskOrchestrator
 			return model;
 		}
 
-		public async Task<Dataset> UpdateDatasetAsync(DatasetPersist model, IFieldSet fields = null)
-		{
-			Guid? userId = await this._authorizationContentResolver.CurrentUserId();
-			if (!userId.HasValue) throw new DGForbiddenException(this._errors.Forbidden.Code, this._errors.Forbidden.Message);
-			if (!await this._authorizationContentResolver.HasPermission(Permission.EditDataset))
-			{
-				List<Guid> datasetIds = await this._authorizationContentResolver.EffectiveContextAffiliatedDatasets(Permission.EditDataset);
-				if (datasetIds == null || !datasetIds.Contains(model.Id.Value)) throw new DGForbiddenException(this._errors.Forbidden.Code, this._errors.Forbidden.Message);
-			}
-
-			string token = await this._accessTokenService.GetExchangeAccessTokenAsync(this._requestAccessToken.AccessToken, this._config.Scope);
-			if (token == null) throw new DGApplicationException(this._errors.TokenExchange.Code, this._errors.TokenExchange.Message);
-			string requestUrl = $"{this._config.BaseUrl}{this._config.DatasetUpdateEndpoint}";
-			string requestBody = this._jsonHandlingService.ToJsonSafe(new
-			{
-				ap = BuildDatasetUpdateAnalyticalPattern(model, await this.CurrentUserNodeId())
-			});
-			this._logger.Debug("Sending request to {url} with request body {body}", requestUrl, requestBody);
-			HttpRequestMessage httpRequest = new HttpRequestMessage(HttpMethod.Put, requestUrl)
-			{
-				Content = new StringContent(requestBody, Encoding.UTF8, "application/json")
-			};
-			httpRequest.Headers.Add(HeaderNames.Accept, "application/json");
-			httpRequest.Headers.Authorization = new AuthenticationHeaderValue("Bearer", token);
-			httpRequest.Headers.Add(this._logTrackingCorrelationConfig.HeaderName, this._logCorrelationScope.CorrelationId);
-			_ = await this.SendRequest(httpRequest);
-
-			DatasetHttpQuery query = this._queryFactory.Query<DatasetHttpQuery>().Ids(model.Id.Value);
-			App.Service.DataManagement.Model.Dataset data = ((await query.CollectAsync()))?.Items.FirstOrDefault();
-			if (data == null) throw new DGNotFoundException(this._localizer["general_notFound", model.Id.Value, nameof(App.Model.Dataset)]);
-			App.Model.Dataset returnModel = await this._builderFactory.Builder<DatasetBuilder>().Authorize(AuthorizationFlags.Any).Build(fields, data);
-			if (returnModel == null) throw new DGNotFoundException(this._localizer["general_notFound", model.Id.Value, nameof(App.Model.Dataset)]);
-			return returnModel;
-		}
-
 		private async Task<Guid> CurrentUserNodeId()
 		{
 			return await this._authorizationContentResolver.SubjectIdOfCurrentUserAsGuid()
