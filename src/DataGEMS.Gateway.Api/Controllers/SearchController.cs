@@ -21,7 +21,7 @@ using DataGEMS.Gateway.App.Query;
 using DataGEMS.Gateway.App.Service.Conversation;
 using DataGEMS.Gateway.App.Service.DatasetPackaging;
 using DataGEMS.Gateway.App.Service.DatasetRecommender;
-using DataGEMS.Gateway.App.Service.Discovery;
+using DataGEMS.Gateway.App.Service.CrossDatasetDiscovery;
 using DataGEMS.Gateway.App.Service.InDataExploration;
 using DataGEMS.Gateway.App.Service.IntentDisambiguation;
 using DataGEMS.Gateway.App.Service.QueryRecommender;

@@ -8,7 +8,7 @@ namespace DataGEMS.Gateway.App.Service.InDataExploration.Model
 		public string Question { get; set; }
 
 		[JsonProperty("rag_output")]
-		public Discovery.Model.CorpusAnalysisResponse RagOutput { get; set; }
+		public CrossDatasetDiscovery.Model.CorpusAnalysisResponse RagOutput { get; set; }
 
 		[JsonProperty("requested_features")]
 		public List<string> RequestedFeatures { get; set; }

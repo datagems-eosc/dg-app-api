@@ -9,9 +9,9 @@ using DataGEMS.Gateway.App.Query;
 
 namespace DataGEMS.Gateway.App.Model.Builder
 {
-	public class CrossDatasetDiscoveryBuilder : Builder<CrossDatasetDiscovery, Service.Discovery.Model.CrossDatasetDiscoveryResult>
+	public class CrossDatasetDiscoveryBuilder : Builder<CrossDatasetDiscovery, Service.CrossDatasetDiscovery.Model.CrossDatasetDiscoveryResult>
 	{
-		private readonly QueryFactory _queryFactory;
+		private readonly QueryFactory _queryFactory;	
 		private readonly BuilderFactory _builderFactory;
 
 		private AuthorizationFlags _authorize { get; set; } = AuthorizationFlags.None;
@@ -27,15 +27,15 @@ namespace DataGEMS.Gateway.App.Model.Builder
 
 		public CrossDatasetDiscoveryBuilder Authorize(AuthorizationFlags flags) { this._authorize = flags; return this; }
 
-		public override async Task<List<CrossDatasetDiscovery>> Build(IFieldSet fields, IEnumerable<Service.Discovery.Model.CrossDatasetDiscoveryResult> datas)
+		public override async Task<List<CrossDatasetDiscovery>> Build(IFieldSet fields, IEnumerable<Service.CrossDatasetDiscovery.Model.CrossDatasetDiscoveryResult> datas)
 		{
-			this._logger.Debug(new MapLogEntry("building").And("type", nameof(Service.Discovery.Model.CrossDatasetDiscoveryResult)).And("fields", fields).And("dataCount", datas?.Count()));
+			this._logger.Debug(new MapLogEntry("building").And("type", nameof(Service.CrossDatasetDiscovery.Model.CrossDatasetDiscoveryResult)).And("fields", fields).And("dataCount", datas?.Count()));
 			if (fields == null || fields.IsEmpty()) return Enumerable.Empty<CrossDatasetDiscovery>().ToList();
 
 			IFieldSet datasetFields = fields.ExtractPrefixed(this.AsPrefix(nameof(CrossDatasetDiscovery.Dataset)));
 			List<Service.DataManagement.Model.Dataset> accessibleDatasets = await this.CollectAccessibleDatasets(datasetFields, datas);
 			HashSet<Guid> accessibleDatasetIds = accessibleDatasets.Select(x => x.Id).ToHashSet();
-			List<Service.Discovery.Model.CrossDatasetDiscoveryResult> accessibleDatas = (datas ?? []).Where(x => accessibleDatasetIds.Contains(x.DatasetId)).ToList();
+			List<Service.CrossDatasetDiscovery.Model.CrossDatasetDiscoveryResult> accessibleDatas = (datas ?? []).Where(x => accessibleDatasetIds.Contains(x.DatasetId)).ToList();
 			int droppedCount = (datas?.Count() ?? 0) - accessibleDatas.Count;
 			if (droppedCount > 0) this._logger.Debug(new MapLogEntry("dropping results of datasets that could not be loaded").And("droppedCount", droppedCount));
 
@@ -58,7 +58,7 @@ namespace DataGEMS.Gateway.App.Model.Builder
 				if (!hitsFields.IsEmpty() && dpair.Value.Count > 0)
 				{
 					m.Hits = new List<CrossDatasetDiscovery.DatasetHits>();
-					foreach (Service.Discovery.Model.CrossDatasetDiscoveryResult d in dpair.Value)
+					foreach (Service.CrossDatasetDiscovery.Model.CrossDatasetDiscoveryResult d in dpair.Value)
 					{
 						CrossDatasetDiscovery.DatasetHits h = new CrossDatasetDiscovery.DatasetHits();
 						if (hitsFields.HasField(nameof(CrossDatasetDiscovery.DatasetHits.Content))) h.Content = d.Content;
@@ -74,11 +74,11 @@ namespace DataGEMS.Gateway.App.Model.Builder
 			return models;
 		}
 
-		private Dictionary<Guid, OrderableResult> GroupResultsByDataset(IEnumerable<Service.Discovery.Model.CrossDatasetDiscoveryResult> datas)
+		private Dictionary<Guid, OrderableResult> GroupResultsByDataset(IEnumerable<Service.CrossDatasetDiscovery.Model.CrossDatasetDiscoveryResult> datas)
 		{
 			Dictionary<Guid, OrderableResult> byDataset = new Dictionary<Guid, OrderableResult>();
 			int counter = 0;
-			foreach (Service.Discovery.Model.CrossDatasetDiscoveryResult item in datas ?? Enumerable.Empty<Service.Discovery.Model.CrossDatasetDiscoveryResult>())
+			foreach (Service.CrossDatasetDiscovery.Model.CrossDatasetDiscoveryResult item in datas ?? Enumerable.Empty<Service.CrossDatasetDiscovery.Model.CrossDatasetDiscoveryResult>())
 			{
 				if (!byDataset.ContainsKey(item.DatasetId))
 				{
@@ -91,12 +91,12 @@ namespace DataGEMS.Gateway.App.Model.Builder
 			return byDataset;
 		}
 
-		private class OrderableResult : List<Service.Discovery.Model.CrossDatasetDiscoveryResult>
+		private class OrderableResult : List<Service.CrossDatasetDiscovery.Model.CrossDatasetDiscoveryResult>
 		{
 			public int ResultOrdinal { get; set; }
 		}
 
-		private async Task<List<Service.DataManagement.Model.Dataset>> CollectAccessibleDatasets(IFieldSet datasetFields, IEnumerable<Service.Discovery.Model.CrossDatasetDiscoveryResult> datas)
+		private async Task<List<Service.DataManagement.Model.Dataset>> CollectAccessibleDatasets(IFieldSet datasetFields, IEnumerable<Service.CrossDatasetDiscovery.Model.CrossDatasetDiscoveryResult> datas)
 		{
 			List<Guid> datasetIds = (datas ?? []).Select(x => x.DatasetId).Distinct().ToList();
 			if (datasetIds.Count == 0) return [];
