@@ -10,7 +10,7 @@ using Swashbuckle.AspNetCore.Annotations;
 
 namespace DataGEMS.Gateway.Api.Model.Lookup
 {
-	public class ContextGrantLookup : Cite.Tools.Data.Query.Lookup
+	public class ContextGrantLookup
 	{
 		[SwaggerSchema(description: "Limit lookup to items target specific dataset ids. If set, the list of ids must not be empty")]
 		public List<Guid> DatasetIds { get; set; }
@@ -32,11 +32,6 @@ namespace DataGEMS.Gateway.Api.Model.Lookup
 			if (this.Roles != null) query.Roles(this.Roles);
 			if (this.TargetKinds != null) query.TargetKinds(this.TargetKinds);
 			if (!String.IsNullOrEmpty(this.SubjectId)) query.Subject(this.SubjectId);
-
-			this.EnrichCommon(query);
-
-			this.Page = null;
-			this.Order = null;
 
 			return query;
 		}
@@ -73,14 +68,6 @@ namespace DataGEMS.Gateway.Api.Model.Lookup
 					this.Spec()
 						.Must(() => !item.TargetKinds.IsNotNullButEmpty())
 						.FailOn(nameof(ContextGrantLookup.TargetKinds)).FailWith(this._localizer["validation_setButEmpty", nameof(ContextGrantLookup.TargetKinds)]),
-					//ordering must not be set
-					this.Spec()
-						.Must(() => item.Order == null || item.Order.IsEmpty)
-						.FailOn(nameof(ContextGrantLookup.Order)).FailWith(this._localizer["validation_overPosting"]),
-					//paging must not be set
-					this.Spec()
-						.Must(() => item.Page == null || item.Page.IsEmpty)
-						.FailOn(nameof(ContextGrantLookup.Page)).FailWith(this._localizer["validation_overPosting"]),
 				};
 			}
 		}
