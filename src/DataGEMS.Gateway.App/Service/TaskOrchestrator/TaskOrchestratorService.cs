@@ -15,7 +15,7 @@ using DataGEMS.Gateway.App.Model;
 using DataGEMS.Gateway.App.Model.Builder;
 using DataGEMS.Gateway.App.Query;
 using DataGEMS.Gateway.App.Service.APGenerator;
-using DataGEMS.Gateway.App.Service.Discovery.Model;
+using DataGEMS.Gateway.App.Service.CrossDatasetDiscovery.Model;
 using DataGEMS.Gateway.App.Service.TaskOrchestrator.Model;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Localization;

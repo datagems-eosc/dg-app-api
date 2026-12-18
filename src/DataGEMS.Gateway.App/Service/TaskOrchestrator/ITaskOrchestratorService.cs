@@ -1,6 +1,6 @@
 ﻿using Cite.Tools.FieldSet;
 using DataGEMS.Gateway.App.Model;
-using DataGEMS.Gateway.App.Service.Discovery.Model;
+using DataGEMS.Gateway.App.Service.CrossDatasetDiscovery.Model;
 
 namespace DataGEMS.Gateway.App.Service.TaskOrchestrator
 {

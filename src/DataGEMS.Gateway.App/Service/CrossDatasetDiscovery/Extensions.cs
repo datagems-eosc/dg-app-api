@@ -6,11 +6,11 @@ namespace DataGEMS.Gateway.App.Service.CrossDatasetDiscovery
 {
 	public static class Extensions
 	{
-		public static IServiceCollection AddCrossDatasetDiscoveryHttpServices(this IServiceCollection services, IConfigurationSection crossDatasetDiscoveryConfigurationSection)
+		public static IServiceCollection AddCrossDatasetDiscoveryServices(this IServiceCollection services, IConfigurationSection crossDatasetDiscoveryConfigurationSection)
 		{
 			services.ConfigurePOCO<CrossDatasetDiscoveryHttpConfig>(crossDatasetDiscoveryConfigurationSection);
 
-			services.AddScoped<ICrossDatasetDiscoveryService, CrossDatasetDiscoveryHttpService>();
+			services.AddTransient<ICrossDatasetDiscoveryService, CrossDatasetDiscoveryHttpService>();
 
 			return services;
 		}

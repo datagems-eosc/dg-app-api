@@ -1,6 +1,6 @@
 ﻿using Newtonsoft.Json;
 
-namespace DataGEMS.Gateway.App.Service.Discovery.Model
+namespace DataGEMS.Gateway.App.Service.CrossDatasetDiscovery.Model
 {
 	public class CorpusAnalysisResponse
 	{
