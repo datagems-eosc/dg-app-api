@@ -21,26 +21,24 @@ namespace DataGEMS.Gateway.App.Service.WorkflowProcess.Model
 		public String License { get; set; }
 
 		/// <summary>
-		/// Takes each field from the request, or from the current dataset when the request leaves it empty.
-		/// The request carries the full metadata, so this only matters for the optional fields (languages, cite as, url).
-		/// Clearing a field is not supported: the AP sent to MoMa drops empty values and MoMa merges properties,
-		/// so an empty value in the request means "keep the current one".
+		/// Takes every field from the request as is. The request carries the full metadata,
+		/// so the new values always replace the current ones, empty values included.
 		/// </summary>
-		public static MetadataUpdateValues Merge(DatasetMetadataUpdate requested, Dataset current)
+		public static MetadataUpdateValues FromRequest(DatasetMetadataUpdate requested)
 		{
 			return new MetadataUpdateValues
 			{
 				Id = requested.Id.Value,
-				Name = Pick(requested.Name, current.Name),
-				Description = Pick(requested.Description, current.Description),
-				Headline = Pick(requested.Headline, current.Headline),
-				FieldsOfScience = Pick(requested.FieldOfScience, current.FieldOfScience),
-				Languages = Pick(requested.Language, current.Language),
-				Keywords = Pick(requested.Keywords, current.Keywords),
-				Countries = Pick(requested.Country, current.Country),
-				Url = Pick(requested.Url, current.Url),
-				CiteAs = Pick(requested.CiteAs, current.CiteAs),
-				License = Pick(requested.License, current.License),
+				Name = requested.Name,
+				Description = requested.Description,
+				Headline = requested.Headline,
+				FieldsOfScience = requested.FieldOfScience,
+				Languages = requested.Language,
+				Keywords = requested.Keywords,
+				Countries = requested.Country,
+				Url = requested.Url,
+				CiteAs = requested.CiteAs,
+				License = requested.License,
 			};
 		}
 
@@ -64,8 +62,5 @@ namespace DataGEMS.Gateway.App.Service.WorkflowProcess.Model
 				License = metadata.License,
 			};
 		}
-
-		private static String Pick(String requested, String current) => String.IsNullOrWhiteSpace(requested) ? current : requested;
-		private static List<String> Pick(List<String> requested, List<String> current) => requested == null || requested.Count == 0 ? current : requested;
 	}
 }

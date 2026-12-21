@@ -379,7 +379,7 @@ namespace DataGEMS.Gateway.App.Service.WorkflowProcess
 			if (datasetProcesses.Any(x => x.Status == Common.Enum.WorkflowProcessStatus.InProgress))
 				throw new DGConflictException(this._errors.ProcessConflict.Code, String.Format(this._errors.ProcessConflict.Message, datasetId, "another workflow process for it is in progress"));
 
-			MetadataUpdateValues values = MetadataUpdateValues.Merge(model, current);
+			MetadataUpdateValues values = MetadataUpdateValues.FromRequest(model);
 
 			(Data.WorkflowProcess data, IOrderedEnumerable<WorkflowProcessConfig.WorkflowProcessConfigItem.WorkflowProcessConfigItemStep> steps, List<Data.WorkflowProcessStep> stepData) = await this.PersistFlow(configuration, datasetId);
 
@@ -496,16 +496,6 @@ namespace DataGEMS.Gateway.App.Service.WorkflowProcess
 			if (datas.Count > 1) throw new DGFoundManyException(this._localizer["general_nonUnique", datasetId, nameof(App.Model.Dataset)]);
 			return await this._builderFactory.Builder<App.Model.Builder.DatasetBuilder>().Build(new FieldSet(
 				nameof(App.Model.Dataset.Id),
-				nameof(App.Model.Dataset.Name),
-				nameof(App.Model.Dataset.Description),
-				nameof(App.Model.Dataset.Headline),
-				nameof(App.Model.Dataset.FieldOfScience),
-				nameof(App.Model.Dataset.Language),
-				nameof(App.Model.Dataset.Keywords),
-				nameof(App.Model.Dataset.Country),
-				nameof(App.Model.Dataset.Url),
-				nameof(App.Model.Dataset.CiteAs),
-				nameof(App.Model.Dataset.License),
 				nameof(App.Model.Dataset.Status)), datas.First());
 		}
 
