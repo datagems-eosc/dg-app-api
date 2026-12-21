@@ -36,8 +36,8 @@ namespace DataGEMS.Gateway.App.Model
 		public List<Model.Collection> Collections { get; set; }
 		public List<String> Permissions { get; set; }
 		public FeatureStatus Features { get; set; }
-		public long? ContentSizeBytes { get; set; }
-		public List<String> EncodingFormats{ get; set; }
+		public long? Size { get; set; }
+		public List<String> EncodingFormat { get; set; }
 		public string UploadedBy { get; set; }
 	}
 

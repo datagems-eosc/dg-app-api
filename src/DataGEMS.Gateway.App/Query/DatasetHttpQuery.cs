@@ -32,6 +32,8 @@ namespace DataGEMS.Gateway.App.Query
 		private List<string> _fieldsOfScience { get; set; }
 		private string _license { get; set; }
 		private string _uploadedBy { get; set; }
+		private long? _minSizeBytes { get; set; }
+		private long? _maxSizeBytes { get; set; }
 		public Paging Page { get; set; }
 		public Ordering Order { get; set; }
 
@@ -88,6 +90,8 @@ namespace DataGEMS.Gateway.App.Query
 		public DatasetHttpQuery PublishedFrom(DateTime date) { this._publishedFrom = date; return this; }
 		public DatasetHttpQuery PublishedTo(DateTime date) { this._publishedTo = date; return this; }
 		public DatasetHttpQuery UploadedBy(string subjectId) { this._uploadedBy = subjectId; return this; }
+		public DatasetHttpQuery MinSizeBytes(long minSizeBytes) { this._minSizeBytes = minSizeBytes; return this; }
+		public DatasetHttpQuery MaxSizeBytes(long maxSizeBytes) { this._maxSizeBytes = maxSizeBytes; return this; }
 
 
 		protected bool IsFalseQuery()
@@ -180,6 +184,8 @@ namespace DataGEMS.Gateway.App.Query
 			if (this._mimeTypes != null) this._mimeTypes.ForEach(x => qs = qs.Add("mimeTypes", x));
 			if (this._fieldsOfScience != null) this._fieldsOfScience.ForEach(x => qs = qs.Add("fieldsOfScience", x));
 			if (!String.IsNullOrEmpty(this._uploadedBy)) qs = qs.Add("uploadedBy", this._uploadedBy);
+			if (this._minSizeBytes != null) qs = qs.Add("minSizeBytes", this._minSizeBytes.Value.ToString());
+			if (this._maxSizeBytes != null) qs = qs.Add("maxSizeBytes", this._maxSizeBytes.Value.ToString());
 
 			return qs;
 		}
@@ -201,9 +207,8 @@ namespace DataGEMS.Gateway.App.Query
 			{
 				if (orderBy.Match(nameof(Model.Dataset.Id))) qs = qs.Add("orderBy", "id");
 				else if (orderBy.Match(nameof(Model.Dataset.Name))) qs = qs.Add("orderBy", "name");
-				else if (orderBy.Match(nameof(Model.Dataset.License))) qs = qs.Add("orderBy", "license");
 				else if (orderBy.Match(nameof(Model.Dataset.DatePublished))) qs = qs.Add("orderBy", "datePublished");
-				else if (orderBy.Match(nameof(Model.Dataset.ContentSizeBytes))) qs = qs.Add("orderBy", "contentSizeBytes");
+				else if (orderBy.Match(nameof(Model.Dataset.Size))) qs = qs.Add("orderBy", "size");
 				else matched = false;
 			}
 			if (matched) qs = qs.Add("direction", new OrderingFieldResolver(ordering.Items.FirstOrDefault()).IsAscending ? "1" : "-1");
@@ -299,8 +304,8 @@ namespace DataGEMS.Gateway.App.Query
 							Status = Common.Extensions.TransformJTokenToString(properties, "status"),
 							Doi = Common.Extensions.TransformJTokenToString(properties, "doi"),
 							UploadedBy = Common.Extensions.TransformJTokenToString(properties, "uploadedBy"),
-							ContentSizeBytes = Common.Extensions.TransformJTokenToLong(properties, "contentSizeBytes"),
-							//EncodingFormat = Common.Extensions.TransformJTokenToStringList(properties, "encodingFormat"),
+							Size = Common.Extensions.TransformJTokenToLong(properties, "size"),
+							EncodingFormat = Common.Extensions.TransformJTokenToStringList(properties, "encodingFormat"),
 							//TODO: Must hide sensite information
 							ProfileRaw = ds,
 							//TODO: Access

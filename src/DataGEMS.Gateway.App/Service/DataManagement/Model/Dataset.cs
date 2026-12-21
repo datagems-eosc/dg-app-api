@@ -19,7 +19,7 @@
 		public string Status { get; set; }
 		public string Doi { get; set; }
 		public string UploadedBy { get; set; }
-		public long? ContentSizeBytes { get; set; }
-		public List<String> EncodingFormats { get; set; }
+		public long? Size { get; set; }
+		public List<String> EncodingFormat { get; set; }
 	}
 }

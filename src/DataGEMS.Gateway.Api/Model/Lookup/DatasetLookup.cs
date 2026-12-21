@@ -34,6 +34,10 @@ namespace DataGEMS.Gateway.Api.Model.Lookup
 		public DateTime? PublishedFrom { get; set; }
 		[SwaggerSchema(description: "Limit lookup to items published up to this date. Expected format is an ISO 8601 date (yyyy-MM-dd), interpreted as UTC.")]
 		public DateTime? PublishedTo { get; set; }
+		[SwaggerSchema(description: "Limit lookup to items with a size of at least this many bytes (inclusive). If set, items that have no size are excluded from the results.")]
+		public long? MinSizeBytes { get; set; }
+		[SwaggerSchema(description: "Limit lookup to items with a size of at most this many bytes (inclusive). If set, items that have no size are excluded from the results.")]
+		public long? MaxSizeBytes { get; set; }
 
 		public DatasetHttpQuery Enrich(QueryFactory factory)
 		{
@@ -50,6 +54,8 @@ namespace DataGEMS.Gateway.Api.Model.Lookup
 			if (!String.IsNullOrEmpty(this.UploadedBy)) query.UploadedBy(this.UploadedBy);
 			if (this.PublishedFrom != null) query.PublishedFrom(this.PublishedFrom.Value);
 			if (this.PublishedTo != null) query.PublishedTo(this.PublishedTo.Value);
+			if (this.MinSizeBytes != null) query.MinSizeBytes(this.MinSizeBytes.Value);
+			if (this.MaxSizeBytes != null) query.MaxSizeBytes(this.MaxSizeBytes.Value);
 
 			this.EnrichCommon(query);
 
@@ -99,6 +105,21 @@ namespace DataGEMS.Gateway.Api.Model.Lookup
 						.If(() => item.PublishedFrom.HasValue && item.PublishedTo.HasValue)
 						.Must(() => item.PublishedFrom.Value.Date <= item.PublishedTo.Value.Date)
 						.FailOn(nameof(DatasetLookup.PublishedFrom)).FailWith(this._localizer["validation_fromAfterTo", nameof(DatasetLookup.PublishedFrom), nameof(DatasetLookup.PublishedTo)]),
+					//minSizeBytes must not be negative
+					this.Spec()
+						.If(() => item.MinSizeBytes.HasValue)
+						.Must(() => item.MinSizeBytes.Value >= 0)
+						.FailOn(nameof(DatasetLookup.MinSizeBytes)).FailWith(this._localizer["validation_invalidValue", nameof(DatasetLookup.MinSizeBytes)]),
+					//maxSizeBytes must not be negative
+					this.Spec()
+						.If(() => item.MaxSizeBytes.HasValue)
+						.Must(() => item.MaxSizeBytes.Value >= 0)
+						.FailOn(nameof(DatasetLookup.MaxSizeBytes)).FailWith(this._localizer["validation_invalidValue", nameof(DatasetLookup.MaxSizeBytes)]),
+					//minSizeBytes must not be greater than maxSizeBytes
+					this.Spec()
+						.If(() => item.MinSizeBytes.HasValue && item.MaxSizeBytes.HasValue)
+						.Must(() => item.MinSizeBytes.Value <= item.MaxSizeBytes.Value)
+						.FailOn(nameof(DatasetLookup.MinSizeBytes)).FailWith(this._localizer["validation_minGreaterThanMax", nameof(DatasetLookup.MinSizeBytes), nameof(DatasetLookup.MaxSizeBytes)]),
 					//paging without ordering not supported
 					this.Spec()
 						.If(()=> item.Page != null && !item.Page.IsEmpty)

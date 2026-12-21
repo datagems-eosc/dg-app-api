@@ -4,7 +4,7 @@ namespace DataGEMS.Gateway.App.Model
 	public class CrossDatasetDiscovery
 	{
 		//GOTCHA: Any changes to this model should cause the version to change
-		public static String ModelVersion = "V1";
+		public static String ModelVersion = "V2";
 		public Dataset Dataset { get; set; }
 		public Decimal? MaxSimilarity { get; set; }
 		public List<DatasetHits> Hits { get; set; }

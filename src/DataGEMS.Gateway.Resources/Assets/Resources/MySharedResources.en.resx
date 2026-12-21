@@ -186,4 +186,7 @@
   <data name="validation_fromAfterTo" xml:space="preserve">
     <value>{0} must be earlier than or equal to {1}</value>
   </data>
+	<data name="validation_minGreaterThanMax" xml:space="preserve">
+		<value>{0} must be less than or equal to {1}</value>
+	</data>
 </root>
