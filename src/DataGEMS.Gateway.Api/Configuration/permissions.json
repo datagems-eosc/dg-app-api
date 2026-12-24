@@ -110,7 +110,7 @@
 				"AllowAnonymous": false,
 				"AllowAuthenticated": false
 			},
-			"EditUserConversationDataset": {
+			"EditConversationDataset": {
 				"Roles": [ "GLOBAL_dg_admin" ],
 				"ContextRoles": [],
 				"Claims": [],
@@ -135,7 +135,7 @@
 				"AllowAnonymous": false,
 				"AllowAuthenticated": false
 			},
-			"EditUserConversationMessage": {
+			"EditConversationMessage": {
 				"Roles": [ "GLOBAL_dg_admin" ],
 				"ContextRoles": [],
 				"Claims": [],
