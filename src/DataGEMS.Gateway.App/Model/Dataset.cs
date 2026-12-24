@@ -346,7 +346,7 @@ namespace DataGEMS.Gateway.App.Model
 	/// <summary>
 	/// The full top-level metadata of a dataset to apply through the metadata update process: every field carries
 	/// either its current value or the changed one. The fields required on onboarding are required here too;
-	/// Language, CiteAs and Url are optional on onboarding, so they may be empty. Clearing a field is not supported.
+	/// Language, CiteAs and Url are optional on onboarding, so they may be empty, which clears the stored value.
 	/// </summary>
 	public class DatasetMetadataUpdate
 	{
