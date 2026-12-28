@@ -1,5 +1,4 @@
 ﻿using Microsoft.OpenApi.Models;
-using Swashbuckle.AspNetCore.SwaggerUI;
 
 namespace DataGEMS.Gateway.Api.OpenApi
 {
@@ -58,6 +57,7 @@ namespace DataGEMS.Gateway.Api.OpenApi
 					options.SchemaFilter<EnumDescriptionFilter>();
 					options.SchemaFilter<DescriptionAttributeSchemaFilter>();
 					options.OperationFilter<SecurityRequirementsOperationFilter>();
+					options.OperationFilter<ErrorResponsesOperationFilter>();
 					options.ParameterFilter<LookupFieldSetQueryStringSchemaFilter>();
 				})
 				.AddSwaggerGenNewtonsoftSupport();
@@ -80,8 +80,6 @@ namespace DataGEMS.Gateway.Api.OpenApi
 				options.OAuthClientId(openApiConfig.OAuth2.ClientId);
 				options.OAuthAppName(openApiConfig.OAuth2.ClientName);
 				if (openApiConfig.OAuth2.UsePkce) options.OAuthUsePkce();
-				options.DefaultModelRendering(ModelRendering.Model);
-				options.DefaultModelExpandDepth(0);
 			});
 
 			return app;

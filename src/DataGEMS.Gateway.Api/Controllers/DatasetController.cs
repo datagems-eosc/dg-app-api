@@ -6,7 +6,6 @@ using Cite.Tools.Json;
 using Cite.Tools.Logging;
 using Cite.Tools.Logging.Extensions;
 using Cite.WebTools.Validation;
-using DataGEMS.Gateway.Api.Exception;
 using DataGEMS.Gateway.Api.Model;
 using DataGEMS.Gateway.Api.Model.Lookup;
 using DataGEMS.Gateway.Api.OpenApi;
@@ -77,13 +76,13 @@ namespace DataGEMS.Gateway.Api.Controllers
 		[ValidationFilter(typeof(DatasetLookup.QueryValidator), "lookup")]
 		[SwaggerOperation(Summary = "Query datasets")]
 		[SwaggerResponse(statusCode: 200, description: "The list of matching datasets along with the count", type: typeof(QueryResult<App.Model.Dataset>))]
-		[SwaggerResponse(statusCode: 400, description: "Validation problem with the request", type: typeof(ErrorHandlingMiddleware.ErrorResponse))]
-		[SwaggerResponse(statusCode: 401, description: "The request is not authenticated", type: typeof(ErrorHandlingMiddleware.ErrorResponse))]
-		[SwaggerResponse(statusCode: 403, description: "The requested operation is not permitted based on granted permissions", type: typeof(ErrorHandlingMiddleware.ErrorResponse))]
-		[SwaggerResponse(statusCode: 415, description: "The request was sent with a content type other than application/json", type: typeof(ErrorHandlingMiddleware.ErrorResponse))]
-		[SwaggerResponse(statusCode: 424, description: "An underpinning service failed: data-model-management, dataset-recsys, dataset-packaging, dg-aai", type: typeof(ErrorHandlingMiddleware.ErrorResponse))]
-		[SwaggerResponse(statusCode: 500, description: "Internal error", type: typeof(ErrorHandlingMiddleware.ErrorResponse))]
-		[SwaggerResponse(statusCode: 502, description: "An underpinning service returned a response that does not match the expected model: data-model-management, dataset-recsys, dataset-packaging, dg-aai", type: typeof(ErrorHandlingMiddleware.ErrorResponse))]
+		[SwaggerResponse(statusCode: 400, description: "Validation problem with the request")]
+		[SwaggerResponse(statusCode: 401, description: "The request is not authenticated")]
+		[SwaggerResponse(statusCode: 403, description: "The requested operation is not permitted based on granted permissions")]
+		[SwaggerResponse(statusCode: 415, description: "The request was sent with a content type other than application/json")]
+		[SwaggerResponse(statusCode: 424, description: "An underpinning service failed")]
+		[SwaggerResponse(statusCode: 500, description: "Internal error")]
+		[SwaggerResponse(statusCode: 502, description: "An underpinning service returned a response that does not match the expected model")]
 		[Consumes(System.Net.Mime.MediaTypeNames.Application.Json)]
 		[Produces(System.Net.Mime.MediaTypeNames.Application.Json)]
 		public async Task<QueryResult<App.Model.Dataset>> Query(
@@ -111,21 +110,20 @@ namespace DataGEMS.Gateway.Api.Controllers
 		[ModelStateValidationFilter]
 		[SwaggerOperation(Summary = "Lookup dataset by id")]
 		[SwaggerResponse(statusCode: 200, description: "The matching dataset", type: typeof(QueryResult<App.Model.Dataset>))]
-		[SwaggerResponse(statusCode: 400, description: "Validation problem with the request", type: typeof(ErrorHandlingMiddleware.ErrorResponse))]
-		[SwaggerResponse(statusCode: 401, description: "The request is not authenticated", type: typeof(ErrorHandlingMiddleware.ErrorResponse))]
-		[SwaggerResponse(statusCode: 404, description: "Could not locate item with the provided id", type: typeof(ErrorHandlingMiddleware.ErrorResponse))]
-		[SwaggerResponse(statusCode: 403, description: "The requested operation is not permitted based on granted permissions", type: typeof(ErrorHandlingMiddleware.ErrorResponse))]
-		[SwaggerResponse(statusCode: 424, description: "An underpinning service failed: data-model-management, dataset-recsys, dataset-packaging, dg-aai", type: typeof(ErrorHandlingMiddleware.ErrorResponse))]
-		[SwaggerResponse(statusCode: 500, description: "Internal error", type: typeof(ErrorHandlingMiddleware.ErrorResponse))]
-		[SwaggerResponse(statusCode: 502, description: "An underpinning service returned a response that does not match the expected model: data-model-management, dataset-recsys, dataset-packaging, dg-aai", type: typeof(ErrorHandlingMiddleware.ErrorResponse))]
+		[SwaggerResponse(statusCode: 400, description: "Validation problem with the request")]
+		[SwaggerResponse(statusCode: 401, description: "The request is not authenticated")]
+		[SwaggerResponse(statusCode: 404, description: "Could not locate item with the provided id")]
+		[SwaggerResponse(statusCode: 403, description: "The requested operation is not permitted based on granted permissions")]
+		[SwaggerResponse(statusCode: 424, description: "An underpinning service failed")]
+		[SwaggerResponse(statusCode: 500, description: "Internal error")]
+		[SwaggerResponse(statusCode: 502, description: "An underpinning service returned a response that does not match the expected model")]
 		[Produces(System.Net.Mime.MediaTypeNames.Application.Json)]
 		public async Task<App.Model.Dataset> Get(
 			[FromRoute]
 			[SwaggerParameter(description: "The id of the item to lookup", Required = true)]
 			Guid id,
 			[ModelBinder(Name = "f")]
-			[SwaggerParameter(description: "The fields to include in the response model", Required = true)]
-			[LookupFieldSetQueryStringOpenApi]
+			[LookupFieldSetQueryStringOpenApi(Required = true)]
 			IFieldSet fieldSet)
 		{
 			this._logger.Debug(new MapLogEntry("get").And("type", nameof(App.Model.Dataset)).And("id", id).And("fields", fieldSet));
@@ -149,21 +147,20 @@ namespace DataGEMS.Gateway.Api.Controllers
 		[ModelStateValidationFilter]
 		[SwaggerOperation(Summary = "Lookup the properties of a dataset, deconstructed from its profile")]
 		[SwaggerResponse(statusCode: 200, description: "The requested properties of the dataset. Only the properties requested through the f parameter are populated", type: typeof(App.Model.DeconstructedDatasetAnalyticalPattern))]
-		[SwaggerResponse(statusCode: 400, description: "Validation problem with the request, e.g. a malformed dataset id", type: typeof(ErrorHandlingMiddleware.ErrorResponse))]
-		[SwaggerResponse(statusCode: 401, description: "The request is not authenticated", type: typeof(ErrorHandlingMiddleware.ErrorResponse))]
-		[SwaggerResponse(statusCode: 403, description: "The caller does not hold the BrowseDataset permission, neither globally nor through a context grant on the dataset", type: typeof(ErrorHandlingMiddleware.ErrorResponse))]
-		[SwaggerResponse(statusCode: 404, description: "Could not locate a dataset with the provided id", type: typeof(ErrorHandlingMiddleware.ErrorResponse))]
-		[SwaggerResponse(statusCode: 424, description: "An underpinning service failed: data-model-management, dg-aai", type: typeof(ErrorHandlingMiddleware.ErrorResponse))]
-		[SwaggerResponse(statusCode: 500, description: "Internal error, including the dataset having no profile yet (it has not been profiled) or an unreadable profile", type: typeof(ErrorHandlingMiddleware.ErrorResponse))]
-		[SwaggerResponse(statusCode: 502, description: "An underpinning service returned a response that does not match the expected model: data-model-management, dg-aai", type: typeof(ErrorHandlingMiddleware.ErrorResponse))]
+		[SwaggerResponse(statusCode: 400, description: "Validation problem with the request, e.g. a malformed dataset id")]
+		[SwaggerResponse(statusCode: 401, description: "The request is not authenticated")]
+		[SwaggerResponse(statusCode: 403, description: "The caller does not hold the BrowseDataset permission, neither globally nor through a context grant on the dataset")]
+		[SwaggerResponse(statusCode: 404, description: "Could not locate a dataset with the provided id")]
+		[SwaggerResponse(statusCode: 424, description: "An underpinning service failed")]
+		[SwaggerResponse(statusCode: 500, description: "Internal error, including the dataset having no profile yet (it has not been profiled) or an unreadable profile")]
+		[SwaggerResponse(statusCode: 502, description: "An underpinning service returned a response that does not match the expected model")]
 		[Produces(System.Net.Mime.MediaTypeNames.Application.Json)]
 		public async Task<App.Model.DeconstructedDatasetAnalyticalPattern> GetProperties(
 			[FromRoute]
 			[SwaggerParameter(description: "The id of the dataset whose properties to lookup", Required = true)]
 			Guid id,
 			[ModelBinder(Name = "f")]
-			[SwaggerParameter(description: "The properties to include in the response model, repeated once per property. Nested properties are qualified with '.' (e.g. recordSets.fields.name). See the operation description for the full list of available properties", Required = true)]
-			[LookupFieldSetQueryStringOpenApi]
+			[LookupFieldSetQueryStringOpenApi(Required = true, Description = "The properties to include in the response model, repeated once per property. Nested properties are qualified with '.' (e.g. recordSets.fields.name). See the operation description for the full list of available properties")]
 			IFieldSet fieldSet)
 		{
 			this._logger.Debug(new MapLogEntry("get").And("type", nameof(App.Model.DeconstructedDatasetAnalyticalPattern)).And("id", id).And("fields", fieldSet));
@@ -193,13 +190,13 @@ namespace DataGEMS.Gateway.Api.Controllers
 		[ServiceFilter(typeof(AppTransactionFilter))]
 		[SwaggerOperation(Summary = "Refine dataset linking")]
 		[SwaggerResponse(statusCode: 200, description: "The refined linking result", type: typeof(string))]
-		[SwaggerResponse(statusCode: 400, description: "Validation problem with the request", type: typeof(ErrorHandlingMiddleware.ErrorResponse))]
-		[SwaggerResponse(statusCode: 401, description: "The request is not authenticated", type: typeof(ErrorHandlingMiddleware.ErrorResponse))]
-		[SwaggerResponse(statusCode: 403, description: "The requested operation is not permitted based on granted permissions", type: typeof(ErrorHandlingMiddleware.ErrorResponse))]
-		[SwaggerResponse(statusCode: 415, description: "The request was sent with a content type other than application/json", type: typeof(ErrorHandlingMiddleware.ErrorResponse))]
-		[SwaggerResponse(statusCode: 424, description: "An underpinning service failed: dataset-linking, dg-aai", type: typeof(ErrorHandlingMiddleware.ErrorResponse))]
-		[SwaggerResponse(statusCode: 500, description: "Internal error", type: typeof(ErrorHandlingMiddleware.ErrorResponse))]
-		[SwaggerResponse(statusCode: 502, description: "An underpinning service returned a response that does not match the expected model: dataset-linking, dg-aai", type: typeof(ErrorHandlingMiddleware.ErrorResponse))]
+		[SwaggerResponse(statusCode: 400, description: "Validation problem with the request")]
+		[SwaggerResponse(statusCode: 401, description: "The request is not authenticated")]
+		[SwaggerResponse(statusCode: 403, description: "The requested operation is not permitted based on granted permissions")]
+		[SwaggerResponse(statusCode: 415, description: "The request was sent with a content type other than application/json")]
+		[SwaggerResponse(statusCode: 424, description: "An underpinning service failed")]
+		[SwaggerResponse(statusCode: 500, description: "Internal error")]
+		[SwaggerResponse(statusCode: 502, description: "An underpinning service returned a response that does not match the expected model")]
 		[Consumes(System.Net.Mime.MediaTypeNames.Application.Json)]
 		[Produces(System.Net.Mime.MediaTypeNames.Application.Json)]
 		public async Task<string> LinkingRefinement(
@@ -218,18 +215,18 @@ namespace DataGEMS.Gateway.Api.Controllers
 		[ModelStateValidationFilter]
 		[SwaggerOperation(Summary = "Get dataset linking status")]
 		[SwaggerResponse(statusCode: 200, description: "The status of the linking job", type: typeof(DatasetLinkingStatus))]
-		[SwaggerResponse(statusCode: 400, description: "Validation problem with the request", type: typeof(ErrorHandlingMiddleware.ErrorResponse))]
-		[SwaggerResponse(statusCode: 401, description: "The request is not authenticated", type: typeof(ErrorHandlingMiddleware.ErrorResponse))]
-		[SwaggerResponse(statusCode: 403, description: "The requested operation is not permitted based on granted permissions", type: typeof(ErrorHandlingMiddleware.ErrorResponse))]
-		[SwaggerResponse(statusCode: 415, description: "The request was sent with a content type other than application/json", type: typeof(ErrorHandlingMiddleware.ErrorResponse))]
-		[SwaggerResponse(statusCode: 424, description: "An underpinning service failed: dataset-linking, dg-aai", type: typeof(ErrorHandlingMiddleware.ErrorResponse))]
-		[SwaggerResponse(statusCode: 500, description: "Internal error", type: typeof(ErrorHandlingMiddleware.ErrorResponse))]
-		[SwaggerResponse(statusCode: 502, description: "An underpinning service returned a response that does not match the expected model: dataset-linking, dg-aai", type: typeof(ErrorHandlingMiddleware.ErrorResponse))]
+		[SwaggerResponse(statusCode: 400, description: "Validation problem with the request")]
+		[SwaggerResponse(statusCode: 401, description: "The request is not authenticated")]
+		[SwaggerResponse(statusCode: 403, description: "The requested operation is not permitted based on granted permissions")]
+		[SwaggerResponse(statusCode: 415, description: "The request was sent with a content type other than application/json")]
+		[SwaggerResponse(statusCode: 424, description: "An underpinning service failed")]
+		[SwaggerResponse(statusCode: 500, description: "Internal error")]
+		[SwaggerResponse(statusCode: 502, description: "An underpinning service returned a response that does not match the expected model")]
 		[Consumes(System.Net.Mime.MediaTypeNames.Application.Json)]
 		[Produces(System.Net.Mime.MediaTypeNames.Application.Json)]
 		public async Task<DatasetLinkingStatus> GetLinkingStatus(
 			[FromBody]
-			[SwaggerParameter(description: "The id of the job", Required = true)]
+			[SwaggerRequestBody(description: "The id of the job", Required = true)]
 			string id)
 		{
 			this._logger.Debug(new MapLogEntry("get").And("type", nameof(App.Model.Dataset)).And("id", id));
@@ -246,18 +243,18 @@ namespace DataGEMS.Gateway.Api.Controllers
 		[ModelStateValidationFilter]
 		[SwaggerOperation(Summary = "Get dataset linking result")]
 		[SwaggerResponse(statusCode: 200, description: "The matching dataset", type: typeof(string))]
-		[SwaggerResponse(statusCode: 400, description: "Validation problem with the request", type: typeof(ErrorHandlingMiddleware.ErrorResponse))]
-		[SwaggerResponse(statusCode: 401, description: "The request is not authenticated", type: typeof(ErrorHandlingMiddleware.ErrorResponse))]
-		[SwaggerResponse(statusCode: 403, description: "The requested operation is not permitted based on granted permissions", type: typeof(ErrorHandlingMiddleware.ErrorResponse))]
-		[SwaggerResponse(statusCode: 415, description: "The request was sent with a content type other than application/json", type: typeof(ErrorHandlingMiddleware.ErrorResponse))]
-		[SwaggerResponse(statusCode: 424, description: "An underpinning service failed: dataset-linking, dg-aai", type: typeof(ErrorHandlingMiddleware.ErrorResponse))]
-		[SwaggerResponse(statusCode: 500, description: "Internal error", type: typeof(ErrorHandlingMiddleware.ErrorResponse))]
-		[SwaggerResponse(statusCode: 502, description: "An underpinning service returned a response that does not match the expected model: dataset-linking, dg-aai", type: typeof(ErrorHandlingMiddleware.ErrorResponse))]
+		[SwaggerResponse(statusCode: 400, description: "Validation problem with the request")]
+		[SwaggerResponse(statusCode: 401, description: "The request is not authenticated")]
+		[SwaggerResponse(statusCode: 403, description: "The requested operation is not permitted based on granted permissions")]
+		[SwaggerResponse(statusCode: 415, description: "The request was sent with a content type other than application/json")]
+		[SwaggerResponse(statusCode: 424, description: "An underpinning service failed")]
+		[SwaggerResponse(statusCode: 500, description: "Internal error")]
+		[SwaggerResponse(statusCode: 502, description: "An underpinning service returned a response that does not match the expected model")]
 		[Consumes(System.Net.Mime.MediaTypeNames.Application.Json)]
 		[Produces(System.Net.Mime.MediaTypeNames.Application.Json)]
 		public async Task<string> GetLinkingResult(
 			[FromBody]
-			[SwaggerParameter(description: "The id of the job", Required = true)]
+			[SwaggerRequestBody(description: "The id of the job", Required = true)]
 			string id)
 		{
 			this._logger.Debug(new MapLogEntry("get").And("type", nameof(App.Model.Dataset)).And("id", id));

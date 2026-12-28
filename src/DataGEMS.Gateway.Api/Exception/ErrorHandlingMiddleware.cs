@@ -323,7 +323,7 @@ namespace DataGEMS.Gateway.Api.Exception
 			[DefaultValue("c565d65c-5c6d-4841-a57d-7b80172f0021")]
 			public String CorrelationId { get; set; }
 			[JsonProperty("causes")]
-			[Description("Only for 424 and 502: the errors reported by the underpinning services, nearest service first and original error last")]
+			[Description("The errors reported by the underpinning services, nearest service first and original error last")]
 			public List<JObject> Causes { get; set; }
 		}
 

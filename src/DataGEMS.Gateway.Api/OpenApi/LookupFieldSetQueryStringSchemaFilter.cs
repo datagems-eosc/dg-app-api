@@ -15,9 +15,12 @@ namespace DataGEMS.Gateway.Api.OpenApi
 				!isLookupSubClass)
 				return;
 
-			if (context.ParameterInfo.GetCustomAttribute<LookupFieldSetQueryStringOpenApiAttribute>() != null)
+			LookupFieldSetQueryStringOpenApiAttribute attribute = context.ParameterInfo.GetCustomAttribute<LookupFieldSetQueryStringOpenApiAttribute>();
+			if (attribute != null)
 			{
 				parameter.Name = "f";
+				parameter.Description = attribute.Description;
+				parameter.Required = attribute.Required;
 				parameter.Example = new OpenApiString("f=id&f=name&f=foo.id&f=foo.br.id");
 			}
 		}
@@ -26,5 +29,7 @@ namespace DataGEMS.Gateway.Api.OpenApi
 	[AttributeUsage(AttributeTargets.Parameter)]
 	public sealed class LookupFieldSetQueryStringOpenApiAttribute : Attribute
 	{
+		public String Description { get; set; } = "The fields to include in the response model";
+		public Boolean Required { get; set; }
 	}
 }

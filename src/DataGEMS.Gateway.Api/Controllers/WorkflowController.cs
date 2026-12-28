@@ -22,7 +22,6 @@ using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.Extensions.Localization;
 using Swashbuckle.AspNetCore.Annotations;
-using DataGEMS.Gateway.Api.Exception;
 
 namespace DataGEMS.Gateway.Api.Controllers
 {
@@ -64,13 +63,13 @@ namespace DataGEMS.Gateway.Api.Controllers
 		[ValidationFilter(typeof(WorkflowDefinitionLookup.QueryValidator), "lookup")]
 		[SwaggerOperation(Summary = "Retrieve the available workflow definitions")]
 		[SwaggerResponse(statusCode: 200, description: "The list of matching workflows along with the count", type: typeof(QueryResult<App.Model.WorkflowDefinition>))]
-		[SwaggerResponse(statusCode: 400, description: "Validation problem with the request", type: typeof(ErrorHandlingMiddleware.ErrorResponse))]
-		[SwaggerResponse(statusCode: 401, description: "The request is not authenticated", type: typeof(ErrorHandlingMiddleware.ErrorResponse))]
-		[SwaggerResponse(statusCode: 403, description: "The requested operation is not permitted based on granted permissions", type: typeof(ErrorHandlingMiddleware.ErrorResponse))]
-		[SwaggerResponse(statusCode: 415, description: "The request was sent with a content type other than application/json", type: typeof(ErrorHandlingMiddleware.ErrorResponse))]
-		[SwaggerResponse(statusCode: 424, description: "An underpinning service failed: dg-data-workflow, dg-aai", type: typeof(ErrorHandlingMiddleware.ErrorResponse))]
-		[SwaggerResponse(statusCode: 500, description: "Internal error", type: typeof(ErrorHandlingMiddleware.ErrorResponse))]
-		[SwaggerResponse(statusCode: 502, description: "An underpinning service returned a response that does not match the expected model: dg-data-workflow, dg-aai", type: typeof(ErrorHandlingMiddleware.ErrorResponse))]
+		[SwaggerResponse(statusCode: 400, description: "Validation problem with the request")]
+		[SwaggerResponse(statusCode: 401, description: "The request is not authenticated")]
+		[SwaggerResponse(statusCode: 403, description: "The requested operation is not permitted based on granted permissions")]
+		[SwaggerResponse(statusCode: 415, description: "The request was sent with a content type other than application/json")]
+		[SwaggerResponse(statusCode: 424, description: "An underpinning service failed")]
+		[SwaggerResponse(statusCode: 500, description: "Internal error")]
+		[SwaggerResponse(statusCode: 502, description: "An underpinning service returned a response that does not match the expected model")]
 		[Consumes(System.Net.Mime.MediaTypeNames.Application.Json)]
 		[Produces(System.Net.Mime.MediaTypeNames.Application.Json)]
 		[HttpPost("definition/query")]
@@ -98,12 +97,12 @@ namespace DataGEMS.Gateway.Api.Controllers
 		[ModelStateValidationFilter]
 		[SwaggerOperation(Summary = "Lookup workflow definition by id")]
 		[SwaggerResponse(statusCode: 200, description: "The matching workflow definition", type: typeof(QueryResult<App.Model.WorkflowDefinition>))]
-		[SwaggerResponse(statusCode: 401, description: "The request is not authenticated", type: typeof(ErrorHandlingMiddleware.ErrorResponse))]
-		[SwaggerResponse(statusCode: 404, description: "Could not locate item with the provided id", type: typeof(ErrorHandlingMiddleware.ErrorResponse))]
-		[SwaggerResponse(statusCode: 403, description: "The requested operation is not permitted based on granted permissions", type: typeof(ErrorHandlingMiddleware.ErrorResponse))]
-		[SwaggerResponse(statusCode: 424, description: "An underpinning service failed: dg-data-workflow, dg-aai", type: typeof(ErrorHandlingMiddleware.ErrorResponse))]
-		[SwaggerResponse(statusCode: 500, description: "Internal error", type: typeof(ErrorHandlingMiddleware.ErrorResponse))]
-		[SwaggerResponse(statusCode: 502, description: "An underpinning service returned a response that does not match the expected model: dg-data-workflow, dg-aai", type: typeof(ErrorHandlingMiddleware.ErrorResponse))]
+		[SwaggerResponse(statusCode: 401, description: "The request is not authenticated")]
+		[SwaggerResponse(statusCode: 404, description: "Could not locate item with the provided id")]
+		[SwaggerResponse(statusCode: 403, description: "The requested operation is not permitted based on granted permissions")]
+		[SwaggerResponse(statusCode: 424, description: "An underpinning service failed")]
+		[SwaggerResponse(statusCode: 500, description: "Internal error")]
+		[SwaggerResponse(statusCode: 502, description: "An underpinning service returned a response that does not match the expected model")]
 		[Produces(System.Net.Mime.MediaTypeNames.Application.Json)]
 		[HttpGet("definition/{id}")]
 		public async Task<App.Model.WorkflowDefinition> GetWorkflowDefinition(
@@ -111,8 +110,7 @@ namespace DataGEMS.Gateway.Api.Controllers
 			[SwaggerParameter(description: "The id of the item to lookup", Required = true)]
 			String id,
 			[ModelBinder(Name = "f")]
-			[SwaggerParameter(description: "The fields to include in the response model", Required = true)]
-			[LookupFieldSetQueryStringOpenApi]
+			[LookupFieldSetQueryStringOpenApi(Required = true)]
 			IFieldSet fieldSet)
 		{
 			this._logger.Debug(new MapLogEntry("get").And("type", nameof(App.Model.WorkflowDefinition)).And("id", id).And("fields", fieldSet));
@@ -134,12 +132,12 @@ namespace DataGEMS.Gateway.Api.Controllers
 		[ModelStateValidationFilter]
 		[SwaggerOperation(Summary = "Lookup workflow exection by id of definition by id")]
 		[SwaggerResponse(statusCode: 200, description: "The matching workflow execution", type: typeof(QueryResult<App.Model.WorkflowExecution>))]
-		[SwaggerResponse(statusCode: 401, description: "The request is not authenticated", type: typeof(ErrorHandlingMiddleware.ErrorResponse))]
-		[SwaggerResponse(statusCode: 404, description: "Could not locate item with the provided id", type: typeof(ErrorHandlingMiddleware.ErrorResponse))]
-		[SwaggerResponse(statusCode: 403, description: "The requested operation is not permitted based on granted permissions", type: typeof(ErrorHandlingMiddleware.ErrorResponse))]
-		[SwaggerResponse(statusCode: 424, description: "An underpinning service failed: dg-data-workflow, dg-aai", type: typeof(ErrorHandlingMiddleware.ErrorResponse))]
-		[SwaggerResponse(statusCode: 500, description: "Internal error", type: typeof(ErrorHandlingMiddleware.ErrorResponse))]
-		[SwaggerResponse(statusCode: 502, description: "An underpinning service returned a response that does not match the expected model: dg-data-workflow, dg-aai", type: typeof(ErrorHandlingMiddleware.ErrorResponse))]
+		[SwaggerResponse(statusCode: 401, description: "The request is not authenticated")]
+		[SwaggerResponse(statusCode: 404, description: "Could not locate item with the provided id")]
+		[SwaggerResponse(statusCode: 403, description: "The requested operation is not permitted based on granted permissions")]
+		[SwaggerResponse(statusCode: 424, description: "An underpinning service failed")]
+		[SwaggerResponse(statusCode: 500, description: "Internal error")]
+		[SwaggerResponse(statusCode: 502, description: "An underpinning service returned a response that does not match the expected model")]
 		[Produces(System.Net.Mime.MediaTypeNames.Application.Json)]
 		[HttpGet("definition/{workflowId}/execution/{executionId}")]
 		public async Task<App.Model.WorkflowExecution> GetWorkflowExecution(
@@ -150,8 +148,7 @@ namespace DataGEMS.Gateway.Api.Controllers
 			[SwaggerParameter(description: "The execution id of the item to lookup", Required = true)]
 			String executionId,
 			[ModelBinder(Name = "f")]
-			[SwaggerParameter(description: "The fields to include in the response model", Required = true)]
-			[LookupFieldSetQueryStringOpenApi]
+			[LookupFieldSetQueryStringOpenApi(Required = true)]
 			IFieldSet fieldSet)
 		{
 			this._logger.Debug(new MapLogEntry("get").And("type", nameof(App.Model.WorkflowDefinition)).And("workflowId", workflowId).And("executionId", executionId).And("fields", fieldSet));
@@ -174,13 +171,13 @@ namespace DataGEMS.Gateway.Api.Controllers
 		[ValidationFilter(typeof(WorkflowExecutionLookup.QueryValidator), "lookup")]
 		[SwaggerOperation(Summary = "Retrieve the available workflow executions")]
 		[SwaggerResponse(statusCode: 200, description: "The list of matching workflow executions along with the count", type: typeof(QueryResult<App.Model.WorkflowExecution>))]
-		[SwaggerResponse(statusCode: 400, description: "Validation problem with the request", type: typeof(ErrorHandlingMiddleware.ErrorResponse))]
-		[SwaggerResponse(statusCode: 401, description: "The request is not authenticated", type: typeof(ErrorHandlingMiddleware.ErrorResponse))]
-		[SwaggerResponse(statusCode: 403, description: "The requested operation is not permitted based on granted permissions", type: typeof(ErrorHandlingMiddleware.ErrorResponse))]
-		[SwaggerResponse(statusCode: 415, description: "The request was sent with a content type other than application/json", type: typeof(ErrorHandlingMiddleware.ErrorResponse))]
-		[SwaggerResponse(statusCode: 424, description: "An underpinning service failed: dg-data-workflow, dg-aai", type: typeof(ErrorHandlingMiddleware.ErrorResponse))]
-		[SwaggerResponse(statusCode: 500, description: "Internal error", type: typeof(ErrorHandlingMiddleware.ErrorResponse))]
-		[SwaggerResponse(statusCode: 502, description: "An underpinning service returned a response that does not match the expected model: dg-data-workflow, dg-aai", type: typeof(ErrorHandlingMiddleware.ErrorResponse))]
+		[SwaggerResponse(statusCode: 400, description: "Validation problem with the request")]
+		[SwaggerResponse(statusCode: 401, description: "The request is not authenticated")]
+		[SwaggerResponse(statusCode: 403, description: "The requested operation is not permitted based on granted permissions")]
+		[SwaggerResponse(statusCode: 415, description: "The request was sent with a content type other than application/json")]
+		[SwaggerResponse(statusCode: 424, description: "An underpinning service failed")]
+		[SwaggerResponse(statusCode: 500, description: "Internal error")]
+		[SwaggerResponse(statusCode: 502, description: "An underpinning service returned a response that does not match the expected model")]
 		[Produces(System.Net.Mime.MediaTypeNames.Application.Json)]
 		[Consumes(System.Net.Mime.MediaTypeNames.Application.Json)]
 		[HttpPost("execution/query")]
@@ -208,12 +205,12 @@ namespace DataGEMS.Gateway.Api.Controllers
 		[ModelStateValidationFilter]
 		[SwaggerOperation(Summary = "Lookup workflow task instance by id")]
 		[SwaggerResponse(statusCode: 200, description: "The matching workflow task instance", type: typeof(QueryResult<App.Model.WorkflowTaskInstance>))]
-		[SwaggerResponse(statusCode: 401, description: "The request is not authenticated", type: typeof(ErrorHandlingMiddleware.ErrorResponse))]
-		[SwaggerResponse(statusCode: 404, description: "Could not locate item with the provided id", type: typeof(ErrorHandlingMiddleware.ErrorResponse))]
-		[SwaggerResponse(statusCode: 403, description: "The requested operation is not permitted based on granted permissions", type: typeof(ErrorHandlingMiddleware.ErrorResponse))]
-		[SwaggerResponse(statusCode: 424, description: "An underpinning service failed: dg-data-workflow, dg-aai", type: typeof(ErrorHandlingMiddleware.ErrorResponse))]
-		[SwaggerResponse(statusCode: 500, description: "Internal error", type: typeof(ErrorHandlingMiddleware.ErrorResponse))]
-		[SwaggerResponse(statusCode: 502, description: "An underpinning service returned a response that does not match the expected model: dg-data-workflow, dg-aai", type: typeof(ErrorHandlingMiddleware.ErrorResponse))]
+		[SwaggerResponse(statusCode: 401, description: "The request is not authenticated")]
+		[SwaggerResponse(statusCode: 404, description: "Could not locate item with the provided id")]
+		[SwaggerResponse(statusCode: 403, description: "The requested operation is not permitted based on granted permissions")]
+		[SwaggerResponse(statusCode: 424, description: "An underpinning service failed")]
+		[SwaggerResponse(statusCode: 500, description: "Internal error")]
+		[SwaggerResponse(statusCode: 502, description: "An underpinning service returned a response that does not match the expected model")]
 		[Produces(System.Net.Mime.MediaTypeNames.Application.Json)]
 		[HttpGet("definition/{workflowId}/execution/{executionId}/task/{taskId}")]
 		public async Task<App.Model.WorkflowTaskInstance> GetWorkflowTaskInstance(
@@ -227,8 +224,7 @@ namespace DataGEMS.Gateway.Api.Controllers
 			[SwaggerParameter(description: "The task id of the item to lookup", Required = true)]
 			String taskId,
 			[ModelBinder(Name = "f")]
-			[SwaggerParameter(description: "The fields to include in the response model", Required = true)]
-			[LookupFieldSetQueryStringOpenApi]
+			[LookupFieldSetQueryStringOpenApi(Required = true)]
 			IFieldSet fieldSet)
 		{
 			this._logger.Debug(new MapLogEntry("get").And("type", nameof(App.Model.WorkflowTaskInstance)).And("workflowId", workflowId).And("executionId", executionId).And("taskId", taskId).And("fields", fieldSet));
@@ -250,12 +246,12 @@ namespace DataGEMS.Gateway.Api.Controllers
 		[ModelStateValidationFilter]
 		[SwaggerOperation(Summary = " The workflow log by taskid, workflowid, executionid and tryNumber")]
 		[SwaggerResponse(statusCode: 200, description: "The matching workflow task log", type: typeof(List<App.Model.WorkflowTaskLog>))]
-		[SwaggerResponse(statusCode: 400, description: "Validation problem with the request", type: typeof(ErrorHandlingMiddleware.ErrorResponse))]
-		[SwaggerResponse(statusCode: 401, description: "The request is not authenticated", type: typeof(ErrorHandlingMiddleware.ErrorResponse))]
-		[SwaggerResponse(statusCode: 403, description: "The requested operation is not permitted based on granted permissions", type: typeof(ErrorHandlingMiddleware.ErrorResponse))]
-		[SwaggerResponse(statusCode: 424, description: "An underpinning service failed: dg-data-workflow, dg-aai", type: typeof(ErrorHandlingMiddleware.ErrorResponse))]
-		[SwaggerResponse(statusCode: 500, description: "Internal error", type: typeof(ErrorHandlingMiddleware.ErrorResponse))]
-		[SwaggerResponse(statusCode: 502, description: "An underpinning service returned a response that does not match the expected model: dg-data-workflow, dg-aai", type: typeof(ErrorHandlingMiddleware.ErrorResponse))]
+		[SwaggerResponse(statusCode: 400, description: "Validation problem with the request")]
+		[SwaggerResponse(statusCode: 401, description: "The request is not authenticated")]
+		[SwaggerResponse(statusCode: 403, description: "The requested operation is not permitted based on granted permissions")]
+		[SwaggerResponse(statusCode: 424, description: "An underpinning service failed")]
+		[SwaggerResponse(statusCode: 500, description: "Internal error")]
+		[SwaggerResponse(statusCode: 502, description: "An underpinning service returned a response that does not match the expected model")]
 		[Produces(System.Net.Mime.MediaTypeNames.Application.Json)]
 		[HttpGet("definition/{workflowId}/execution/{workflowExecutionId}/taskinstance/{workflowTaskId}/logs/{tryNumber}")]
 		public async Task<List<App.Model.WorkflowTaskLog>> GetWorkflowTaskLog(
@@ -272,8 +268,7 @@ namespace DataGEMS.Gateway.Api.Controllers
 			[SwaggerParameter(description: "The execution try number of the item to lookup", Required = true)]
 			int tryNumber,
 			[ModelBinder(Name = "f")]
-			[SwaggerParameter(description: "The fields to include in the response model", Required = true)]
-			[LookupFieldSetQueryStringOpenApi]
+			[LookupFieldSetQueryStringOpenApi(Required = true)]
 			IFieldSet fieldSet)
 		{
 			this._logger.Debug(new MapLogEntry("get").And("type", nameof(App.Model.WorkflowTaskLog)).And("tryNumber", tryNumber).And("taskId", workflowTaskId).And("dagId", workflowId).And("dagRunId", workflowExecutionId).And("fields", fieldSet));
@@ -295,13 +290,13 @@ namespace DataGEMS.Gateway.Api.Controllers
 		[ValidationFilter(typeof(App.Model.TaskInstanceDownstreamExecutionArgs.TaskInstanceDownstreamExecutionArgsValidator), "model")]
 		[SwaggerOperation(Summary = "Clear one or more workflow task instances, forcing them to re-run along with all their downstream tasks.")]
 		[SwaggerResponse(statusCode: 200, description: "The affected workflow task instances", type: typeof(List<App.Model.WorkflowTaskInstance>))]
-		[SwaggerResponse(statusCode: 400, description: "Validation problem with the request", type: typeof(ErrorHandlingMiddleware.ErrorResponse))]
-		[SwaggerResponse(statusCode: 401, description: "The request is not authenticated", type: typeof(ErrorHandlingMiddleware.ErrorResponse))]
-		[SwaggerResponse(statusCode: 403, description: "The requested operation is not permitted based on granted permissions", type: typeof(ErrorHandlingMiddleware.ErrorResponse))]
-		[SwaggerResponse(statusCode: 415, description: "The request was sent with a content type other than application/json", type: typeof(ErrorHandlingMiddleware.ErrorResponse))]
-		[SwaggerResponse(statusCode: 424, description: "An underpinning service failed: dg-data-workflow, dg-aai", type: typeof(ErrorHandlingMiddleware.ErrorResponse))]
-		[SwaggerResponse(statusCode: 500, description: "Internal error", type: typeof(ErrorHandlingMiddleware.ErrorResponse))]
-		[SwaggerResponse(statusCode: 502, description: "An underpinning service returned a response that does not match the expected model: dg-data-workflow, dg-aai", type: typeof(ErrorHandlingMiddleware.ErrorResponse))]
+		[SwaggerResponse(statusCode: 400, description: "Validation problem with the request")]
+		[SwaggerResponse(statusCode: 401, description: "The request is not authenticated")]
+		[SwaggerResponse(statusCode: 403, description: "The requested operation is not permitted based on granted permissions")]
+		[SwaggerResponse(statusCode: 415, description: "The request was sent with a content type other than application/json")]
+		[SwaggerResponse(statusCode: 424, description: "An underpinning service failed")]
+		[SwaggerResponse(statusCode: 500, description: "Internal error")]
+		[SwaggerResponse(statusCode: 502, description: "An underpinning service returned a response that does not match the expected model")]
 		[Consumes(System.Net.Mime.MediaTypeNames.Application.Json)]
 		[Produces(System.Net.Mime.MediaTypeNames.Application.Json)]
 		[HttpPost("rerun")]
@@ -310,8 +305,7 @@ namespace DataGEMS.Gateway.Api.Controllers
 			[SwaggerRequestBody(description: "The task instances that will be rerun along with returned fieldsets", Required = true)]
 			App.Model.TaskInstanceDownstreamExecutionArgs model,
 			[ModelBinder(Name = "f")]
-			[SwaggerParameter(description: "The fields to include in the response model", Required = true)]
-			[LookupFieldSetQueryStringOpenApi]
+			[LookupFieldSetQueryStringOpenApi(Required = true)]
 			IFieldSet fieldSet)
 		{
 			this._logger.Debug(new MapLogEntry("rerun").And("type", nameof(App.Model.TaskInstanceDownstreamExecutionArgs)).And("model", model).And("fields", fieldSet));

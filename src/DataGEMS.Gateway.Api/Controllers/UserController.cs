@@ -22,7 +22,6 @@ using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.Extensions.Localization;
 using Swashbuckle.AspNetCore.Annotations;
-using DataGEMS.Gateway.Api.Exception;
 
 namespace DataGEMS.Gateway.Api.Controllers
 {
@@ -67,13 +66,13 @@ namespace DataGEMS.Gateway.Api.Controllers
 		[ValidationFilter(typeof(UserLookup.QueryValidator), "lookup")]
 		[SwaggerOperation(Summary = "Query users")]
 		[SwaggerResponse(statusCode: 200, description: "The list of matching users along with the count", type: typeof(QueryResult<App.Model.User>))]
-		[SwaggerResponse(statusCode: 400, description: "Validation problem with the request", type: typeof(ErrorHandlingMiddleware.ErrorResponse))]
-		[SwaggerResponse(statusCode: 401, description: "The request is not authenticated", type: typeof(ErrorHandlingMiddleware.ErrorResponse))]
-		[SwaggerResponse(statusCode: 403, description: "The requested operation is not permitted based on granted permissions", type: typeof(ErrorHandlingMiddleware.ErrorResponse))]
-		[SwaggerResponse(statusCode: 415, description: "The request was sent with a content type other than application/json", type: typeof(ErrorHandlingMiddleware.ErrorResponse))]
-		[SwaggerResponse(statusCode: 424, description: "An underpinning service failed: dg-aai", type: typeof(ErrorHandlingMiddleware.ErrorResponse))]
-		[SwaggerResponse(statusCode: 500, description: "Internal error", type: typeof(ErrorHandlingMiddleware.ErrorResponse))]
-		[SwaggerResponse(statusCode: 502, description: "An underpinning service returned a response that does not match the expected model: dg-aai", type: typeof(ErrorHandlingMiddleware.ErrorResponse))]
+		[SwaggerResponse(statusCode: 400, description: "Validation problem with the request")]
+		[SwaggerResponse(statusCode: 401, description: "The request is not authenticated")]
+		[SwaggerResponse(statusCode: 403, description: "The requested operation is not permitted based on granted permissions")]
+		[SwaggerResponse(statusCode: 415, description: "The request was sent with a content type other than application/json")]
+		[SwaggerResponse(statusCode: 424, description: "An underpinning service failed")]
+		[SwaggerResponse(statusCode: 500, description: "Internal error")]
+		[SwaggerResponse(statusCode: 502, description: "An underpinning service returned a response that does not match the expected model")]
 		[Consumes(System.Net.Mime.MediaTypeNames.Application.Json)]
 		[Produces(System.Net.Mime.MediaTypeNames.Application.Json)]
 		public async Task<QueryResult<App.Model.User>> Query(
@@ -101,21 +100,20 @@ namespace DataGEMS.Gateway.Api.Controllers
 		[ModelStateValidationFilter]
 		[SwaggerOperation(Summary = "Lookup user by id")]
 		[SwaggerResponse(statusCode: 200, description: "The matching user", type: typeof(App.Model.User))]
-		[SwaggerResponse(statusCode: 400, description: "Validation problem with the request", type: typeof(ErrorHandlingMiddleware.ErrorResponse))]
-		[SwaggerResponse(statusCode: 401, description: "The request is not authenticated", type: typeof(ErrorHandlingMiddleware.ErrorResponse))]
-		[SwaggerResponse(statusCode: 404, description: "Could not locate item with the provided id", type: typeof(ErrorHandlingMiddleware.ErrorResponse))]
-		[SwaggerResponse(statusCode: 403, description: "The requested operation is not permitted based on granted permissions", type: typeof(ErrorHandlingMiddleware.ErrorResponse))]
-		[SwaggerResponse(statusCode: 424, description: "An underpinning service failed: dg-aai", type: typeof(ErrorHandlingMiddleware.ErrorResponse))]
-		[SwaggerResponse(statusCode: 500, description: "Internal error", type: typeof(ErrorHandlingMiddleware.ErrorResponse))]
-		[SwaggerResponse(statusCode: 502, description: "An underpinning service returned a response that does not match the expected model: dg-aai", type: typeof(ErrorHandlingMiddleware.ErrorResponse))]
+		[SwaggerResponse(statusCode: 400, description: "Validation problem with the request")]
+		[SwaggerResponse(statusCode: 401, description: "The request is not authenticated")]
+		[SwaggerResponse(statusCode: 404, description: "Could not locate item with the provided id")]
+		[SwaggerResponse(statusCode: 403, description: "The requested operation is not permitted based on granted permissions")]
+		[SwaggerResponse(statusCode: 424, description: "An underpinning service failed")]
+		[SwaggerResponse(statusCode: 500, description: "Internal error")]
+		[SwaggerResponse(statusCode: 502, description: "An underpinning service returned a response that does not match the expected model")]
 		[Produces(System.Net.Mime.MediaTypeNames.Application.Json)]
 		public async Task<App.Model.User> Get(
 			[FromRoute]
 			[SwaggerParameter(description: "The id of the item to lookup", Required = true)]
 			Guid id,
 			[ModelBinder(Name = "f")]
-			[SwaggerParameter(description: "The fields to include in the response model", Required = true)]
-			[LookupFieldSetQueryStringOpenApi]
+			[LookupFieldSetQueryStringOpenApi(Required = true)]
 			IFieldSet fieldSet)
 		{
 			this._logger.Debug(new MapLogEntry("get").And("type", nameof(App.Model.User)).And("id", id).And("fields", fieldSet));
@@ -139,13 +137,13 @@ namespace DataGEMS.Gateway.Api.Controllers
 		[ValidationFilter(typeof(UserGroupLookup.QueryValidator), "lookup")]
 		[SwaggerOperation(Summary = "Query user groups")]
 		[SwaggerResponse(statusCode: 200, description: "The list of matching user groups along with the count", type: typeof(QueryResult<App.Model.UserGroup>))]
-		[SwaggerResponse(statusCode: 400, description: "Validation problem with the request", type: typeof(ErrorHandlingMiddleware.ErrorResponse))]
-		[SwaggerResponse(statusCode: 401, description: "The request is not authenticated", type: typeof(ErrorHandlingMiddleware.ErrorResponse))]
-		[SwaggerResponse(statusCode: 403, description: "The requested operation is not permitted based on granted permissions", type: typeof(ErrorHandlingMiddleware.ErrorResponse))]
-		[SwaggerResponse(statusCode: 415, description: "The request was sent with a content type other than application/json", type: typeof(ErrorHandlingMiddleware.ErrorResponse))]
-		[SwaggerResponse(statusCode: 424, description: "An underpinning service failed: dg-aai", type: typeof(ErrorHandlingMiddleware.ErrorResponse))]
-		[SwaggerResponse(statusCode: 500, description: "Internal error", type: typeof(ErrorHandlingMiddleware.ErrorResponse))]
-		[SwaggerResponse(statusCode: 502, description: "An underpinning service returned a response that does not match the expected model: dg-aai", type: typeof(ErrorHandlingMiddleware.ErrorResponse))]
+		[SwaggerResponse(statusCode: 400, description: "Validation problem with the request")]
+		[SwaggerResponse(statusCode: 401, description: "The request is not authenticated")]
+		[SwaggerResponse(statusCode: 403, description: "The requested operation is not permitted based on granted permissions")]
+		[SwaggerResponse(statusCode: 415, description: "The request was sent with a content type other than application/json")]
+		[SwaggerResponse(statusCode: 424, description: "An underpinning service failed")]
+		[SwaggerResponse(statusCode: 500, description: "Internal error")]
+		[SwaggerResponse(statusCode: 502, description: "An underpinning service returned a response that does not match the expected model")]
 		[Consumes(System.Net.Mime.MediaTypeNames.Application.Json)]
 		[Produces(System.Net.Mime.MediaTypeNames.Application.Json)]
 		public async Task<QueryResult<App.Model.UserGroup>> Query(
@@ -172,17 +170,16 @@ namespace DataGEMS.Gateway.Api.Controllers
 		[ModelStateValidationFilter]
 		[SwaggerOperation(Summary = "Retrieve the profile of the logged in user")]
 		[SwaggerResponse(statusCode: 200, description: "The profile of the logged in user. orcid.name is never returned here; it is only returned by the ORCID summary endpoint", type: typeof(App.Model.UserProfile))]
-		[SwaggerResponse(statusCode: 401, description: "The request is not authenticated", type: typeof(ErrorHandlingMiddleware.ErrorResponse))]
-		[SwaggerResponse(statusCode: 403, description: "The requested operation is not permitted based on granted permissions", type: typeof(ErrorHandlingMiddleware.ErrorResponse))]
-		[SwaggerResponse(statusCode: 404, description: "No fields were requested", type: typeof(ErrorHandlingMiddleware.ErrorResponse))]
-		[SwaggerResponse(statusCode: 424, description: "An underpinning service failed: user-profiler, dg-aai", type: typeof(ErrorHandlingMiddleware.ErrorResponse))]
-		[SwaggerResponse(statusCode: 500, description: "Internal error", type: typeof(ErrorHandlingMiddleware.ErrorResponse))]
-		[SwaggerResponse(statusCode: 502, description: "An underpinning service returned a response that does not match the expected model: user-profiler, dg-aai", type: typeof(ErrorHandlingMiddleware.ErrorResponse))]
+		[SwaggerResponse(statusCode: 401, description: "The request is not authenticated")]
+		[SwaggerResponse(statusCode: 403, description: "The requested operation is not permitted based on granted permissions")]
+		[SwaggerResponse(statusCode: 404, description: "No fields were requested")]
+		[SwaggerResponse(statusCode: 424, description: "An underpinning service failed")]
+		[SwaggerResponse(statusCode: 500, description: "Internal error")]
+		[SwaggerResponse(statusCode: 502, description: "An underpinning service returned a response that does not match the expected model")]
 		[Produces(System.Net.Mime.MediaTypeNames.Application.Json)]
 		public async Task<App.Model.UserProfile> ProfileMe(
 			[ModelBinder(Name = "f")]
-			[SwaggerParameter(description: "The fields to include in the response model", Required = true)]
-			[LookupFieldSetQueryStringOpenApi]
+			[LookupFieldSetQueryStringOpenApi(Required = true)]
 			IFieldSet fieldSet)
 		{
 			this._logger.Debug(new MapLogEntry("get").And("type", nameof(App.Model.UserProfile)).And("subject", "me").And("fields", fieldSet));
@@ -207,17 +204,16 @@ namespace DataGEMS.Gateway.Api.Controllers
 		[ModelStateValidationFilter]
 		[SwaggerOperation(Summary = "Retrieve the keywords of the logged in user's profile")]
 		[SwaggerResponse(statusCode: 200, description: "The keywords of the logged in user's profile. status is ok when keywords are available; otherwise it says why there are none: pending, no_queries, no_keywords, error or no_profile", type: typeof(App.Model.UserProfileKeywords))]
-		[SwaggerResponse(statusCode: 401, description: "The request is not authenticated", type: typeof(ErrorHandlingMiddleware.ErrorResponse))]
-		[SwaggerResponse(statusCode: 403, description: "The requested operation is not permitted based on granted permissions", type: typeof(ErrorHandlingMiddleware.ErrorResponse))]
-		[SwaggerResponse(statusCode: 404, description: "No fields were requested", type: typeof(ErrorHandlingMiddleware.ErrorResponse))]
-		[SwaggerResponse(statusCode: 424, description: "An underpinning service failed: user-profiler, dg-aai", type: typeof(ErrorHandlingMiddleware.ErrorResponse))]
-		[SwaggerResponse(statusCode: 500, description: "Internal error", type: typeof(ErrorHandlingMiddleware.ErrorResponse))]
-		[SwaggerResponse(statusCode: 502, description: "An underpinning service returned a response that does not match the expected model: user-profiler, dg-aai", type: typeof(ErrorHandlingMiddleware.ErrorResponse))]
+		[SwaggerResponse(statusCode: 401, description: "The request is not authenticated")]
+		[SwaggerResponse(statusCode: 403, description: "The requested operation is not permitted based on granted permissions")]
+		[SwaggerResponse(statusCode: 404, description: "No fields were requested")]
+		[SwaggerResponse(statusCode: 424, description: "An underpinning service failed")]
+		[SwaggerResponse(statusCode: 500, description: "Internal error")]
+		[SwaggerResponse(statusCode: 502, description: "An underpinning service returned a response that does not match the expected model")]
 		[Produces(System.Net.Mime.MediaTypeNames.Application.Json)]
 		public async Task<App.Model.UserProfileKeywords> ProfileKeywordsMe(
 			[ModelBinder(Name = "f")]
-			[SwaggerParameter(description: "The fields to include in the response model", Required = true)]
-			[LookupFieldSetQueryStringOpenApi]
+			[LookupFieldSetQueryStringOpenApi(Required = true)]
 			IFieldSet fieldSet)
 		{
 			this._logger.Debug(new MapLogEntry("get").And("type", nameof(App.Model.UserProfileKeywords)).And("subject", "me").And("fields", fieldSet));
@@ -243,13 +239,13 @@ namespace DataGEMS.Gateway.Api.Controllers
 		[ValidationFilter(typeof(App.Model.UserProfilePersist.PersistValidator), "model")]
 		[SwaggerOperation(Summary = "Update the profile of the logged in user")]
 		[SwaggerResponse(statusCode: 200, description: "The updated profile of the logged in user. orcid.name is never returned here; it is only returned by the ORCID summary endpoint", type: typeof(App.Model.UserProfile))]
-		[SwaggerResponse(statusCode: 400, description: "Validation problem with the request", type: typeof(ErrorHandlingMiddleware.ErrorResponse))]
-		[SwaggerResponse(statusCode: 401, description: "The request is not authenticated", type: typeof(ErrorHandlingMiddleware.ErrorResponse))]
-		[SwaggerResponse(statusCode: 403, description: "The requested operation is not permitted based on granted permissions", type: typeof(ErrorHandlingMiddleware.ErrorResponse))]
-		[SwaggerResponse(statusCode: 415, description: "The request was sent with a content type other than application/json", type: typeof(ErrorHandlingMiddleware.ErrorResponse))]
-		[SwaggerResponse(statusCode: 424, description: "An underpinning service failed: user-profiler, dg-aai", type: typeof(ErrorHandlingMiddleware.ErrorResponse))]
-		[SwaggerResponse(statusCode: 500, description: "Internal error", type: typeof(ErrorHandlingMiddleware.ErrorResponse))]
-		[SwaggerResponse(statusCode: 502, description: "An underpinning service returned a response that does not match the expected model: user-profiler, dg-aai", type: typeof(ErrorHandlingMiddleware.ErrorResponse))]
+		[SwaggerResponse(statusCode: 400, description: "Validation problem with the request")]
+		[SwaggerResponse(statusCode: 401, description: "The request is not authenticated")]
+		[SwaggerResponse(statusCode: 403, description: "The requested operation is not permitted based on granted permissions")]
+		[SwaggerResponse(statusCode: 415, description: "The request was sent with a content type other than application/json")]
+		[SwaggerResponse(statusCode: 424, description: "An underpinning service failed")]
+		[SwaggerResponse(statusCode: 500, description: "Internal error")]
+		[SwaggerResponse(statusCode: 502, description: "An underpinning service returned a response that does not match the expected model")]
 		[Consumes(System.Net.Mime.MediaTypeNames.Application.Json)]
 		[Produces(System.Net.Mime.MediaTypeNames.Application.Json)]
 		public async Task<App.Model.UserProfile> PersistProfileMe(
@@ -257,7 +253,6 @@ namespace DataGEMS.Gateway.Api.Controllers
 			[SwaggerRequestBody(description: "The model to persist. All fields must be sent every time. Affiliation is required and cannot be empty. A missing or null dateOfBirth or location clears the stored value. If location is set, both city and country are required.", Required = true)]
 			App.Model.UserProfilePersist model,
 			[ModelBinder(Name = "f")]
-			[SwaggerParameter(description: "The fields to include in the response model", Required = true)]
 			[LookupFieldSetQueryStringOpenApi]
 			IFieldSet fieldSet)
 		{
@@ -282,13 +277,13 @@ namespace DataGEMS.Gateway.Api.Controllers
 		[ValidationFilter(typeof(App.Model.UserProfileOrcidPersist.PersistValidator), "model")]
 		[SwaggerOperation(Summary = "Link an ORCID iD to the profile of the logged in user")]
 		[SwaggerResponse(statusCode: 200, description: "The updated profile of the logged in user. orcid.name is never returned here; it is only returned by the ORCID summary endpoint", type: typeof(App.Model.UserProfile))]
-		[SwaggerResponse(statusCode: 400, description: "Validation problem with the request", type: typeof(ErrorHandlingMiddleware.ErrorResponse))]
-		[SwaggerResponse(statusCode: 401, description: "The request is not authenticated", type: typeof(ErrorHandlingMiddleware.ErrorResponse))]
-		[SwaggerResponse(statusCode: 403, description: "The requested operation is not permitted based on granted permissions", type: typeof(ErrorHandlingMiddleware.ErrorResponse))]
-		[SwaggerResponse(statusCode: 415, description: "The request was sent with a content type other than application/json", type: typeof(ErrorHandlingMiddleware.ErrorResponse))]
-		[SwaggerResponse(statusCode: 424, description: "An underpinning service failed: user-profiler, dg-aai", type: typeof(ErrorHandlingMiddleware.ErrorResponse))]
-		[SwaggerResponse(statusCode: 500, description: "Internal error", type: typeof(ErrorHandlingMiddleware.ErrorResponse))]
-		[SwaggerResponse(statusCode: 502, description: "An underpinning service returned a response that does not match the expected model: user-profiler, dg-aai", type: typeof(ErrorHandlingMiddleware.ErrorResponse))]
+		[SwaggerResponse(statusCode: 400, description: "Validation problem with the request")]
+		[SwaggerResponse(statusCode: 401, description: "The request is not authenticated")]
+		[SwaggerResponse(statusCode: 403, description: "The requested operation is not permitted based on granted permissions")]
+		[SwaggerResponse(statusCode: 415, description: "The request was sent with a content type other than application/json")]
+		[SwaggerResponse(statusCode: 424, description: "An underpinning service failed")]
+		[SwaggerResponse(statusCode: 500, description: "Internal error")]
+		[SwaggerResponse(statusCode: 502, description: "An underpinning service returned a response that does not match the expected model")]
 		[Consumes(System.Net.Mime.MediaTypeNames.Application.Json)]
 		[Produces(System.Net.Mime.MediaTypeNames.Application.Json)]
 		public async Task<App.Model.UserProfile> LinkOrcidMe(
@@ -296,7 +291,6 @@ namespace DataGEMS.Gateway.Api.Controllers
 			[SwaggerRequestBody(description: "The ORCID iD to link. The id is required.", Required = true)]
 			App.Model.UserProfileOrcidPersist model,
 			[ModelBinder(Name = "f")]
-			[SwaggerParameter(description: "The fields to include in the response model", Required = true)]
 			[LookupFieldSetQueryStringOpenApi]
 			IFieldSet fieldSet)
 		{
@@ -320,10 +314,10 @@ namespace DataGEMS.Gateway.Api.Controllers
 		[ModelStateValidationFilter]
 		[SwaggerOperation(Summary = "Unlink the ORCID iD from the profile of the logged in user")]
 		[SwaggerResponse(statusCode: 200, description: "The ORCID iD was unlinked")]
-		[SwaggerResponse(statusCode: 401, description: "The request is not authenticated", type: typeof(ErrorHandlingMiddleware.ErrorResponse))]
-		[SwaggerResponse(statusCode: 424, description: "An underpinning service failed: user-profiler, dg-aai", type: typeof(ErrorHandlingMiddleware.ErrorResponse))]
-		[SwaggerResponse(statusCode: 500, description: "Internal error", type: typeof(ErrorHandlingMiddleware.ErrorResponse))]
-		[SwaggerResponse(statusCode: 502, description: "An underpinning service returned a response that does not match the expected model: user-profiler, dg-aai", type: typeof(ErrorHandlingMiddleware.ErrorResponse))]
+		[SwaggerResponse(statusCode: 401, description: "The request is not authenticated")]
+		[SwaggerResponse(statusCode: 424, description: "An underpinning service failed")]
+		[SwaggerResponse(statusCode: 500, description: "Internal error")]
+		[SwaggerResponse(statusCode: 502, description: "An underpinning service returned a response that does not match the expected model")]
 		public async Task UnlinkOrcidMe()
 		{
 			this._logger.Debug(new MapLogEntry("delete").And("type", nameof(App.Model.Orcid)).And("subject", "me"));
@@ -341,20 +335,19 @@ namespace DataGEMS.Gateway.Api.Controllers
 		[ModelStateValidationFilter]
 		[SwaggerOperation(Summary = "Retrieve the summary of an ORCID record")]
 		[SwaggerResponse(statusCode: 200, description: "The ORCID record summary", type: typeof(App.Model.Orcid))]
-		[SwaggerResponse(statusCode: 401, description: "The request is not authenticated", type: typeof(ErrorHandlingMiddleware.ErrorResponse))]
-		[SwaggerResponse(statusCode: 403, description: "The requested operation is not permitted based on granted permissions", type: typeof(ErrorHandlingMiddleware.ErrorResponse))]
-		[SwaggerResponse(statusCode: 404, description: "No fields were requested", type: typeof(ErrorHandlingMiddleware.ErrorResponse))]
-		[SwaggerResponse(statusCode: 424, description: "An underpinning service failed: user-profiler, dg-aai", type: typeof(ErrorHandlingMiddleware.ErrorResponse))]
-		[SwaggerResponse(statusCode: 500, description: "Internal error", type: typeof(ErrorHandlingMiddleware.ErrorResponse))]
-		[SwaggerResponse(statusCode: 502, description: "An underpinning service returned a response that does not match the expected model: user-profiler, dg-aai", type: typeof(ErrorHandlingMiddleware.ErrorResponse))]
+		[SwaggerResponse(statusCode: 401, description: "The request is not authenticated")]
+		[SwaggerResponse(statusCode: 403, description: "The requested operation is not permitted based on granted permissions")]
+		[SwaggerResponse(statusCode: 404, description: "No fields were requested")]
+		[SwaggerResponse(statusCode: 424, description: "An underpinning service failed")]
+		[SwaggerResponse(statusCode: 500, description: "Internal error")]
+		[SwaggerResponse(statusCode: 502, description: "An underpinning service returned a response that does not match the expected model")]
 		[Produces(System.Net.Mime.MediaTypeNames.Application.Json)]
 		public async Task<App.Model.Orcid> GetOrcidSummary(
 			[FromRoute]
 			[SwaggerParameter(description: "The ORCID iD to look up", Required = true)]
 			String id,
 			[ModelBinder(Name = "f")]
-			[SwaggerParameter(description: "The fields to include in the response model", Required = true)]
-			[LookupFieldSetQueryStringOpenApi]
+			[LookupFieldSetQueryStringOpenApi(Required = true)]
 			IFieldSet fieldSet)
 		{
 			this._logger.Debug(new MapLogEntry("get").And("type", nameof(App.Model.Orcid)).And("id", id).And("fields", fieldSet));
