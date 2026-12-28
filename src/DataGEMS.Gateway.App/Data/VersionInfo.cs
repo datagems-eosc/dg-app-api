@@ -14,7 +14,6 @@ namespace DataGEMS.Gateway.App.Data
 {
 	public class VersionInfo
 	{
-		[Key]
 		[Required]
 		[MaxLength(20)]
 		public String Key { get; set; }
@@ -39,6 +38,7 @@ namespace DataGEMS.Gateway.App.Data
 		public override void Configure(EntityTypeBuilder<VersionInfo> builder)
 		{
 			builder.ToTable("version_info");
+			builder.HasKey(x => new { x.Key, x.Version });
 			builder.Property(x => x.Key).HasColumnName("key");
 			builder.Property(x => x.Version).HasColumnName("version");
 			builder.Property(x => x.ReleasedAt).HasColumnName("released_at");
