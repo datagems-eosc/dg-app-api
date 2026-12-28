@@ -138,7 +138,7 @@ namespace DataGEMS.Gateway.App.Model.Builder
 				.Select(x => x.DatasetId)
 				.ToHashSet();
 
-			DatasetHttpQuery.QueryResult queryResult = await this._queryFactory.Query<DatasetHttpQuery>().State(Common.Enum.DatasetState.Ready).Ids(datas.Select(x => x.Id)).CollectAsync();
+			DatasetHttpQuery.QueryResult queryResult = await this._queryFactory.Query<DatasetHttpQuery>().State(Common.Enum.DatasetState.Ready).Ids(datas.Select(x => x.Id)).CollectAsync(new FieldSet(nameof(Model.Dataset.Id)));
 			HashSet<Guid> inDmm = queryResult.Items?.Select(x => x.Id).ToHashSet();
 
 			Dictionary<Guid, Model.Dataset.FeatureStatus> result = [];

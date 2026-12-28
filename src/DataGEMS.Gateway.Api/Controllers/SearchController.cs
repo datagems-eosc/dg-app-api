@@ -488,7 +488,7 @@ namespace DataGEMS.Gateway.Api.Controllers
 			List<Guid> response = await this._taskOrchestratorService.DatasetRecommendationAsync(datasetId, finalN);
 
 			DatasetHttpQuery query = this._queryFactory.Query<DatasetHttpQuery>().Ids(response ?? []);
-			DatasetHttpQuery.QueryResult results = await query.CollectAsync();
+			DatasetHttpQuery.QueryResult results = await query.CollectAsync(censoredFields);
 
 			Dictionary<Guid, int> rankIndex = (response ?? []).Select((id, index) => new { id, index }).GroupBy(x => x.id).ToDictionary(x => x.Key, x => x.First().index);
 			List<App.Service.DataManagement.Model.Dataset> orderedItems = (results.Items ?? []).OrderBy(x => rankIndex.TryGetValue(x.Id, out int index) ? index : int.MaxValue).ToList();

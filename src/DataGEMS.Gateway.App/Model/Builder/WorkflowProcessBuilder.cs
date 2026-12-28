@@ -108,7 +108,7 @@ namespace DataGEMS.Gateway.App.Model.Builder
 			else
 			{
 				IFieldSet clone = new FieldSet(fields.Fields).Ensure(nameof(Dataset.Id));
-				List<Service.DataManagement.Model.Dataset> datasets = (await this._queryFactory.Query<DatasetHttpQuery>().Ids(datas.Where(x => x.DatasetId.HasValue).Select(x => x.DatasetId.Value).Distinct()).CollectAsync()).Items;
+				List<Service.DataManagement.Model.Dataset> datasets = (await this._queryFactory.Query<DatasetHttpQuery>().Ids(datas.Where(x => x.DatasetId.HasValue).Select(x => x.DatasetId.Value).Distinct()).CollectAsync(clone)).Items;
 				itemMap = await this._builderFactory.Builder<DatasetBuilder>().Authorize(this._authorize).AsForeignKey(datasets, clone, x => x.Id.Value);
 			}
 			if (!fields.HasField(nameof(Dataset.Id))) itemMap.Values.Where(x => x != null).ToList().ForEach(x => x.Id = null);

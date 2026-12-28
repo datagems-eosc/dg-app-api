@@ -101,8 +101,7 @@ namespace DataGEMS.Gateway.App.Model.Builder
 			List<Guid> datasetIds = (datas ?? []).Select(x => x.DatasetId).Distinct().ToList();
 			if (datasetIds.Count == 0) return [];
 
-			IFieldSet projection = datasetFields.HasOtherField(this.AsIndexer(nameof(Dataset.Id))) ? null : new FieldSet(nameof(Dataset.Id));
-			return (await this._queryFactory.Query<DatasetHttpQuery>().Ids(datasetIds).CollectAsync(projection))?.Items ?? [];
+			return (await this._queryFactory.Query<DatasetHttpQuery>().Ids(datasetIds).CollectAsync(datasetFields))?.Items ?? [];
 		}
 
 		private async Task<Dictionary<Guid, Dataset>> CollectDatasets(IFieldSet fields, List<Service.DataManagement.Model.Dataset> models)

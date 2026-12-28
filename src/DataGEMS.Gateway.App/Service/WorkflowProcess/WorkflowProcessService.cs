@@ -491,12 +491,13 @@ namespace DataGEMS.Gateway.App.Service.WorkflowProcess
 
 		private async Task<App.Model.Dataset> LoadDatasetMetadata(Guid datasetId)
 		{
-			List<DataManagement.Model.Dataset> datas = (await this._queryFactory.Query<DatasetHttpQuery>().Ids(datasetId).CollectAsync())?.Items ?? [];
+			IFieldSet fields = new FieldSet(
+				nameof(App.Model.Dataset.Id),
+				nameof(App.Model.Dataset.Status));
+			List<DataManagement.Model.Dataset> datas = (await this._queryFactory.Query<DatasetHttpQuery>().Ids(datasetId).CollectAsync(fields))?.Items ?? [];
 			if (datas.Count == 0) throw new DGNotFoundException(this._localizer["general_notFound", datasetId, nameof(App.Model.Dataset)]);
 			if (datas.Count > 1) throw new DGFoundManyException(this._localizer["general_nonUnique", datasetId, nameof(App.Model.Dataset)]);
-			return await this._builderFactory.Builder<App.Model.Builder.DatasetBuilder>().Build(new FieldSet(
-				nameof(App.Model.Dataset.Id),
-				nameof(App.Model.Dataset.Status)), datas.First());
+			return await this._builderFactory.Builder<App.Model.Builder.DatasetBuilder>().Build(fields, datas.First());
 		}
 
 		private async Task TriggerMetadataUpdateStep(
@@ -673,10 +674,7 @@ namespace DataGEMS.Gateway.App.Service.WorkflowProcess
 
 			await this._authorizationService.AuthorizeForce(Permission.CanExecuteDatasetProfiling);
 
-			List<DataManagement.Model.Dataset> datas = (await this._queryFactory.Query<DatasetHttpQuery>().Ids(profilingModel.DatasetId).CollectAsync())?.Items ?? [];
-			if (datas == null || datas.Count == 0) throw new DGNotFoundException(this._localizer["general_notFound", profilingModel.DatasetId, nameof(App.Model.Dataset)]);
-			if (datas.Count > 1) throw new DGFoundManyException(this._localizer["general_nonUnique", profilingModel.DatasetId, nameof(App.Model.Dataset)]);
-			App.Model.Dataset model = await this._builderFactory.Builder<App.Model.Builder.DatasetBuilder>().Build(new FieldSet(
+			IFieldSet fields = new FieldSet(
 				nameof(App.Model.Dataset.Id),
 				nameof(App.Model.Dataset.Name),
 				nameof(App.Model.Dataset.Description),
@@ -692,7 +690,11 @@ namespace DataGEMS.Gateway.App.Service.WorkflowProcess
 				nameof(App.Model.Dataset.License),
 				nameof(App.Model.Dataset.ArchivedAt),
 				nameof(App.Model.Dataset.Status),
-				nameof(App.Model.Dataset.UploadedBy)), datas.First());
+				nameof(App.Model.Dataset.UploadedBy));
+			List<DataManagement.Model.Dataset> datas = (await this._queryFactory.Query<DatasetHttpQuery>().Ids(profilingModel.DatasetId).CollectAsync(fields))?.Items ?? [];
+			if (datas == null || datas.Count == 0) throw new DGNotFoundException(this._localizer["general_notFound", profilingModel.DatasetId, nameof(App.Model.Dataset)]);
+			if (datas.Count > 1) throw new DGFoundManyException(this._localizer["general_nonUnique", profilingModel.DatasetId, nameof(App.Model.Dataset)]);
+			App.Model.Dataset model = await this._builderFactory.Builder<App.Model.Builder.DatasetBuilder>().Build(fields, datas.First());
 
 			List<Airflow.Model.AirflowDag> definitions = await this._queryFactory.Query<WorkflowDefinitionHttpQuery>()
 				.Kinds(Common.WorkflowDefinitionKind.DatasetProfiling)

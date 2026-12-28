@@ -218,24 +218,30 @@ namespace DataGEMS.Gateway.App.Query
 
 		private QueryString BuildProjection(QueryString qs, IFieldSet projection)
 		{
-			if (projection == null || projection.IsEmpty()) return qs;
+			projection = projection ?? new FieldSet();
+			if (projection.HasField(nameof(Model.Dataset.ProfileRaw))) return qs;
 
 			List<String> fields = new List<string>();
-			if (projection.HasField(nameof(Model.Dataset.Headline))) fields.Add("dg:headline");
-			if (projection.HasField(nameof(Model.Dataset.FieldOfScience))) fields.Add("dg:fieldOfScience");
+			if (projection.HasField(nameof(Model.Dataset.Headline))) fields.Add("headline");
+			if (projection.HasField(nameof(Model.Dataset.FieldOfScience))) fields.Add("fieldOfScience");
 			if (projection.HasField(nameof(Model.Dataset.Name))) fields.Add("name");
 			if (projection.HasField(nameof(Model.Dataset.Url))) fields.Add("url");
 			if (projection.HasField(nameof(Model.Dataset.DatePublished))) fields.Add("datePublished");
 			if (projection.HasField(nameof(Model.Dataset.License))) fields.Add("license");
-			if (projection.HasField(nameof(Model.Dataset.Keywords))) fields.Add("dg:keywords");
+			if (projection.HasField(nameof(Model.Dataset.Keywords))) fields.Add("keywords");
 			if (projection.HasField(nameof(Model.Dataset.Description))) fields.Add("description");
 			if (projection.HasField(nameof(Model.Dataset.Language))) fields.Add("inLanguage");
-			if (projection.HasField(nameof(Model.Dataset.ArchivedAt))) fields.Add("sc:archivedAt");
+			if (projection.HasField(nameof(Model.Dataset.ArchivedAt))) fields.Add("archivedAt");
 			if (projection.HasField(nameof(Model.Dataset.CiteAs))) fields.Add("citeAs");
 			if (projection.HasField(nameof(Model.Dataset.Country))) fields.Add("country");
-			if (projection.HasField(nameof(Model.Dataset.Doi))) fields.Add("dg:doi");
-			if (projection.HasField(nameof(Model.Dataset.Status))) fields.Add("dg:status");
+			if (projection.HasField(nameof(Model.Dataset.Doi))) fields.Add("doi");
+			if (projection.HasField(nameof(Model.Dataset.Status))) fields.Add("status");
 			if (projection.HasField(nameof(Model.Dataset.UploadedBy))) fields.Add("uploadedBy");
+			if (projection.HasField(nameof(Model.Dataset.Size))) fields.Add("size");
+			if (projection.HasField(nameof(Model.Dataset.EncodingFormat))) fields.Add("encodingFormat");
+
+			//GOTCHA: DMM returns every property when none is requested, so ask for the smallest one; the builder only keeps the fields in f=
+			if (fields.Count == 0) fields.Add("name");
 
 			fields.ForEach(x => qs = qs.Add("properties", x));
 

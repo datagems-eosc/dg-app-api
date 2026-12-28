@@ -124,7 +124,7 @@ namespace DataGEMS.Gateway.App.Service.DatasetPackaging
 				throw new DGIncompatibleResponseException(this._errors.IncompatibleResponse.Code, this._errors.IncompatibleResponse.Message, UnderpinningServiceType.DatasetPackaging, this._logCorrelationScope.CorrelationId, ex);
 			}
 			HashSet<Guid> datasetIds = rawResponse.Packages.SelectMany(x => x.DatasetIds).ToHashSet();
-			List<Service.DataManagement.Model.Dataset> datasets = (await this._queryFactory.Query<DatasetHttpQuery>().Ids(datasetIds).CollectAsync())?.Items ?? [];
+			List<Service.DataManagement.Model.Dataset> datasets = (await this._queryFactory.Query<DatasetHttpQuery>().Ids(datasetIds).CollectAsync(fields))?.Items ?? [];
 			List<App.Model.Dataset> models = await this._builderFactory.Builder<App.Model.Builder.DatasetBuilder>().Build(fields, datasets);
 			return new PackageRecommendation
 			{

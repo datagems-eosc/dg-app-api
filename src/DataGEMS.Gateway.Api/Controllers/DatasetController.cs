@@ -6,6 +6,7 @@ using Cite.Tools.Json;
 using Cite.Tools.Logging;
 using Cite.Tools.Logging.Extensions;
 using Cite.WebTools.Validation;
+using DataGEMS.Gateway.Api.Exception;
 using DataGEMS.Gateway.Api.Model;
 using DataGEMS.Gateway.Api.Model.Lookup;
 using DataGEMS.Gateway.Api.OpenApi;
@@ -17,10 +18,8 @@ using DataGEMS.Gateway.App.Censor;
 using DataGEMS.Gateway.App.Common;
 using DataGEMS.Gateway.App.ErrorCode;
 using DataGEMS.Gateway.App.Exception;
-using DataGEMS.Gateway.App.Model;
 using DataGEMS.Gateway.App.Model.Builder;
 using DataGEMS.Gateway.App.Query;
-using DataGEMS.Gateway.App.Service.DataManagement;
 using DataGEMS.Gateway.App.Service.DatasetLinking;
 using DataGEMS.Gateway.App.Service.TaskOrchestrator;
 using DataGEMS.Gateway.App.Service.WorkflowProcess;
@@ -28,7 +27,6 @@ using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.Extensions.Localization;
 using Swashbuckle.AspNetCore.Annotations;
-using DataGEMS.Gateway.Api.Exception;
 
 namespace DataGEMS.Gateway.Api.Controllers
 {
@@ -90,7 +88,7 @@ namespace DataGEMS.Gateway.Api.Controllers
 		[Produces(System.Net.Mime.MediaTypeNames.Application.Json)]
 		public async Task<QueryResult<App.Model.Dataset>> Query(
 			[FromBody]
-			[SwaggerRequestBody(description: "The query predicates. The maximum number of results to return is 100.", Required = true)] 
+			[SwaggerRequestBody(description: "The query predicates. The maximum number of results to return is 100.", Required = true)]
 			DatasetLookup lookup)
 		{
 			this._logger.Debug(new MapLogEntry("querying").And("type", nameof(App.Model.Dataset)).And("lookup", lookup));
@@ -99,7 +97,7 @@ namespace DataGEMS.Gateway.Api.Controllers
 			if (lookup.Project.CensoredAsUnauthorized(censoredFields)) throw new DGForbiddenException(this._errors.Forbidden.Code, this._errors.Forbidden.Message);
 
 			DatasetHttpQuery query = lookup.Enrich(this._queryFactory);
-			DatasetHttpQuery.QueryResult queryResult = await query.CollectAsync();
+			DatasetHttpQuery.QueryResult queryResult = await query.CollectAsync(censoredFields);
 			int count = (lookup.Metadata != null && lookup.Metadata.CountAll) ? queryResult.Total : queryResult.Count;
 			List<App.Model.Dataset> models = await this._builderFactory.Builder<DatasetBuilder>().Authorize(AuthorizationFlags.Any).Build(censoredFields, queryResult.Items);
 
@@ -123,8 +121,8 @@ namespace DataGEMS.Gateway.Api.Controllers
 		[Produces(System.Net.Mime.MediaTypeNames.Application.Json)]
 		public async Task<App.Model.Dataset> Get(
 			[FromRoute]
-			[SwaggerParameter(description: "The id of the item to lookup", Required = true)] 
-			Guid id, 
+			[SwaggerParameter(description: "The id of the item to lookup", Required = true)]
+			Guid id,
 			[ModelBinder(Name = "f")]
 			[SwaggerParameter(description: "The fields to include in the response model", Required = true)]
 			[LookupFieldSetQueryStringOpenApi]
@@ -136,7 +134,7 @@ namespace DataGEMS.Gateway.Api.Controllers
 			if (fieldSet.CensoredAsUnauthorized(censoredFields)) throw new DGForbiddenException(this._errors.Forbidden.Code, this._errors.Forbidden.Message);
 
 			DatasetHttpQuery query = this._queryFactory.Query<DatasetHttpQuery>().Ids(id);
-			App.Service.DataManagement.Model.Dataset data = ((await query.CollectAsync()))?.Items.FirstOrDefault();
+			App.Service.DataManagement.Model.Dataset data = ((await query.CollectAsync(censoredFields)))?.Items.FirstOrDefault();
 			if (data == null) throw new DGNotFoundException(this._localizer["general_notFound", id, nameof(App.Model.Dataset)]);
 			App.Model.Dataset model = await this._builderFactory.Builder<DatasetBuilder>().Authorize(AuthorizationFlags.Any).Build(censoredFields, data);
 			if (model == null) throw new DGNotFoundException(this._localizer["general_notFound", id, nameof(App.Model.Dataset)]);
@@ -174,7 +172,7 @@ namespace DataGEMS.Gateway.Api.Controllers
 			if (fieldSet.CensoredAsUnauthorized(censoredFields)) throw new DGForbiddenException(this._errors.Forbidden.Code, this._errors.Forbidden.Message);
 
 			DatasetHttpQuery query = this._queryFactory.Query<DatasetHttpQuery>().Ids(id);
-			App.Service.DataManagement.Model.Dataset data = ((await query.CollectAsync()))?.Items.FirstOrDefault();
+			App.Service.DataManagement.Model.Dataset data = ((await query.CollectAsync(new FieldSet(nameof(App.Model.Dataset.ProfileRaw)))))?.Items.FirstOrDefault();
 			if (data == null) throw new DGNotFoundException(this._localizer["general_notFound", id, nameof(App.Model.Dataset)]);
 			if (data.ProfileRaw == null) throw new DGApplicationException(this._localizer["dataset_noProfile", id]);
 
@@ -233,7 +231,7 @@ namespace DataGEMS.Gateway.Api.Controllers
 			[FromBody]
 			[SwaggerParameter(description: "The id of the job", Required = true)]
 			string id)
-		{ 
+		{
 			this._logger.Debug(new MapLogEntry("get").And("type", nameof(App.Model.Dataset)).And("id", id));
 
 			DatasetLinkingStatus result = await this._datasetLinkingService.GetJobStatusByIdAsync(id);
