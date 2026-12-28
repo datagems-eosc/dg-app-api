@@ -497,7 +497,7 @@ namespace DataGEMS.Gateway.Api.Controllers
 		[Produces(System.Net.Mime.MediaTypeNames.Application.Json)]
 		public async Task<WorkflowProcess> UpdateMetadata(
 			[FromBody]
-			[SwaggerRequestBody(description: "The full dataset metadata to apply, with each field holding its current or its changed value", Required = true)]
+			[SwaggerRequestBody(description: "The full dataset metadata to apply, with each field holding its current or its changed value. Leaving language, citeAs or url out, or empty, clears the stored value", Required = true)]
 			App.Model.DatasetMetadataUpdate model,
 
 			[FromQuery]

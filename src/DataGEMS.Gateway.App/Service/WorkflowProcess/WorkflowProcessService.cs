@@ -120,6 +120,29 @@ namespace DataGEMS.Gateway.App.Service.WorkflowProcess
 			}
 		}
 
+		/// <summary>
+		/// Handles the finalization of a step that belongs to a standalone process instead of the onboarding chain, where there is no next step to start.
+		/// Returns false when the process is an onboarding one, so the caller must continue with the next step of the chain.
+		/// </summary>
+		private async Task<Boolean> FinalizeStandaloneFlow(WorkflowProcessStepPersist model)
+		{
+			Data.WorkflowProcess process = await this._queryFactory.Query<WorkflowProcessQuery>().Ids(model.ProcessId.Value).FirstAsync();
+			if (process == null) throw new DGNotFoundException(this._localizer["general_notFound", model.ProcessId.Value, nameof(App.Model.WorkflowProcess)]);
+
+			WorkflowProcessConfig.WorkflowProcessConfigItem onboarding = this._config.Items.FirstOrDefault(x => x.Kind == Common.WorkflowProcessKind.DatasetOnboarding);
+			if (process.ProcessId == onboarding?.Id) return false;
+
+			//A failed step has already failed the process, and an ended process is terminal
+			if (model.Status.Value != Common.Enum.WorkflowProcessStatus.Succeeded || process.Status != Common.Enum.WorkflowProcessStatus.InProgress) return true;
+
+			process.Status = Common.Enum.WorkflowProcessStatus.Succeeded;
+			process.UpdatedAt = DateTime.UtcNow;
+			this._dbContext.Update(process);
+			await this._dbContext.SaveChangesAsync();
+			this._eventBroker.EmitWorkflowProcessTouched(process.Id);
+			return true;
+		}
+
 		public async Task FinilizeOnboardingStep(WorkflowProcessStepPersist model, DatasetProfiling profiling)
 		{
 			await this.UpdateWorkflowProcessStep(model);
@@ -141,6 +164,7 @@ namespace DataGEMS.Gateway.App.Service.WorkflowProcess
 		public async Task FinilizeProfilingStep(WorkflowProcessStepPersist model, Guid datasetId)
 		{
 			await this.UpdateWorkflowProcessStep(model);
+			if (await this.FinalizeStandaloneFlow(model)) return;
 
 			WorkflowProcessConfig.WorkflowProcessConfigItem configuration = this._config.Items.FirstOrDefault(x => x.Kind == Common.WorkflowProcessKind.DatasetOnboarding);
 			List<WorkflowProcessConfig.WorkflowProcessConfigItem.WorkflowProcessConfigItemStep> steps = configuration.Steps.OrderBy(x => x.Order).ToList();
@@ -154,6 +178,7 @@ namespace DataGEMS.Gateway.App.Service.WorkflowProcess
 		public async Task FinilizeLinkingReportStep(WorkflowProcessStepPersist model, Guid datasetId)
 		{
 			await this.UpdateWorkflowProcessStep(model);
+			if (await this.FinalizeStandaloneFlow(model)) return;
 
 			WorkflowProcessConfig.WorkflowProcessConfigItem configuration = this._config.Items.FirstOrDefault(x => x.Kind == Common.WorkflowProcessKind.DatasetOnboarding);
 			List<WorkflowProcessConfig.WorkflowProcessConfigItem.WorkflowProcessConfigItemStep> steps = configuration.Steps.OrderBy(x => x.Order).ToList();
@@ -167,6 +192,7 @@ namespace DataGEMS.Gateway.App.Service.WorkflowProcess
 		public async Task FinilizePackagingStep(WorkflowProcessStepPersist model, Guid datasetId)
 		{
 			await this.UpdateWorkflowProcessStep(model);
+			if (await this.FinalizeStandaloneFlow(model)) return;
 
 			WorkflowProcessConfig.WorkflowProcessConfigItem configuration = this._config.Items.FirstOrDefault(x => x.Kind == Common.WorkflowProcessKind.DatasetOnboarding);
 			List<WorkflowProcessConfig.WorkflowProcessConfigItem.WorkflowProcessConfigItemStep> steps = configuration.Steps.OrderBy(x => x.Order).ToList();
@@ -180,6 +206,7 @@ namespace DataGEMS.Gateway.App.Service.WorkflowProcess
 		public async Task FinilizeRecommendationStep(WorkflowProcessStepPersist model, Guid datasetId)
 		{
 			await this.UpdateWorkflowProcessStep(model);
+			if (await this.FinalizeStandaloneFlow(model)) return;
 
 			WorkflowProcessConfig.WorkflowProcessConfigItem configuration = this._config.Items.FirstOrDefault(x => x.Kind == Common.WorkflowProcessKind.DatasetOnboarding);
 			List<WorkflowProcessConfig.WorkflowProcessConfigItem.WorkflowProcessConfigItemStep> steps = configuration.Steps.OrderBy(x => x.Order).ToList();
@@ -250,7 +277,7 @@ namespace DataGEMS.Gateway.App.Service.WorkflowProcess
 					DatabaseName = model.DatabaseName,
 					DatasetId = model.Id.Value,
 					Kind = model.DataStoreKind.Value,
-				}, stepData.First().Id, data.Id, stepData.First().StepId, steps.First().TaskId);
+				}, processId: data.Id, stepId: stepData.First().Id, stepIdentifier: stepData.First().StepId, identifyingTag: steps.First().TaskId);
 			}
 			catch
 			{
@@ -270,7 +297,7 @@ namespace DataGEMS.Gateway.App.Service.WorkflowProcess
 			(Data.WorkflowProcess data, IOrderedEnumerable<WorkflowProcessConfig.WorkflowProcessConfigItem.WorkflowProcessConfigItemStep> steps, List<Data.WorkflowProcessStep> stepData) = await this.PersistFlow(configuration);
 			try
 			{
-				await this.ExecuteLinkingReport(model.Id.Value, stepData.First().Id, data.Id, stepData.First().StepId, steps.First().TaskId);
+				await this.ExecuteLinkingReport(model.Id.Value, processId: data.Id, stepId: stepData.First().Id, stepIdentifier: stepData.First().StepId, identifyingTag: steps.First().TaskId);
 			}
 			catch
 			{
@@ -292,7 +319,7 @@ namespace DataGEMS.Gateway.App.Service.WorkflowProcess
 
 			try
 			{
-				await this.ExecutePackaging(model.Id.Value, stepData.First().Id, data.Id, stepData.First().StepId, steps.First().TaskId);
+				await this.ExecutePackaging(model.Id.Value, processId: data.Id, stepId: stepData.First().Id, stepIdentifier: stepData.First().StepId, identifyingTag: steps.First().TaskId);
 			}
 			catch
 			{
@@ -315,7 +342,7 @@ namespace DataGEMS.Gateway.App.Service.WorkflowProcess
 
 			try
 			{
-				await this.ExecuteRecommendationRegistering(model.Id.Value, stepData.First().Id, data.Id, stepData.First().StepId, steps.First().TaskId);
+				await this.ExecuteRecommendationRegistering(model.Id.Value, processId: data.Id, stepId: stepData.First().Id, stepIdentifier: stepData.First().StepId, identifyingTag: steps.First().TaskId);
 			}
 			catch
 			{
@@ -338,7 +365,7 @@ namespace DataGEMS.Gateway.App.Service.WorkflowProcess
 
 			try
 			{
-				await this.ExecuteCddIngestion(model.Id.Value, stepData.First().Id, data.Id, stepData.First().StepId, steps.First().TaskId);
+				await this.ExecuteCddIngestion(model.Id.Value, processId: data.Id, stepId: stepData.First().Id, stepIdentifier: stepData.First().StepId, identifyingTag: steps.First().TaskId);
 			}
 			catch
 			{
