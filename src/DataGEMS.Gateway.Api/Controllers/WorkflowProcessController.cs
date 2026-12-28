@@ -105,7 +105,7 @@ namespace DataGEMS.Gateway.Api.Controllers
 			IFieldSet censoredFields = await this._censorFactory.Censor<WorkflowProcessCensor>().Censor(lookup.Project, CensorContext.AsCensor());
 			if (lookup.Project.CensoredAsUnauthorized(censoredFields)) throw new DGForbiddenException(this._errors.Forbidden.Code, this._errors.Forbidden.Message);
 
-			WorkflowProcessQuery query = lookup.Enrich(this._queryFactory);
+			WorkflowProcessQuery query = lookup.Enrich(this._queryFactory).Authorize(AuthorizationFlags.Any);
 			List<App.Data.WorkflowProcess> queryResult = await query.CollectAsync();
 			int count = queryResult.Count;
 			List<App.Model.WorkflowProcess> models = await this._builderFactory.Builder<WorkflowProcessBuilder>().Authorize(AuthorizationFlags.Any).Build(censoredFields, queryResult);
@@ -142,7 +142,7 @@ namespace DataGEMS.Gateway.Api.Controllers
 			IFieldSet censoredFields = await this._censorFactory.Censor<WorkflowProcessCensor>().Censor(fieldSet, CensorContext.AsCensor());
 			if (fieldSet.CensoredAsUnauthorized(censoredFields)) throw new DGForbiddenException(this._errors.Forbidden.Code, this._errors.Forbidden.Message);
 
-			WorkflowProcessQuery query = this._queryFactory.Query<WorkflowProcessQuery>().Ids(id);
+			WorkflowProcessQuery query = this._queryFactory.Query<WorkflowProcessQuery>().Ids(id).Authorize(AuthorizationFlags.Any);
 			App.Data.WorkflowProcess data = await query.FirstAsync();
 			if (data == null) throw new DGNotFoundException(this._localizer["general_notFound", id, nameof(App.Data.WorkflowProcess)]);
 			App.Model.WorkflowProcess model = await this._builderFactory.Builder<WorkflowProcessBuilder>().Authorize(AuthorizationFlags.Any).Build(censoredFields, data);
@@ -179,7 +179,7 @@ namespace DataGEMS.Gateway.Api.Controllers
 			IFieldSet censoredFields = await this._censorFactory.Censor<WorkflowProcessStepCensor>().Censor(lookup.Project, CensorContext.AsCensor());
 			if (lookup.Project.CensoredAsUnauthorized(censoredFields)) throw new DGForbiddenException(this._errors.Forbidden.Code, this._errors.Forbidden.Message);
 
-			WorkflowProcessStepQuery query = lookup.Enrich(this._queryFactory);
+			WorkflowProcessStepQuery query = lookup.Enrich(this._queryFactory).Authorize(AuthorizationFlags.Any);
 			List<App.Data.WorkflowProcessStep> queryResult = await query.CollectAsync();
 			int count = queryResult.Count;
 			List<App.Model.WorkflowProcessStep> models = await this._builderFactory.Builder<WorkflowProcessStepBuilder>().Authorize(AuthorizationFlags.Any).Build(censoredFields, queryResult);
@@ -216,7 +216,7 @@ namespace DataGEMS.Gateway.Api.Controllers
 			IFieldSet censoredFields = await this._censorFactory.Censor<WorkflowProcessStepCensor>().Censor(fieldSet, CensorContext.AsCensor());
 			if (fieldSet.CensoredAsUnauthorized(censoredFields)) throw new DGForbiddenException(this._errors.Forbidden.Code, this._errors.Forbidden.Message);
 
-			WorkflowProcessStepQuery query = this._queryFactory.Query<WorkflowProcessStepQuery>().Ids(id);
+			WorkflowProcessStepQuery query = this._queryFactory.Query<WorkflowProcessStepQuery>().Ids(id).Authorize(AuthorizationFlags.Any);
 			App.Data.WorkflowProcessStep data = await query.FirstAsync();
 			if (data == null) throw new DGNotFoundException(this._localizer["general_notFound", id, nameof(App.Data.WorkflowProcessStep)]);
 			App.Model.WorkflowProcessStep model = await this._builderFactory.Builder<WorkflowProcessStepBuilder>().Authorize(AuthorizationFlags.Any).Build(censoredFields, data);
