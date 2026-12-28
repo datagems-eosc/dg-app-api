@@ -1,7 +1,5 @@
-﻿using Cite.Tools.FieldSet;
-using Cite.Tools.Logging;
+﻿using Cite.Tools.Logging;
 using Cite.Tools.Logging.Extensions;
-using DataGEMS.Gateway.Api.Model;
 using DataGEMS.Gateway.Api.Validation;
 using DataGEMS.Gateway.App.Service.Version;
 using Microsoft.AspNetCore.Mvc;
@@ -26,7 +24,7 @@ namespace DataGEMS.Gateway.Api.Controllers
 		[HttpGet("current")]
 		[ModelStateValidationFilter]
 		[SwaggerOperation(Summary = "Retrieve current app version")]
-		[SwaggerResponse(statusCode: 200, description: "The current app version", type: typeof(QueryResult<App.Model.VersionInfo>))]
+		[SwaggerResponse(statusCode: 200, description: "The list of current versions, one per key", type: typeof(List<App.Model.VersionInfo>))]
 		[SwaggerResponse(statusCode: 424, description: "An underpinning service failed")]
 		[SwaggerResponse(statusCode: 500, description: "Internal error")]
 		[SwaggerResponse(statusCode: 502, description: "An underpinning service returned a response that does not match the expected model")]

@@ -97,7 +97,7 @@ namespace DataGEMS.Gateway.Api.Controllers
 		[Authorize]
 		[ModelStateValidationFilter]
 		[SwaggerOperation(Summary = "Lookup collection by id")]
-		[SwaggerResponse(statusCode: 200, description: "The matching collection", type: typeof(QueryResult<App.Model.Collection>))]
+		[SwaggerResponse(statusCode: 200, description: "The matching collection", type: typeof(App.Model.Collection))]
 		[SwaggerResponse(statusCode: 400, description: "Validation problem with the request")]
 		[SwaggerResponse(statusCode: 401, description: "The request is not authenticated")]
 		[SwaggerResponse(statusCode: 404, description: "Could not locate item with the provided id")]

@@ -117,7 +117,7 @@ namespace DataGEMS.Gateway.Api.Controllers
 		[ModelStateValidationFilter]
 		[ValidationFilter(typeof(ContextGrantLookup.QueryValidator), "lookup")]
 		[SwaggerOperation(Summary = "Query context grants")]
-		[SwaggerResponse(statusCode: 200, description: "The list of matching context grants", type: typeof(App.Common.Auth.ContextGrant))]
+		[SwaggerResponse(statusCode: 200, description: "The list of matching context grants", type: typeof(List<App.Common.Auth.ContextGrant>))]
 		[SwaggerResponse(statusCode: 400, description: "Validation problem with the request")]
 		[SwaggerResponse(statusCode: 401, description: "The request is not authenticated")]
 		[SwaggerResponse(statusCode: 415, description: "The request was sent with a content type other than application/json")]
