@@ -65,6 +65,45 @@ namespace DataGEMS.Gateway.Tests
 		}
 
 		[Fact]
+		public async Task Query_passes_the_filters_on_and_returns_the_total()
+		{
+			this.Services.Answer(HttpMethod.Get, SimulatedServices.DatasetSearch, x => SimulatedServices.Json(new JObject()
+			{
+				["code"] = 200, ["datasets"] = new JArray(SimulatedServices.Dataset(Guid.NewGuid(), "Weather")), ["offset"] = 10, ["count"] = 1, ["total"] = 11
+			}));
+			JObject lookup = new JObject()
+			{
+				["like"] = "wea",
+				["page"] = new JObject() { ["offset"] = 10, ["size"] = 10 },
+				["order"] = new JObject() { ["items"] = new JArray("-name") },
+				["metadata"] = new JObject() { ["countAll"] = true },
+				["project"] = Fields("name")
+			};
+
+			JToken result = await ReadAsync(await this.PostAsync(new TestUser("dg_admin"), "/api/dataset/query", lookup), HttpStatusCode.OK);
+
+			Assert.Equal("Weather", (String)Assert.Single(result["items"])["name"]);
+			Assert.Equal(11, (int)result["count"]);
+			String query = Uri.UnescapeDataString(Assert.Single(this.Services.Requests, x => x.Url == SimulatedServices.DatasetSearch).Uri.Query);
+			Assert.All(new String[] { "like=*wea*", "offset=10", "count=10", "orderBy=name", "direction=-1" }, x => Assert.Contains(x, query));
+		}
+
+		[Fact]
+		public async Task Properties_need_a_grant_on_the_same_dataset()
+		{
+			TestUser user = new TestUser("dg_user");
+			Guid id = Guid.NewGuid();
+			Guid other = Guid.NewGuid();
+			this.Keycloak.GrantDataset(user, id, "dg_ds-browse");
+			this.Services.AnswerDatasets((id, "Weather"), (other, "Rivers"));
+
+			JToken properties = await ReadAsync(await this.GetAsync(user, $"/api/dataset/{id}/properties?f=dataset.name"), HttpStatusCode.OK);
+			Assert.Equal("Weather", (String)properties["dataset"]["name"]);
+
+			await ReadErrorAsync(await this.GetAsync(user, $"/api/dataset/{other}/properties?f=dataset.name"), HttpStatusCode.Forbidden, Forbidden);
+		}
+
+		[Fact]
 		public async Task Failing_service_is_reported_in_the_common_error_format()
 		{
 			this.Services.Answer(HttpMethod.Get, SimulatedServices.DatasetSearch, HttpStatusCode.InternalServerError, "internal details");

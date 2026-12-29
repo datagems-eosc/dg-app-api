@@ -41,6 +41,19 @@ namespace DataGEMS.Gateway.Tests.Setup
 			this.Grant(group, "grp", member, collectionId, "col", roles);
 		}
 
+		/// <summary>
+		/// Adds a user group without any grants and returns its id.
+		/// </summary>
+		public String AddUserGroup(String name, params TestUser[] members)
+		{
+			lock (this._lock)
+			{
+				Group group = this.Ensure(this._root, name, "grp");
+				group.Members.UnionWith(members.Select(x => x.Subject));
+				return group.Id;
+			}
+		}
+
 		private void Grant(String principal, String principalType, TestUser member, Guid targetId, String targetType, String[] roles)
 		{
 			lock (this._lock)
@@ -71,11 +84,11 @@ namespace DataGEMS.Gateway.Tests.Setup
 
 				switch (call)
 				{
-					case "GET groups" when group != null: return Json(ToJson(group));
-					case "GET groups": return Json(this.Search(request));
-					case "GET groups/children": return Json(Page(request, group.Children));
-					case "GET roles": return Json(new JObject() { ["id"] = path[1], ["name"] = path[1] });
-					case "GET users/groups": return Json(Page(request, this.All().Where(x => x.Members.Contains(path[1]))));
+					case "GET groups" when group != null: return SimulatedServices.Json(ToJson(group));
+					case "GET groups": return SimulatedServices.Json(this.Search(request));
+					case "GET groups/children": return SimulatedServices.Json(Page(request, group.Children));
+					case "GET roles": return SimulatedServices.Json(new JObject() { ["id"] = path[1], ["name"] = path[1] });
+					case "GET users/groups": return SimulatedServices.Json(Page(request, this.All().Where(x => x.Members.Contains(path[1]))));
 					case "POST groups/children":
 						{
 							JObject body = JObject.Parse(request.Body);
@@ -87,6 +100,11 @@ namespace DataGEMS.Gateway.Tests.Setup
 					case "POST groups/role-mappings":
 						{
 							group.Roles.UnionWith(JArray.Parse(request.Body).Select(x => (String)x["name"]));
+							return SimulatedServices.Response(HttpStatusCode.NoContent);
+						}
+					case "DELETE groups/role-mappings":
+						{
+							group.Roles.ExceptWith(JArray.Parse(request.Body).Select(x => (String)x["name"]));
 							return SimulatedServices.Response(HttpStatusCode.NoContent);
 						}
 					case "PUT users/groups":
@@ -113,7 +131,7 @@ namespace DataGEMS.Gateway.Tests.Setup
 		private JArray Search(SimulatedRequest request)
 		{
 			String search = Query(request, "search");
-			if (search == null) return new JArray(ToJson(this._root));
+			if (search == null || this._root.Name.Contains(search)) return new JArray(ToJson(this._root));
 
 			JObject root = ToJson(this._root);
 			foreach (Group principal in this._root.Children)
@@ -147,11 +165,6 @@ namespace DataGEMS.Gateway.Tests.Setup
 				["realmRoles"] = new JArray(group.Roles),
 				["attributes"] = group.Type == null ? new JObject() : new JObject() { ["target-type"] = new JArray(group.Type) }
 			};
-		}
-
-		private static HttpResponseMessage Json(JToken body)
-		{
-			return SimulatedServices.Response(HttpStatusCode.OK, body.ToString());
 		}
 	}
 }

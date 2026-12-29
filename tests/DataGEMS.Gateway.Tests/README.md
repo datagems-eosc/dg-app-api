@@ -51,8 +51,8 @@ public async Task User_with_a_grant_can_read_the_dataset()
 
 - **Use a new user and new ids in every test.** The database keeps its data until the end of the run, and the gateway caches the grants of a user.
 - **Give the grants before the first request of the user,** for the same reason.
-- **Answer the calls to other services** with `this.Services.Answer(...)`. The identity provider, Keycloak and the user profiler already have answers.
-- **Test the refused caller too,** not only the one who is allowed.
+- **Answer the calls to other services** with `this.Services.Answer(...)`. The identity provider, Keycloak and the user profiler already have answers. `AnswerDatasets` gives the datasets that the user may see, and `AnswerWorkflows` simulates Airflow; `StartedWorkflows` then returns what the gateway started.
+- **Test the refused caller too,** not only the one who is allowed. `EndpointTests` already checks that every endpoint needs a token, also a new one. If a new endpoint is limited to a role, add it to the list there.
 - **Check that the test can fail:** break the behavior in the gateway once and see it fail.
 - **Use only invented data.** This repository is public.
 
