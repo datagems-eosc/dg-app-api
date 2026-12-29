@@ -107,7 +107,7 @@ namespace DataGEMS.Gateway.Api.Controllers
 
 			WorkflowProcessQuery query = lookup.Enrich(this._queryFactory).Authorize(AuthorizationFlags.Any);
 			List<App.Data.WorkflowProcess> queryResult = await query.CollectAsync();
-			int count = queryResult.Count;
+			int count = (lookup.Metadata != null && lookup.Metadata.CountAll) ? await query.CountAsync() : queryResult.Count;
 			List<App.Model.WorkflowProcess> models = await this._builderFactory.Builder<WorkflowProcessBuilder>().Authorize(AuthorizationFlags.Any).Build(censoredFields, queryResult);
 
 			this._accountingService.AccountFor(KnownActions.Query, KnownResources.WorkflowProcess.AsAccountable());
@@ -181,7 +181,7 @@ namespace DataGEMS.Gateway.Api.Controllers
 
 			WorkflowProcessStepQuery query = lookup.Enrich(this._queryFactory).Authorize(AuthorizationFlags.Any);
 			List<App.Data.WorkflowProcessStep> queryResult = await query.CollectAsync();
-			int count = queryResult.Count;
+			int count = (lookup.Metadata != null && lookup.Metadata.CountAll) ? await query.CountAsync() : queryResult.Count;
 			List<App.Model.WorkflowProcessStep> models = await this._builderFactory.Builder<WorkflowProcessStepBuilder>().Authorize(AuthorizationFlags.Any).Build(censoredFields, queryResult);
 
 			this._accountingService.AccountFor(KnownActions.Query, KnownResources.WorkflowProcessStep.AsAccountable());
