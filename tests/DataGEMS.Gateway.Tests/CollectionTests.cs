@@ -200,6 +200,74 @@ namespace DataGEMS.Gateway.Tests
 			Assert.Equal(new Guid[] { second }, await this.DatasetsAsync(id));
 		}
 
+		[Fact]
+		public async Task Query_returns_the_requested_page_and_the_total()
+		{
+			TestUser admin = new TestUser("dg_admin");
+			String prefix = Guid.NewGuid().ToString();
+			foreach (String name in new String[] { "C", "A", "D", "B", "E" }) await this.AddCollectionAsync($"{prefix} {name}");
+
+			foreach ((int offset, int size, String order, String expected) in new (int, int, String, String)[] { (0, 2, "name", "AB"), (2, 2, "name", "CD"), (4, 2, "name", "E"), (5, 2, "name", ""), (0, 2, "-name", "ED") })
+			{
+				JObject lookup = new JObject()
+				{
+					["like"] = $"{prefix}%",
+					["page"] = new JObject() { ["offset"] = offset, ["size"] = size },
+					["order"] = new JObject() { ["items"] = new JArray(order) },
+					["metadata"] = new JObject() { ["countAll"] = true },
+					["project"] = Fields("name")
+				};
+
+				JToken result = await ReadAsync(await this.PostAsync(admin, "/api/collection/query", lookup), HttpStatusCode.OK);
+
+				Assert.Equal(expected, String.Concat(result["items"].Select(x => ((String)x["name"]).Last())));
+				Assert.Equal(5, (int)result["count"]);
+			}
+		}
+
+		[Fact]
+		public async Task Special_characters_are_saved_and_found()
+		{
+			TestUser user = new TestUser("dg_user");
+			String name = $"Βροχή 🌧 '; -- \"{Guid.NewGuid()}\" <b>";
+
+			JToken created = await ReadAsync(await this.PostAsync(user, "/api/collection/persist?f=id&f=name", Collection(null, name)), HttpStatusCode.OK);
+			Assert.Equal(name, (String)created["name"]);
+
+			JToken result = await ReadAsync(await this.PostAsync(user, "/api/collection/query", new JObject() { ["like"] = name, ["project"] = Fields("id") }), HttpStatusCode.OK);
+			Assert.Equal((String)created["id"], (String)Assert.Single(result["items"])["id"]);
+		}
+
+		[Fact]
+		public async Task Saved_list_of_datasets_can_have_duplicates_and_can_be_emptied()
+		{
+			TestUser user = new TestUser("dg_user");
+			Guid datasetId = Guid.NewGuid();
+			this.Services.AnswerDatasets((datasetId, "Weather"));
+			Guid id = (Guid)(await ReadAsync(await this.PostAsync(user, "/api/collection/persist?f=id", Collection(null, "Collection")), HttpStatusCode.OK))["id"];
+
+			await ReadAsync(await this.PostAsync(user, "/api/collection/patch/dataset?f=id", WithDatasets(id, datasetId, datasetId)), HttpStatusCode.OK);
+			Assert.Equal(new Guid[] { datasetId }, await this.DatasetsAsync(id));
+
+			await ReadAsync(await this.PostAsync(user, "/api/collection/patch/dataset?f=id", WithDatasets(id)), HttpStatusCode.OK);
+			Assert.Empty(await this.DatasetsAsync(id));
+		}
+
+		[Fact]
+		public async Task Collection_that_does_not_exist_is_not_found()
+		{
+			TestUser admin = new TestUser("dg_admin");
+			Guid id = Guid.NewGuid();
+			Guid datasetId = Guid.NewGuid();
+			this.Services.AnswerDatasets((datasetId, "Weather"));
+
+			await ReadErrorAsync(await this.GetAsync(admin, $"/api/collection/{id}?f=id"), HttpStatusCode.NotFound, NotFound);
+			await ReadErrorAsync(await this.PostAsync(admin, "/api/collection/persist?f=id", Collection(id, "Name")), HttpStatusCode.NotFound, NotFound);
+			await ReadErrorAsync(await this.PostAsync(admin, "/api/collection/patch/dataset?f=id", WithDatasets(id)), HttpStatusCode.NotFound, NotFound);
+			await ReadErrorAsync(await this.PostAsync(admin, $"/api/collection/{id}/dataset/{datasetId}?f=id"), HttpStatusCode.NotFound, NotFound);
+			await ReadErrorAsync(await this.DeleteAsync(admin, $"/api/collection/{id}"), HttpStatusCode.NotFound, NotFound);
+		}
+
 		private Task<List<Guid>> DatasetsAsync(Guid collectionId)
 		{
 			return this.InDatabaseAsync(db => db.DatasetCollections.Where(x => x.CollectionId == collectionId).Select(x => x.DatasetId).ToListAsync());

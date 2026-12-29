@@ -1,0 +1,130 @@
+﻿using DataGEMS.Gateway.Tests.Setup;
+using Newtonsoft.Json.Linq;
+using System.Net;
+using Xunit;
+
+namespace DataGEMS.Gateway.Tests
+{
+	public class ValidationTests : GatewayTest
+	{
+		private const int ModelValidation = 102;
+		private const String Id = "3d0a8a5e-5d0c-4d5c-9c7e-0a7d1c1b2f10";
+		private const String Paging = "page: {'offset':0,'size':10}";
+		private const String NewAndExistingConversation = $"conversationOptions: {{'conversationId':'{Id}','autoCreateConversation':true}} > conversationOptions.autoCreateConversation";
+		private const String Query = "{'project':{'fields':['id']}}";
+		private const String Metadata = "'name':'Weather','description':'Weather','license':'MIT','headline':'Weather','keywords':['rain'],'fieldOfScience':['OTHER'],'country':['GR']";
+		private const String Step = $"{{'id':'{Id}','processId':'{Id}','stepId':'{Id}','status':2}}";
+		private const String Finalize = $"{{'workflowProcessStep':{Step},'datasetId':'{Id}'}}";
+
+		public ValidationTests(GatewayFixture gateway) : base(gateway) { }
+
+		/// <summary>
+		/// Each change makes the valid body invalid: "field" removes a field and "field: value" sets it.
+		/// The error has to name that field and no other one, unless the change ends with "> field".
+		/// </summary>
+		[Theory]
+		[InlineData("collection/persist", "{'code':'code','name':'Name'}", "code", "code: ''", "name", "name: ''")]
+		[InlineData("collection/persist/deep", "{'code':'code','name':'Name'}", "code", "name")]
+		[InlineData("collection/patch/dataset", $"{{'id':'{Id}','datasets':[]}}", "id")]
+		[InlineData("collection/query", Query, "ids: []", "excludedIds: []", "datasetIds: []", "contextRoles: []", "permissions: []", "contextRoleSubjectId: 'someone'", Paging)]
+		[InlineData("conversation/me/persist", "{'name':'Name'}", "name", "eTag: 'version'", $"id: '{Id}' > eTag")]
+		[InlineData("conversation/me/persist/deep", $"{{'name':'Name','conversationDatasets':[{{'datasetId':'{Id}'}}]}}", "name", "eTag: 'version'", $"id: '{Id}' > eTag", "conversationDatasets[0].datasetId", $"conversationDatasets[0].conversationId: '{Id}'", "conversationDatasets[0].eTag: 'version'", $"conversationDatasets[0].id: '{Id}' > conversationDatasets[0].eTag")]
+		[InlineData("conversation/me/patch/dataset", $"{{'id':'{Id}','eTag':'version'}}", "id", "eTag")]
+		[InlineData("conversation/query", Query, "excludedIds: []", "isActive: []", Paging)]
+		[InlineData("conversation/me/query", Query, "excludedIds: []", "isActive: []", Paging)]
+		[InlineData("conversation/dataset/query", Query, "ids: []", "excludedIds: []", "conversationIds: []", "datasetIds: []", "isActive: []", Paging)]
+		[InlineData("conversation/dataset/me/query", Query, "ids: []", "excludedIds: []", "conversationIds: []", "datasetIds: []", "isActive: []", Paging)]
+		[InlineData("conversation/message/query", Query, "ids: []", "excludedIds: []", "conversationIds: []", "kinds: []", Paging)]
+		[InlineData("conversation/message/me/query", Query, "ids: []", "excludedIds: []", "conversationIds: []", "kinds: []", Paging)]
+		[InlineData("dataset/query", "{'publishedFrom':'2026-01-01','publishedTo':'2026-01-01','minSizeBytes':5,'maxSizeBytes':5,'page':{'offset':0,'size':100},'order':{'items':['name']},'project':{'fields':['id']}}", "ids: []", "excludedIds: []", "collectionIds: []", "mimeTypes: []", "fieldsOfScience: []", "publishedFrom: '2026-01-02'", "minSizeBytes: -1", "minSizeBytes: 6", "page.size: 101 > page", "order > page")]
+		[InlineData("dataset/query", Query, "maxSizeBytes: -1")]
+		[InlineData("dataset/linking/refinement", $"{{'id1':'{Id}','id2':'{Id}'}}", "id1", "id2", "keywordContribution: -1", "headlineContribution: -1", "descriptionContribution: -1", "pairSimilarityThreshold: -1", "pairSimilarityThreshold: 101")]
+		[InlineData("pilot/mathe/recommend/videos", "{'questionId':7,'question':'What is a derivative?','recommendedMaterialsCount':1}", "questionId", "question", "recommendedMaterialsCount: 0", NewAndExistingConversation)]
+		[InlineData("pilot/mathe/recommend/documents", "{'questionId':7,'question':'What is a derivative?','recommendedMaterialsCount':1}", "questionId", "question", "recommendedMaterialsCount: 0", NewAndExistingConversation)]
+		[InlineData("pilot/language/linguistic-features", "{'query':'rain'}", "query", "datasetIds: []", "includedFeatures: [999]", NewAndExistingConversation)]
+		[InlineData("search/cross-dataset", "{'query':'rain'}", "query", "query: ''", "resultCount: 0", "datasetIds: []", "collectionIds: []", NewAndExistingConversation)]
+		[InlineData("search/in-data-explore", $"{{'query':'rain','datasetIds':['{Id}']}}", "query", "datasetIds", "datasetIds: []", NewAndExistingConversation)]
+		[InlineData("search/disambiguate-intent", "{'query':'rain','context':{'history':['1','2','3','4','5']}}", "query: ''", "context.history: ['1','2','3','4','5','6'] > history")]
+		[InlineData("search/disambiguate-query", $"{{'query':'rain','datasetIds':['{Id}']}}", "query", "datasetIds", "datasetIds: []", NewAndExistingConversation)]
+		[InlineData("search/document/keywords", $"{{'datasetId':'{Id}','fileObjectIds':['{Id}'],'candidateKeywords':['rain']}}", "datasetId", "fileObjectIds", "fileObjectIds: []", "candidateKeywords", "candidateKeywords: []", "topResultsReturned: 0", NewAndExistingConversation)]
+		[InlineData("search/recommend", "{'query':'rain'}", "query", NewAndExistingConversation)]
+		[InlineData("search/package/recommend", $"{{'packagesCount':1,'datasetsPerPackage':1,'datasetIds':['{Id}']}}", "packagesCount: 0", "datasetsPerPackage: 0", "datasetsPerPackage: 2")]
+		[InlineData("search/ad-hoc/evaluate", $"{{'query':'SELECT 1','arguments':[{{'argName':'table','datasetId':'{Id}','fileObjectId':'{Id}'}}]}}", "query", "arguments", "arguments: []", "arguments[0].argName", "arguments[0].datasetId", "arguments[0].fileObjectId")]
+		[InlineData("search/ad-hoc/query", Query, "excludedIds: []", "isActive: []", Paging)]
+		[InlineData("user/query", Query, "ids: []", "excludedIds: []", "idpSubjectIds: []", Paging)]
+		[InlineData("user/group/query", Query, "ids: []", "excludedIds: []", "semantics: []", Paging, "order: {'items':['id']}")]
+		[InlineData("user/profile/me/persist", "{'affiliation':'Test University','dateOfBirth':'2000-01-01','location':{'city':'Athens','country':'GR'}}", "affiliation", "dateOfBirth: '2999-01-01'", "location.city", "location.country")]
+		[InlineData("user/profile/me/orcid/persist", "{'id':'0000-0002-1825-0097'}", "id")]
+		[InlineData("user/settings/persist", "{'key':'key','value':'value'}", "key", "value", "eTag: 'version'", $"id: '{Id}' > eTag")]
+		[InlineData("user/settings/favorites/dataset/persist", $"{{'datasetId':'{Id}'}}", "datasetId", "datasetId: '00000000-0000-0000-0000-000000000000'")]
+		[InlineData("workflow/definition/query", Query, "kinds: []", "runState: []", Paging)]
+		[InlineData("workflow/execution/query", "{'page':{'offset':0,'size':10},'order':{'items':['-start']},'project':{'fields':['id']}}", "workflowIds: []", "runType: []", "state: []", "page", "order > page")]
+		[InlineData("workflow/rerun", "{'workflowId':'example','workflowExecutionId':'run','taskIds':['step']}", "workflowId", "workflowExecutionId", "taskIds", "taskIds: []")]
+		[InlineData("workflow-process/onboard", $"{{{Metadata},'datePublished':'2026-01-01','dataLocations':[{{'kind':1,'location':'https://data.invalid/weather.csv'}}]}}", $"id: '{Id}'", "name", "description", "license", "headline", "keywords", "keywords: []", "fieldOfScience", "fieldOfScience: []", "country", "country: []", "country: ['GR','IT']", "datePublished", "dataLocations", "dataLocations: []", "dataLocations[0].location", "dataLocations[0].location: 'weather.csv'", "dataLocations[0].location: 'ftp://data.invalid/weather.csv'", "dataLocations[0].kind: 2 > dataLocations[0].location", "dataLocations[0]: {'kind':4,'location':'not an id'} > dataLocations[0].location", $"dataLocations[0]: {{'kind':4,'location':'{Id}'}} > dataLocations[0].location")]
+		[InlineData("workflow-process/update-metadata", $"{{'id':'{Id}',{Metadata},'url':'https://data.invalid'}}", "id", "name", "description", "license", "headline", "keywords", "keywords: []", "fieldOfScience", "fieldOfScience: []", "country", "country: ['GR','IT']", "url: 'data'", "url: 'javascript:alert(1)'")]
+		[InlineData("workflow-process/profile", $"{{'id':'{Id}','dataStoreKind':0}}", "id", "dataStoreKind")]
+		[InlineData("workflow-process/package", $"{{'id':'{Id}'}}", "id")]
+		[InlineData("workflow-process/recommendation-register", $"{{'id':'{Id}'}}", "id")]
+		[InlineData("workflow-process/cdd-ingest", $"{{'id':'{Id}'}}", "id")]
+		[InlineData("workflow-process/step/persist", Step, "id", "processId", "stepId", "status")]
+		[InlineData("workflow-process/step/finalize-onboarding", $"{{'workflowProcessStep':{Step},'profiling':{{'id':'{Id}','dataStoreKind':0}}}}", "workflowProcessStep", "workflowProcessStep.id", "profiling", "profiling.id")]
+		[InlineData("workflow-process/step/finalize-profiling", Finalize, "workflowProcessStep", "workflowProcessStep.id", "datasetId")]
+		[InlineData("workflow-process/step/finalize-linking-report", Finalize, "workflowProcessStep", "workflowProcessStep.id", "datasetId")]
+		[InlineData("workflow-process/step/finalize-packaging", Finalize, "workflowProcessStep", "workflowProcessStep.id", "datasetId")]
+		[InlineData("workflow-process/step/finalize-recommendation", Finalize, "workflowProcessStep", "workflowProcessStep.id", "datasetId")]
+		[InlineData("workflow-process/step/finalize-cdd-ingestion", Finalize, "workflowProcessStep", "workflowProcessStep.id", "datasetId")]
+		[InlineData("workflow-process/step/finalize-metadata-update", $"{{'workflowProcessStep':{Step},'datasetId':'{Id}','metadata':{{'name':'Weather'}}}}", "workflowProcessStep", "workflowProcessStep.id", "datasetId", "metadata")]
+		public async Task Invalid_value_is_refused_and_named(String url, String validBody, params String[] changes)
+		{
+			TestUser user = new TestUser("dg_admin", "dg_system");
+			foreach (String change in changes)
+			{
+				(JObject body, String field) = Change(validBody, change);
+
+				JToken error = await ReadErrorAsync(await this.PostAsync(user, $"/api/{url}", body), HttpStatusCode.BadRequest, ModelValidation);
+
+				String refused = String.Join(", ", error["context"]["errors"].Select(x => (String)x["field"]).Distinct());
+				Assert.True(field.Equals(refused, StringComparison.OrdinalIgnoreCase), $"After the change \"{change}\" the error names \"{refused}\"");
+			}
+			Assert.Empty(this.Services.StartedWorkflows());
+		}
+
+		[Theory]
+		[InlineData("collection/persist", "{'code':'code','name':'Name'}", "code", 50)]
+		[InlineData("collection/persist", "{'code':'code','name':'Name'}", "name", 250)]
+		[InlineData("collection/persist/deep", "{'code':'code','name':'Name'}", "code", 50)]
+		[InlineData("collection/persist/deep", "{'code':'code','name':'Name'}", "name", 250)]
+		[InlineData("conversation/me/persist", "{'name':'Name'}", "name", 300)]
+		[InlineData("conversation/me/persist/deep", "{'name':'Name'}", "name", 300)]
+		[InlineData("user/settings/persist", "{'key':'key','value':'value'}", "key", 250)]
+		public async Task Text_is_accepted_up_to_its_maximum_length(String url, String validBody, String field, int length)
+		{
+			TestUser user = new TestUser("dg_user");
+			JObject body = JObject.Parse(validBody);
+
+			body[field] = new String('x', length);
+			await ReadAsync(await this.PostAsync(user, $"/api/{url}?f=id", body), HttpStatusCode.OK);
+
+			body[field] = new String('x', length + 1);
+			JToken error = await ReadErrorAsync(await this.PostAsync(user, $"/api/{url}?f=id", body), HttpStatusCode.BadRequest, ModelValidation);
+			Assert.Equal(field, (String)Assert.Single(error["context"]["errors"])["field"], true);
+		}
+
+		private static (JObject Body, String Field) Change(String validBody, String change)
+		{
+			String[] parts = change.Split(" > ");
+			String[] assignment = parts[0].Split(": ", 2);
+			String path = assignment[0];
+			JObject body = JObject.Parse(validBody);
+			if (assignment.Length == 1) body.SelectToken(path, true).Parent.Remove();
+			else if (body.SelectToken(path) is JToken current) current.Replace(JToken.Parse(assignment[1]));
+			else
+			{
+				int dot = path.LastIndexOf('.');
+				JToken parent = dot < 0 ? body : body.SelectToken(path.Substring(0, dot), true);
+				parent[path.Substring(dot + 1)] = JToken.Parse(assignment[1]);
+			}
+			return (body, parts.Last() == parts[0] ? path : parts.Last());
+		}
+	}
+}

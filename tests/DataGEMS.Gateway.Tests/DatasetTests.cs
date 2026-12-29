@@ -1,4 +1,6 @@
 ﻿using DataGEMS.Gateway.Tests.Setup;
+using Microsoft.AspNetCore.WebUtilities;
+using Microsoft.Extensions.Primitives;
 using Newtonsoft.Json.Linq;
 using System.Net;
 using Xunit;
@@ -89,6 +91,44 @@ namespace DataGEMS.Gateway.Tests
 		}
 
 		[Fact]
+		public async Task Special_characters_in_a_filter_do_not_change_the_request()
+		{
+			this.Services.AnswerDatasets();
+			String text = "rain & snow&status=ready #1 +ü%";
+			JObject lookup = new JObject() { ["like"] = text, ["license"] = text, ["project"] = Fields("id") };
+
+			await ReadAsync(await this.PostAsync(new TestUser("dg_admin"), "/api/dataset/query", lookup), HttpStatusCode.OK);
+
+			Dictionary<String, StringValues> query = QueryHelpers.ParseQuery(Assert.Single(this.Services.Requests, x => x.Url == SimulatedServices.DatasetSearch).Uri.Query);
+			Assert.Equal($"*{text}*", query["like"]);
+			Assert.Equal(text, query["license"]);
+			Assert.False(query.ContainsKey("status"));
+		}
+
+		[Fact]
+		public async Task Query_by_collection_returns_only_its_datasets()
+		{
+			TestUser admin = new TestUser("dg_admin");
+			Guid inside = Guid.NewGuid();
+			Guid outside = Guid.NewGuid();
+			this.Services.AnswerDatasets((inside, "Weather"), (outside, "Rivers"));
+			Guid collectionId = await this.AddCollectionAsync();
+			Guid emptyId = await this.AddCollectionAsync();
+			await ReadAsync(await this.PostAsync(admin, $"/api/collection/{collectionId}/dataset/{inside}?f=id"), HttpStatusCode.OK);
+
+			JToken found = await ReadAsync(await this.PostAsync(admin, "/api/dataset/query", InCollection(collectionId, inside, outside)), HttpStatusCode.OK);
+			Assert.Equal(inside.ToString(), (String)Assert.Single(found["items"])["id"]);
+			this.Services.Requests.Clear();
+
+			//without this check, all datasets would be returned
+			foreach (JObject lookup in new JObject[] { InCollection(collectionId, outside), InCollection(emptyId, inside), InCollection(Guid.NewGuid(), inside) })
+			{
+				Assert.Empty((await ReadAsync(await this.PostAsync(admin, "/api/dataset/query", lookup), HttpStatusCode.OK))["items"]);
+			}
+			Assert.DoesNotContain(this.Services.Requests, x => x.Url == SimulatedServices.DatasetSearch);
+		}
+
+		[Fact]
 		public async Task Properties_need_a_grant_on_the_same_dataset()
 		{
 			TestUser user = new TestUser("dg_user");
@@ -132,6 +172,11 @@ namespace DataGEMS.Gateway.Tests
 			JToken error = await ReadErrorAsync(await this.GetAsync(new TestUser("dg_admin"), $"/api/dataset/{Guid.NewGuid()}?f=id"), HttpStatusCode.BadGateway, IncompatibleResponse);
 
 			Assert.Equal("data-model-management", (String)Assert.Single(error["causes"])["source"]);
+		}
+
+		private static JObject InCollection(Guid collectionId, params Guid[] ids)
+		{
+			return new JObject() { ["collectionIds"] = new JArray(collectionId), ["ids"] = new JArray(ids), ["project"] = Fields("id") };
 		}
 	}
 }

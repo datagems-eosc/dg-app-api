@@ -166,6 +166,18 @@ namespace DataGEMS.Gateway.Tests
 			Assert.False(await this.InDatabaseAsync(db => db.ConversationMessages.AnyAsync(x => x.ConversationId == id)));
 		}
 
+		[Fact]
+		public async Task Conversation_that_does_not_exist_is_not_found()
+		{
+			TestUser user = new TestUser("dg_user");
+			Guid id = Guid.NewGuid();
+
+			await ReadErrorAsync(await this.GetAsync(user, $"/api/conversation/{id}?f=id"), HttpStatusCode.NotFound, NotFound);
+			await ReadErrorAsync(await this.PostAsync(user, "/api/conversation/me/persist?f=id", new JObject() { ["id"] = id, ["name"] = "Name", ["eTag"] = "version" }), HttpStatusCode.NotFound, NotFound);
+			await ReadErrorAsync(await this.PostAsync(user, "/api/conversation/me/patch/dataset?f=id", WithDatasets(id, "version")), HttpStatusCode.NotFound, NotFound);
+			await ReadErrorAsync(await this.DeleteAsync(user, $"/api/conversation/{id}"), HttpStatusCode.NotFound, NotFound);
+		}
+
 		private async Task<JToken> AddConversationAsync(TestUser user, String name)
 		{
 			return await ReadAsync(await this.PostAsync(user, "/api/conversation/me/persist?f=id&f=eTag", new JObject() { ["name"] = name }), HttpStatusCode.OK);
