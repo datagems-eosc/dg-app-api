@@ -7,7 +7,6 @@ namespace DataGEMS.Gateway.Tests
 {
 	public class ContextGrantTests : GatewayTest
 	{
-		private const int Forbidden = 101;
 		private const String Url = "/api/principal/context-grants";
 
 		public ContextGrantTests(GatewayFixture gateway) : base(gateway) { }

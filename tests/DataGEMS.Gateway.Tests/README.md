@@ -57,4 +57,20 @@ public async Task User_with_a_grant_can_read_the_dataset()
 - **Check that the test can fail:** break the behavior in the gateway once and see it fail.
 - **Use only invented data.** This repository is public.
 
+## Conventions
+
+Read the class that is closest to your subject first, and write yours the same way.
+
+- **Name a test as a sentence about the behavior,** with underscores: `Grant_on_one_collection_gives_no_access_to_another`. No method names, and no `Should` or `Test`.
+- **Test through the API.** Send requests with `GetAsync`, `PostAsync` and `DeleteAsync`, not by calling a controller or service. Use the database only to prepare or check what the API can't.
+- **Read answers with `ReadAsync` and `ReadErrorAsync`.** They check the status, and for an error also its code and format. Only an answer that isn't JSON, such as a downloaded file, is checked directly.
+- **Separate preparing, the request and the checks with an empty line,** without comments such as `Arrange` or `Act`. Several requests in one test are fine when they belong to one behavior.
+- **Don't write the address of a service.** Use the ones in `SimulatedServices`, or take it from `env.Test.json`: `TestConfiguration.Resolve("%{DatasetPackagingBaseUrl}%recommend/")`. The path is written out, because the test checks it.
+- **Don't write an error code as a number.** The codes have names in `GatewayTest`, such as `Forbidden`. Add a missing one there.
+- **Give a text that several tests of a class use a name** at the top of the class, for example the address of the endpoint. A value that only one test uses stays in the test.
+- **Build a JSON body with `JObject`,** and the requested fields with `Fields(...)`. In `[InlineData]`, write it as text with single quotes.
+- **Use `[Theory]`** when only the input differs, not a copy of the test.
+- **Put helpers at the end of the class,** as private methods. What several classes need belongs in `Setup/`. Don't add a mocking or assertion library.
+- **Comment only what is surprising,** and say why.
+
 A new `%{Name}%` value in the configuration of the gateway needs an invented value in `Configuration/env.Test.json`.

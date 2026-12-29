@@ -6,7 +6,7 @@ namespace DataGEMS.Gateway.Tests.Setup
 {
 	public class TestUser
 	{
-		public const String Issuer = "https://idp.invalid/";
+		public static readonly String Issuer = TestConfiguration.Resolve("%{IdpAuthority}%");
 		public const String Audience = "dg-app-api";
 		public static readonly SecurityKey SigningKey = NewKey();
 
@@ -24,12 +24,12 @@ namespace DataGEMS.Gateway.Tests.Setup
 			return new RsaSecurityKey(RSA.Create(2048)) { KeyId = "test" };
 		}
 
-		public String Token(SecurityKey key = null, String issuer = Issuer, String audience = Audience, TimeSpan? expiresIn = null)
+		public String Token(SecurityKey key = null, String issuer = null, String audience = Audience, TimeSpan? expiresIn = null)
 		{
 			DateTime expires = DateTime.UtcNow.Add(expiresIn ?? TimeSpan.FromMinutes(10));
 			SecurityTokenDescriptor descriptor = new SecurityTokenDescriptor()
 			{
-				Issuer = issuer,
+				Issuer = issuer ?? Issuer,
 				Audience = audience,
 				IssuedAt = expires.AddHours(-1),
 				NotBefore = expires.AddHours(-1),

@@ -8,7 +8,6 @@ namespace DataGEMS.Gateway.Tests
 	public class AuthenticationTests : GatewayTest
 	{
 		private const String Url = "/api/principal/me";
-		private const int Unauthorized = 114;
 
 		public AuthenticationTests(GatewayFixture gateway) : base(gateway) { }
 

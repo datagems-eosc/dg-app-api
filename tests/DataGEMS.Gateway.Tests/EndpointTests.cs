@@ -11,8 +11,6 @@ namespace DataGEMS.Gateway.Tests
 {
 	public class EndpointTests : GatewayTest
 	{
-		private const int Forbidden = 101;
-		private const int Unauthorized = 114;
 		private const String Id = "3d0a8a5e-5d0c-4d5c-9c7e-0a7d1c1b2f10";
 
 		//a new endpoint that anyone may call without a token has to be added here

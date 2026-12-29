@@ -9,9 +9,6 @@ namespace DataGEMS.Gateway.Tests
 {
 	public class IncompleteAnswerTests : GatewayTest
 	{
-		private const int UnderpinningService = 104;
-		private const int NotFound = 113;
-		private const int IncompatibleResponse = 115;
 		private const String Id = "3d0a8a5e-5d0c-4d5c-9c7e-0a7d1c1b2f10";
 
 		public IncompleteAnswerTests(GatewayFixture gateway) : base(gateway) { }
@@ -78,25 +75,25 @@ namespace DataGEMS.Gateway.Tests
 		}
 
 		[Theory]
-		[InlineData("search/disambiguate-intent", "{'query':'rain'}", "https://intent-disambiguation.invalid/api/v1/intent", "{'intent':'unknown'}")]
-		[InlineData("search/package/recommend", $"{{'packagesCount':1,'datasetsPerPackage':1,'datasetIds':['{Id}'],'project':{{'fields':['name']}}}}", "https://dataset-packaging.invalid/recommend/", "{'packages':[{'name':'Climate','datasets':['not an id']}]}")]
+		[InlineData("search/disambiguate-intent", "{'query':'rain'}", "%{IntentDisambiguationBaseUrl}%api/v1/intent", "{'intent':'unknown'}")]
+		[InlineData("search/package/recommend", $"{{'packagesCount':1,'datasetsPerPackage':1,'datasetIds':['{Id}'],'project':{{'fields':['name']}}}}", "%{DatasetPackagingBaseUrl}%recommend/", "{'packages':[{'name':'Climate','datasets':['not an id']}]}")]
 		public async Task Unknown_value_in_an_answer_is_reported(String url, String body, String service, String answer)
 		{
-			this.Services.Answer(HttpMethod.Post, service, HttpStatusCode.OK, answer);
+			this.Services.Answer(HttpMethod.Post, TestConfiguration.Resolve(service), HttpStatusCode.OK, answer);
 
 			await ReadErrorAsync(await this.PostAsync(new TestUser("dg_admin"), $"/api/{url}", JObject.Parse(body)), HttpStatusCode.BadGateway, IncompatibleResponse);
 		}
 
 		[Theory]
-		[InlineData("search/cross-dataset", "{'query':'rain','project':{'fields':['hits.content']}}", $"{SimulatedServices.DataModelManagement}/cross-dataset-discovery/search", "result", "{}", "{'content':{'metadata':{}}}", "{'content':{'metadata':{'results':null}}}", "{'content':{'metadata':{'results':[]}}}")]
-		[InlineData("search/recommend", "{'query':'rain','project':{'fields':['query']}}", "https://query-recommender.invalid/api/v1/recommend-next-queries", "result", "{}", "{'next_queries':null}", "{'next_queries':[]}")]
-		[InlineData("search/disambiguate-query", $"{{'query':'rain','datasetIds':['{Id}'],'project':{{'fields':['results']}}}}", $"{SimulatedServices.DataModelManagement}/query-disambiguation", "result.results", "{'ap':{'nodes':[],'edges':[]}}")]
-		[InlineData("search/package/recommend", $"{{'packagesCount':1,'datasetsPerPackage':1,'datasetIds':['{Id}'],'project':{{'fields':['name']}}}}", "https://dataset-packaging.invalid/recommend/", "packages", "{'packages':[]}")]
+		[InlineData("search/cross-dataset", "{'query':'rain','project':{'fields':['hits.content']}}", "%{DataModelManagementBaseUrl}%api/v1/cross-dataset-discovery/search", "result", "{}", "{'content':{'metadata':{}}}", "{'content':{'metadata':{'results':null}}}", "{'content':{'metadata':{'results':[]}}}")]
+		[InlineData("search/recommend", "{'query':'rain','project':{'fields':['query']}}", "%{QueryRecommenderBaseUrl}%api/v1/recommend-next-queries", "result", "{}", "{'next_queries':null}", "{'next_queries':[]}")]
+		[InlineData("search/disambiguate-query", $"{{'query':'rain','datasetIds':['{Id}'],'project':{{'fields':['results']}}}}", "%{DataModelManagementBaseUrl}%api/v1/query-disambiguation", "result.results", "{'ap':{'nodes':[],'edges':[]}}")]
+		[InlineData("search/package/recommend", $"{{'packagesCount':1,'datasetsPerPackage':1,'datasetIds':['{Id}'],'project':{{'fields':['name']}}}}", "%{DatasetPackagingBaseUrl}%recommend/", "packages", "{'packages':[]}")]
 		public async Task Search_that_finds_nothing_returns_an_empty_list(String url, String body, String service, String list, params String[] answers)
 		{
 			foreach (String answer in answers)
 			{
-				this.Services.Answer(HttpMethod.Post, service, HttpStatusCode.OK, answer);
+				this.Services.Answer(HttpMethod.Post, TestConfiguration.Resolve(service), HttpStatusCode.OK, answer);
 
 				JToken response = await ReadAsync(await this.PostAsync(new TestUser("dg_admin"), $"/api/{url}", JObject.Parse(body)), HttpStatusCode.OK);
 
@@ -119,7 +116,7 @@ namespace DataGEMS.Gateway.Tests
 		[Fact]
 		public async Task Failed_query_in_a_dataset_is_reported_in_the_result()
 		{
-			this.Services.Answer(HttpMethod.Get, "https://in-data-exploration.invalid/explore", HttpStatusCode.OK, "{\"question\":\"rain\",\"sql_query\":\"SELECT city\",\"sql_results\":{\"status\":\"error\",\"message\":\"no such table\",\"data\":null}}");
+			this.Services.Answer(HttpMethod.Get, TestConfiguration.Resolve("%{InDataExplorationBaseUrl}%explore"), HttpStatusCode.OK, "{\"question\":\"rain\",\"sql_query\":\"SELECT city\",\"sql_results\":{\"status\":\"error\",\"message\":\"no such table\",\"data\":null}}");
 			JObject lookup = new JObject() { ["query"] = "rain", ["datasetIds"] = new JArray(Id), ["project"] = Fields("status") };
 
 			JToken response = await ReadAsync(await this.PostAsync(new TestUser("dg_admin"), "/api/search/in-data-explore", lookup), HttpStatusCode.OK);

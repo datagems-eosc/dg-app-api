@@ -9,9 +9,7 @@ namespace DataGEMS.Gateway.Tests
 {
 	public class ConversationTests : GatewayTest
 	{
-		private const int Forbidden = 101;
-		private const int NotFound = 113;
-		private const String Recommendations = "https://query-recommender.invalid/api/v1/recommend-next-queries";
+		private static readonly String Recommendations = TestConfiguration.Resolve("%{QueryRecommenderBaseUrl}%api/v1/recommend-next-queries");
 
 		public ConversationTests(GatewayFixture gateway) : base(gateway) { }
 

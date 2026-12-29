@@ -16,6 +16,19 @@ namespace DataGEMS.Gateway.Tests.Setup
 	[Collection(GatewayCollection.Name)]
 	public abstract class GatewayTest : IAsyncLifetime
 	{
+		//written out and not read from errors.json, so that a test fails when a code changes: clients rely on them
+		protected const int Forbidden = 101;
+		protected const int ModelValidation = 102;
+		protected const int UnsupportedAction = 103;
+		protected const int UnderpinningService = 104;
+		protected const int HashConflict = 107;
+		protected const int UploadRestricted = 109;
+		protected const int InvalidValue = 111;
+		protected const int NotFound = 113;
+		protected const int Unauthorized = 114;
+		protected const int IncompatibleResponse = 115;
+		protected const int ProcessConflict = 116;
+
 		private readonly GatewayFixture _gateway;
 
 		protected SimulatedServices Services => this._gateway.Simulated;

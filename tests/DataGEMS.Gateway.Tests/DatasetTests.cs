@@ -9,10 +9,6 @@ namespace DataGEMS.Gateway.Tests
 {
 	public class DatasetTests : GatewayTest
 	{
-		private const int Forbidden = 101;
-		private const int UnderpinningService = 104;
-		private const int IncompatibleResponse = 115;
-
 		public DatasetTests(GatewayFixture gateway) : base(gateway) { }
 
 		[Fact]

@@ -7,9 +7,6 @@ namespace DataGEMS.Gateway.Tests
 {
 	public class StorageTests : GatewayTest
 	{
-		private const int Forbidden = 101;
-		private const int UploadRestricted = 109;
-		private const int NotFound = 113;
 		private const String Upload = "/api/storage/upload/dataset";
 
 		public StorageTests(GatewayFixture gateway) : base(gateway) { }

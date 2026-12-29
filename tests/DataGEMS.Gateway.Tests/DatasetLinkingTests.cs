@@ -7,8 +7,7 @@ namespace DataGEMS.Gateway.Tests
 {
 	public class DatasetLinkingTests : GatewayTest
 	{
-		private const int Forbidden = 101;
-		private const String Service = "https://dataset-linking.invalid/jobs";
+		private static readonly String Service = TestConfiguration.Resolve("%{DatasetLinkingBaseUrl}%jobs");
 		private const String Url = "/api/dataset/linking";
 
 		public DatasetLinkingTests(GatewayFixture gateway) : base(gateway) { }

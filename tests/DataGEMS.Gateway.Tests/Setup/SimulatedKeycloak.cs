@@ -9,7 +9,7 @@ namespace DataGEMS.Gateway.Tests.Setup
 	/// </summary>
 	public class SimulatedKeycloak
 	{
-		public const String BaseUrl = "https://keycloak.invalid/";
+		public static readonly String BaseUrl = TestConfiguration.Resolve("%{AAIBaseUrl}%");
 
 		private class Group
 		{

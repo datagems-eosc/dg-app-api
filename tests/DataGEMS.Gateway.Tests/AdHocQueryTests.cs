@@ -7,10 +7,7 @@ namespace DataGEMS.Gateway.Tests
 {
 	public class AdHocQueryTests : GatewayTest
 	{
-		private const int Forbidden = 101;
-		private const int ModelValidation = 102;
-		private const int NotFound = 113;
-		private const String Service = $"{SimulatedServices.DataModelManagement}/polyglot/query";
+		private static readonly String Service = $"{SimulatedServices.DataModelManagement}/polyglot/query";
 		private const String Evaluate = "/api/search/ad-hoc/evaluate?f=id";
 
 		public AdHocQueryTests(GatewayFixture gateway) : base(gateway) { }

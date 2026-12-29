@@ -7,9 +7,8 @@ namespace DataGEMS.Gateway.Tests
 {
 	public class PilotTests : GatewayTest
 	{
-		private const int Forbidden = 101;
-		private const String CorpusAnalysis = "https://cross-dataset-discovery.invalid/corpus-analysis-search/";
-		private const String LinguisticFeatures = "https://in-data-exploration.invalid/linguisticFeatures";
+		private static readonly String CorpusAnalysis = TestConfiguration.Resolve("%{CrossDatasetDiscoveryBaseUrl}%corpus-analysis-search/");
+		private static readonly String LinguisticFeatures = TestConfiguration.Resolve("%{InDataExplorationBaseUrl}%linguisticFeatures");
 
 		public PilotTests(GatewayFixture gateway) : base(gateway) { }
 
@@ -18,7 +17,7 @@ namespace DataGEMS.Gateway.Tests
 		[InlineData("documents")]
 		public async Task Mathe_materials_are_recommended(String kind)
 		{
-			this.Services.Answer(HttpMethod.Post, $"https://dataset-recommender.invalid/mathe/recommend/{kind}", HttpStatusCode.OK, "{\"question_id\":7,\"recommendations\":[{\"material_id\":42}]}");
+			this.Services.Answer(HttpMethod.Post, TestConfiguration.Resolve($"%{{DatasetRecommenderBaseUrl}}%mathe/recommend/{kind}"), HttpStatusCode.OK, "{\"question_id\":7,\"recommendations\":[{\"material_id\":42}]}");
 			JObject lookup = new JObject() { ["questionId"] = 7, ["question"] = "What is a derivative?", ["recommendedMaterialsCount"] = 1 };
 
 			JToken response = await ReadAsync(await this.PostAsync(new TestUser("dg_user"), $"/api/pilot/mathe/recommend/{kind}", lookup), HttpStatusCode.OK);

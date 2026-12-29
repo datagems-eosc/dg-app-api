@@ -8,8 +8,6 @@ namespace DataGEMS.Gateway.Tests
 {
 	public class UserSettingsTests : GatewayTest
 	{
-		private const int Forbidden = 101;
-		private const int HashConflict = 107;
 		private const String Persist = "/api/user/settings/persist?f=id&f=value&f=eTag";
 
 		public UserSettingsTests(GatewayFixture gateway) : base(gateway) { }

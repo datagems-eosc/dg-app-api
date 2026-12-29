@@ -8,7 +8,6 @@ namespace DataGEMS.Gateway.Tests
 {
 	public class UserFavoriteTests : GatewayTest
 	{
-		private const int NotFound = 113;
 		private const String Url = "/api/user/settings/favorites/dataset";
 
 		public UserFavoriteTests(GatewayFixture gateway) : base(gateway) { }

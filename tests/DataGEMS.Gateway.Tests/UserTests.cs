@@ -7,8 +7,6 @@ namespace DataGEMS.Gateway.Tests
 {
 	public class UserTests : GatewayTest
 	{
-		private const int Forbidden = 101;
-		private const int ModelValidation = 102;
 		private const String Orcid = "0000-0002-1825-0097";
 
 		public UserTests(GatewayFixture gateway) : base(gateway) { }
@@ -70,7 +68,7 @@ namespace DataGEMS.Gateway.Tests
 			String url = $"{SimulatedServices.UserProfilerMe}/orcid";
 			this.Services.Answer(HttpMethod.Put, url, HttpStatusCode.OK, "{}");
 			this.Services.Answer(HttpMethod.Delete, url, HttpStatusCode.OK, "{}");
-			this.Services.Answer(HttpMethod.Get, $"https://user-profiler.invalid/orcid/{Orcid}/summary", HttpStatusCode.OK, $"{{\"id\":\"{Orcid}\",\"name\":\"Test Researcher\"}}");
+			this.Services.Answer(HttpMethod.Get, TestConfiguration.Resolve($"%{{UserProfilerBaseUrl}}%orcid/{Orcid}/summary"), HttpStatusCode.OK, $"{{\"id\":\"{Orcid}\",\"name\":\"Test Researcher\"}}");
 
 			await ReadAsync(await this.PostAsync(user, "/api/user/profile/me/orcid/persist?f=orcid.id", new JObject() { ["id"] = Orcid }), HttpStatusCode.OK);
 			Assert.Contains(Orcid, Assert.Single(this.Services.Requests, x => x.Method == HttpMethod.Put && x.Url == url).Body);

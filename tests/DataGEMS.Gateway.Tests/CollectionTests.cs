@@ -8,10 +8,6 @@ namespace DataGEMS.Gateway.Tests
 {
 	public class CollectionTests : GatewayTest
 	{
-		private const int Forbidden = 101;
-		private const int ModelValidation = 102;
-		private const int NotFound = 113;
-
 		public CollectionTests(GatewayFixture gateway) : base(gateway) { }
 
 		[Fact]

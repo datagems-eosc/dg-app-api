@@ -25,11 +25,11 @@ namespace DataGEMS.Gateway.Tests.Setup
 	/// </summary>
 	public class SimulatedServices : HttpMessageHandler
 	{
-		public const String IdpToken = "https://idp.invalid/token";
-		public const String UserProfilerMe = "https://user-profiler.invalid/user/me";
-		public const String DataModelManagement = "https://data-model-management.invalid/api/v1";
-		public const String DatasetSearch = $"{DataModelManagement}/dataset/search";
-		public const String Airflow = "https://airflow.invalid/api/v2/dags";
+		public static readonly String IdpToken = TestConfiguration.Resolve("%{IdpClientAccessTokenUrl}%");
+		public static readonly String UserProfilerMe = TestConfiguration.Resolve("%{UserProfilerBaseUrl}%user/me");
+		public static readonly String DataModelManagement = TestConfiguration.Resolve("%{DataModelManagementBaseUrl}%api/v1");
+		public static readonly String DatasetSearch = $"{DataModelManagement}/dataset/search";
+		public static readonly String Airflow = TestConfiguration.Resolve("%{AirflowBaseUrl}%api/v2/dags");
 
 		private ConcurrentDictionary<String, Func<SimulatedRequest, HttpResponseMessage>> _answers;
 
@@ -102,7 +102,7 @@ namespace DataGEMS.Gateway.Tests.Setup
 		public void AnswerWorkflows()
 		{
 			//the gateway keeps the token between the tests, so most of them don't see this request
-			this.Answer(HttpMethod.Post, "https://airflow.invalid/auth/token", HttpStatusCode.Created, new JObject() { ["access_token"] = "airflow-token" }.ToString());
+			this.Answer(HttpMethod.Post, TestConfiguration.Resolve("%{AirflowBaseUrl}%auth/token"), HttpStatusCode.Created, new JObject() { ["access_token"] = "airflow-token" }.ToString());
 			this.Answer(HttpMethod.Get, Airflow, request =>
 			{
 				JArray workflows = new JArray(QueryHelpers.ParseQuery(request.Uri.Query)["tags"].Select(x => new JObject()

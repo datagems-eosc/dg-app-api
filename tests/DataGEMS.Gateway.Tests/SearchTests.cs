@@ -7,16 +7,14 @@ namespace DataGEMS.Gateway.Tests
 {
 	public class SearchTests : GatewayTest
 	{
-		private const int Forbidden = 101;
-		private const int ModelValidation = 102;
-		private const String CrossDataset = $"{SimulatedServices.DataModelManagement}/cross-dataset-discovery/search";
-		private const String InData = "https://in-data-exploration.invalid/explore";
-		private const String Intent = "https://intent-disambiguation.invalid/api/v1/intent";
-		private const String QueryDisambiguation = $"{SimulatedServices.DataModelManagement}/query-disambiguation";
-		private const String Keywords = $"{SimulatedServices.DataModelManagement}/generic-document/keyword-search";
-		private const String KeywordsPattern = "https://ap-generator.invalid/api/v1/generic-document/keyword-search";
-		private const String DatasetRecommendation = $"{SimulatedServices.DataModelManagement}/dataset-recsys/recommend";
-		private const String Packages = "https://dataset-packaging.invalid/recommend/";
+		private static readonly String CrossDataset = $"{SimulatedServices.DataModelManagement}/cross-dataset-discovery/search";
+		private static readonly String InData = TestConfiguration.Resolve("%{InDataExplorationBaseUrl}%explore");
+		private static readonly String Intent = TestConfiguration.Resolve("%{IntentDisambiguationBaseUrl}%api/v1/intent");
+		private static readonly String QueryDisambiguation = $"{SimulatedServices.DataModelManagement}/query-disambiguation";
+		private static readonly String Keywords = $"{SimulatedServices.DataModelManagement}/generic-document/keyword-search";
+		private static readonly String KeywordsPattern = TestConfiguration.Resolve("%{APGeneratorBaseUrl}%api/v1/generic-document/keyword-search");
+		private static readonly String DatasetRecommendation = $"{SimulatedServices.DataModelManagement}/dataset-recsys/recommend";
+		private static readonly String Packages = TestConfiguration.Resolve("%{DatasetPackagingBaseUrl}%recommend/");
 
 		public SearchTests(GatewayFixture gateway) : base(gateway) { }
 

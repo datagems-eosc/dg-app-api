@@ -10,10 +10,6 @@ namespace DataGEMS.Gateway.Tests
 {
 	public class WorkflowProcessTests : GatewayTest
 	{
-		private const int Forbidden = 101;
-		private const int UnderpinningService = 104;
-		private const int NotFound = 113;
-		private const int ProcessConflict = 116;
 		private const String Url = "/api/workflow-process";
 		private static readonly String[] OnboardingSteps = ["DatasetOnboarding", "DatasetProfiling", "DatasetLinkingReport", "DatasetPackaging", "DatasetRecommendationRegistering", "CDD_Ingest"];
 		private static readonly String[] MetadataUpdateSteps = ["DatasetDmmMetadataUpdate", "DatasetCddMetadataUpdate", "DatasetPackagingMetadataUpdate", "DatasetRecommenderMetadataUpdate", "DatasetLinkingMetadataUpdate"];

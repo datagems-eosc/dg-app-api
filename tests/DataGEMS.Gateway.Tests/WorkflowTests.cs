@@ -7,8 +7,7 @@ namespace DataGEMS.Gateway.Tests
 {
 	public class WorkflowTests : GatewayTest
 	{
-		private const int UnderpinningService = 104;
-		private const String Run = $"{SimulatedServices.Airflow}/DatasetProfiling/dagRuns/run";
+		private static readonly String Run = $"{SimulatedServices.Airflow}/DatasetProfiling/dagRuns/run";
 
 		public WorkflowTests(GatewayFixture gateway) : base(gateway) { }
 

@@ -8,10 +8,6 @@ namespace DataGEMS.Gateway.Tests
 {
 	public class MalformedRequestTests : GatewayTest
 	{
-		private const int ModelValidation = 102;
-		private const int UnsupportedAction = 103;
-		private const int InvalidValue = 111;
-		private const int NotFound = 113;
 		private const String Id = "3d0a8a5e-5d0c-4d5c-9c7e-0a7d1c1b2f10";
 
 		public MalformedRequestTests(GatewayFixture gateway) : base(gateway) { }

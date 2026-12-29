@@ -7,7 +7,6 @@ namespace DataGEMS.Gateway.Tests
 {
 	public class ValidationTests : GatewayTest
 	{
-		private const int ModelValidation = 102;
 		private const String Id = "3d0a8a5e-5d0c-4d5c-9c7e-0a7d1c1b2f10";
 		private const String Paging = "page: {'offset':0,'size':10}";
 		private const String NewAndExistingConversation = $"conversationOptions: {{'conversationId':'{Id}','autoCreateConversation':true}} > conversationOptions.autoCreateConversation";
