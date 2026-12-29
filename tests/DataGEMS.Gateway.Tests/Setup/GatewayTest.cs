@@ -1,5 +1,7 @@
 ﻿using DataGEMS.Gateway.App.Data;
+using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
+using Newtonsoft.Json;
 using Newtonsoft.Json.Linq;
 using System.Net;
 using System.Net.Http.Headers;
@@ -18,6 +20,7 @@ namespace DataGEMS.Gateway.Tests.Setup
 
 		protected SimulatedServices Services => this._gateway.Simulated;
 		protected SimulatedKeycloak Keycloak => this._gateway.Simulated.Keycloak;
+		protected String Storage => this._gateway.Storage;
 
 		protected GatewayTest(GatewayFixture gateway)
 		{
@@ -46,9 +49,14 @@ namespace DataGEMS.Gateway.Tests.Setup
 			return this.SendAsync(user.Token(), HttpMethod.Get, url);
 		}
 
-		protected Task<HttpResponseMessage> PostAsync(TestUser user, String url, JObject body)
+		protected Task<HttpResponseMessage> PostAsync(TestUser user, String url, JToken body = null)
 		{
-			return this.SendAsync(user.Token(), HttpMethod.Post, url, body);
+			return this.SendAsync(user.Token(), HttpMethod.Post, url, body == null ? null : new StringContent(body.ToString(Formatting.None), Encoding.UTF8, "application/json"));
+		}
+
+		protected Task<HttpResponseMessage> PostFileAsync(TestUser user, String url, String fileName, String text)
+		{
+			return this.SendAsync(user.Token(), HttpMethod.Post, url, new MultipartFormDataContent() { { new StringContent(text), "file", fileName } });
 		}
 
 		protected Task<HttpResponseMessage> DeleteAsync(TestUser user, String url)
@@ -56,12 +64,19 @@ namespace DataGEMS.Gateway.Tests.Setup
 			return this.SendAsync(user.Token(), HttpMethod.Delete, url);
 		}
 
-		private async Task<HttpResponseMessage> SendAsync(String token, HttpMethod method, String url, JObject body = null)
+		protected async Task<HttpResponseMessage> SendAsync(String token, HttpMethod method, String url, HttpContent content = null)
 		{
-			HttpRequestMessage request = new HttpRequestMessage(method, url);
+			HttpRequestMessage request = new HttpRequestMessage(method, url) { Content = content };
 			if (token != null) request.Headers.Authorization = new AuthenticationHeaderValue("Bearer", token);
-			if (body != null) request.Content = new StringContent(body.ToString(), Encoding.UTF8, "application/json");
 			return await this._gateway.CreateClient().SendAsync(request);
+		}
+
+		/// <summary>
+		/// The part of a query that says which fields to return.
+		/// </summary>
+		protected static JObject Fields(params String[] fields)
+		{
+			return new JObject() { ["fields"] = new JArray(fields) };
 		}
 
 		/// <summary>
@@ -96,6 +111,15 @@ namespace DataGEMS.Gateway.Tests.Setup
 		protected Task<T> InDatabaseAsync<T>(Func<AppDbContext, Task<T>> action)
 		{
 			return this.InServicesAsync(x => action(x.GetRequiredService<AppDbContext>()));
+		}
+
+		/// <summary>
+		/// Sends the first request of the user, with which the gateway stores them, and returns their id in the gateway.
+		/// </summary>
+		protected async Task<Guid> RegisterAsync(TestUser user)
+		{
+			await ReadAsync(await this.GetAsync(user, "/api/principal/me"), HttpStatusCode.OK);
+			return await this.InDatabaseAsync(db => db.Users.Where(x => x.IdpSubjectId == user.Subject).Select(x => x.Id).SingleAsync());
 		}
 
 		protected Task<Guid> AddCollectionAsync(String name = "Collection")

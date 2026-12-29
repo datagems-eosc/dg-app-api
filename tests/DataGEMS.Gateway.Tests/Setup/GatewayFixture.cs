@@ -17,8 +17,8 @@ namespace DataGEMS.Gateway.Tests.Setup
 		private const String VariablePrefix = "DG_GW_";
 
 		private readonly TestDatabase _database = new TestDatabase();
-		private readonly String _storage = Path.Combine(Path.GetTempPath(), $"dg-app-api-tests-{Guid.NewGuid()}");
 
+		public String Storage { get; } = Path.Combine(Path.GetTempPath(), $"dg-app-api-tests-{Guid.NewGuid()}");
 		public SimulatedServices Simulated { get; } = new SimulatedServices();
 
 		public async Task InitializeAsync()
@@ -28,9 +28,9 @@ namespace DataGEMS.Gateway.Tests.Setup
 			//the variables of the developer are removed, so that they can't replace a value of env.Test.json. This changes only the test process
 			foreach (String name in Environment.GetEnvironmentVariables().Keys.Cast<String>().Where(x => x.StartsWith(VariablePrefix, StringComparison.OrdinalIgnoreCase)).ToList()) Environment.SetEnvironmentVariable(name, null);
 			Environment.SetEnvironmentVariable($"{VariablePrefix}AppConnectionString", this._database.ConnectionString);
-			Environment.SetEnvironmentVariable($"{VariablePrefix}MyStorageBasePath", this._storage);
-			Environment.SetEnvironmentVariable($"{VariablePrefix}DatasetStagingBasePath", this._storage);
-			Environment.SetEnvironmentVariable($"{VariablePrefix}DatasetBasePath", this._storage);
+			Environment.SetEnvironmentVariable($"{VariablePrefix}MyStorageBasePath", this.Storage);
+			Environment.SetEnvironmentVariable($"{VariablePrefix}DatasetStagingBasePath", this.Storage);
+			Environment.SetEnvironmentVariable($"{VariablePrefix}DatasetBasePath", this.Storage);
 		}
 
 		protected override void ConfigureWebHost(IWebHostBuilder builder)
@@ -53,7 +53,7 @@ namespace DataGEMS.Gateway.Tests.Setup
 		{
 			await base.DisposeAsync();
 			await this._database.DisposeAsync();
-			if (Directory.Exists(this._storage)) Directory.Delete(this._storage, true);
+			if (Directory.Exists(this.Storage)) Directory.Delete(this.Storage, true);
 		}
 	}
 

@@ -1,4 +1,5 @@
-﻿using Microsoft.IdentityModel.JsonWebTokens;
+﻿using DataGEMS.Gateway.App.Common;
+using Microsoft.IdentityModel.JsonWebTokens;
 using Microsoft.AspNetCore.WebUtilities;
 using Newtonsoft.Json.Linq;
 using System.Collections.Concurrent;
@@ -26,7 +27,9 @@ namespace DataGEMS.Gateway.Tests.Setup
 	{
 		public const String IdpToken = "https://idp.invalid/token";
 		public const String UserProfilerMe = "https://user-profiler.invalid/user/me";
-		public const String DatasetSearch = "https://data-model-management.invalid/api/v1/dataset/search";
+		public const String DataModelManagement = "https://data-model-management.invalid/api/v1";
+		public const String DatasetSearch = $"{DataModelManagement}/dataset/search";
+		public const String Airflow = "https://airflow.invalid/api/v2/dags";
 
 		private ConcurrentDictionary<String, Func<SimulatedRequest, HttpResponseMessage>> _answers;
 
@@ -62,23 +65,79 @@ namespace DataGEMS.Gateway.Tests.Setup
 
 		public void AnswerDatasets(params (Guid Id, String Name)[] datasets)
 		{
-			JArray items = new JArray(datasets.Select(x => new JObject()
+			this.AnswerDatasetProfiles(datasets.Select(x => Dataset(x.Id, x.Name)).ToArray());
+		}
+
+		/// <summary>
+		/// The datasets that the user may see in Data Model Management. Like there, a request for certain ids gets only those.
+		/// </summary>
+		public void AnswerDatasetProfiles(params JObject[] datasets)
+		{
+			this.Answer(HttpMethod.Get, DatasetSearch, request =>
 			{
-				["nodes"] = new JArray(new JObject()
+				List<String> ids = QueryHelpers.ParseQuery(request.Uri.Query).TryGetValue("nodeIds", out var value) ? value.ToList() : null;
+				JArray items = new JArray(datasets.Where(x => ids == null || ids.Contains((String)x["nodes"][0]["id"])));
+				return Json(new JObject() { ["code"] = 200, ["datasets"] = items, ["offset"] = 0, ["count"] = items.Count, ["total"] = items.Count });
+			});
+		}
+
+		public static JObject Dataset(Guid id, String name, String status = "ready", params JObject[] files)
+		{
+			JObject dataset = Node(id, new JObject() { ["name"] = name, ["status"] = status }, "sc:Dataset");
+			return new JObject()
+			{
+				["nodes"] = new JArray(new JObject[] { dataset }.Concat(files)),
+				["edges"] = new JArray(files.Select(x => new JObject() { ["from"] = id.ToString(), ["to"] = x["id"], ["labels"] = new JArray("distribution") }))
+			};
+		}
+
+		public static JObject Node(Guid id, JObject properties, params String[] labels)
+		{
+			return new JObject() { ["id"] = id.ToString(), ["labels"] = new JArray(labels), ["properties"] = properties };
+		}
+
+		/// <summary>
+		/// Answers like an Airflow that has one workflow of each kind, with the name of the kind as its id.
+		/// </summary>
+		public void AnswerWorkflows()
+		{
+			//the gateway keeps the token between the tests, so most of them don't see this request
+			this.Answer(HttpMethod.Post, "https://airflow.invalid/auth/token", HttpStatusCode.Created, new JObject() { ["access_token"] = "airflow-token" }.ToString());
+			this.Answer(HttpMethod.Get, Airflow, request =>
+			{
+				JArray workflows = new JArray(QueryHelpers.ParseQuery(request.Uri.Query)["tags"].Select(x => new JObject()
 				{
-					["id"] = x.Id.ToString(),
-					["labels"] = new JArray("sc:Dataset"),
-					["properties"] = new JObject() { ["name"] = x.Name }
-				}),
-				["edges"] = new JArray()
-			}));
-			JObject body = new JObject() { ["code"] = 200, ["datasets"] = items, ["offset"] = 0, ["count"] = datasets.Length, ["total"] = datasets.Length };
-			this.Answer(HttpMethod.Get, DatasetSearch, HttpStatusCode.OK, body.ToString());
+					["dag_id"] = x,
+					["dag_display_name"] = x,
+					["tags"] = new JArray(new JObject() { ["name"] = x, ["dag_id"] = x })
+				}));
+				return Json(new JObject() { ["dags"] = workflows, ["total_entries"] = workflows.Count });
+			});
+			foreach (String kind in Enum.GetNames<WorkflowDefinitionKind>())
+			{
+				this.Answer(HttpMethod.Post, $"{Airflow}/{kind}/dagRuns", x => Json(new JObject() { ["dag_run_id"] = Guid.NewGuid().ToString(), ["dag_id"] = kind, ["state"] = "queued" }));
+			}
+		}
+
+		/// <summary>
+		/// The workflows that the gateway started, in their order, with the values that it sent.
+		/// </summary>
+		public List<(String Kind, JToken Values)> StartedWorkflows()
+		{
+			return this.Requests
+				.Where(x => x.Method == HttpMethod.Post && x.Url.StartsWith(Airflow) && x.Url.EndsWith("/dagRuns"))
+				.Select(x => (x.Url.Substring(Airflow.Length + 1).Split('/')[0], JObject.Parse(x.Body)["conf"]))
+				.ToList();
 		}
 
 		public static HttpResponseMessage Response(HttpStatusCode status, String body = null)
 		{
 			return new HttpResponseMessage(status) { Content = new StringContent(body ?? String.Empty, Encoding.UTF8, "application/json") };
+		}
+
+		public static HttpResponseMessage Json(JToken body)
+		{
+			return Response(HttpStatusCode.OK, body.ToString());
 		}
 
 		public static String ExchangedToken(TestUser user)

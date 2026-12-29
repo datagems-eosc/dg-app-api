@@ -130,6 +130,86 @@ namespace DataGEMS.Gateway.Tests
 			Assert.Contains(error["context"]["errors"], x => "Name".Equals((String)x["field"], StringComparison.OrdinalIgnoreCase));
 		}
 
+		[Fact]
+		public async Task Editor_can_add_and_remove_a_dataset()
+		{
+			TestUser user = new TestUser("dg_user");
+			Guid id = await this.AddCollectionAsync();
+			this.Keycloak.GrantCollection(user, id, "dg_col-browse", "dg_col-edit");
+			Guid datasetId = Guid.NewGuid();
+			this.Keycloak.GrantDataset(user, datasetId, "dg_ds-browse");
+			this.Services.AnswerDatasets((datasetId, "Weather"));
+
+			await ReadAsync(await this.PostAsync(user, $"/api/collection/{id}/dataset/{datasetId}?f=id"), HttpStatusCode.OK);
+			JToken collection = await ReadAsync(await this.GetAsync(user, $"/api/collection/{id}?f=datasets.id&f=datasets.name"), HttpStatusCode.OK);
+			Assert.Equal("Weather", (String)Assert.Single(collection["datasets"])["name"]);
+
+			await ReadAsync(await this.DeleteAsync(user, $"/api/collection/{id}/dataset/{datasetId}?f=id"), HttpStatusCode.OK);
+			Assert.Empty(await this.DatasetsAsync(id));
+			await ReadErrorAsync(await this.DeleteAsync(user, $"/api/collection/{id}/dataset/{datasetId}?f=id"), HttpStatusCode.NotFound, NotFound);
+		}
+
+		[Fact]
+		public async Task Dataset_that_the_user_cannot_see_is_not_added()
+		{
+			TestUser user = new TestUser("dg_user");
+			Guid id = await this.AddCollectionAsync();
+			this.Keycloak.GrantCollection(user, id, "dg_col-browse", "dg_col-edit");
+			this.Services.AnswerDatasets();
+
+			await ReadErrorAsync(await this.PostAsync(user, $"/api/collection/{id}/dataset/{Guid.NewGuid()}?f=id"), HttpStatusCode.NotFound, NotFound);
+
+			Assert.Empty(await this.DatasetsAsync(id));
+		}
+
+		[Fact]
+		public async Task Grant_to_read_is_not_enough_to_change_the_datasets()
+		{
+			TestUser editor = new TestUser("dg_admin");
+			TestUser user = new TestUser("dg_user");
+			Guid id = await this.AddCollectionAsync();
+			this.Keycloak.GrantCollection(user, id, "dg_col-browse");
+			Guid datasetId = Guid.NewGuid();
+			Guid other = Guid.NewGuid();
+			this.Services.AnswerDatasets((datasetId, "Weather"), (other, "Rivers"));
+			await ReadAsync(await this.PostAsync(editor, $"/api/collection/{id}/dataset/{datasetId}?f=id"), HttpStatusCode.OK);
+
+			await ReadErrorAsync(await this.PostAsync(user, $"/api/collection/{id}/dataset/{other}?f=id"), HttpStatusCode.Forbidden, Forbidden);
+			await ReadErrorAsync(await this.DeleteAsync(user, $"/api/collection/{id}/dataset/{datasetId}?f=id"), HttpStatusCode.Forbidden, Forbidden);
+			await ReadErrorAsync(await this.PostAsync(user, "/api/collection/patch/dataset?f=id", WithDatasets(id, other)), HttpStatusCode.Forbidden, Forbidden);
+
+			Assert.Equal(new Guid[] { datasetId }, await this.DatasetsAsync(id));
+		}
+
+		[Fact]
+		public async Task Saved_list_of_datasets_replaces_the_earlier_one()
+		{
+			TestUser user = new TestUser("dg_user");
+			Guid first = Guid.NewGuid();
+			Guid second = Guid.NewGuid();
+			this.Services.AnswerDatasets((first, "Weather"), (second, "Rivers"));
+			JObject model = WithDatasets(null, first);
+			model["code"] = "code";
+			model["name"] = "Collection";
+
+			JToken created = await ReadAsync(await this.PostAsync(user, "/api/collection/persist/deep?f=id", model), HttpStatusCode.OK);
+			Guid id = (Guid)created["id"];
+			Assert.Equal(new Guid[] { first }, await this.DatasetsAsync(id));
+
+			await ReadAsync(await this.PostAsync(user, "/api/collection/patch/dataset?f=id", WithDatasets(id, second)), HttpStatusCode.OK);
+			Assert.Equal(new Guid[] { second }, await this.DatasetsAsync(id));
+		}
+
+		private Task<List<Guid>> DatasetsAsync(Guid collectionId)
+		{
+			return this.InDatabaseAsync(db => db.DatasetCollections.Where(x => x.CollectionId == collectionId).Select(x => x.DatasetId).ToListAsync());
+		}
+
+		private static JObject WithDatasets(Guid? id, params Guid[] datasetIds)
+		{
+			return new JObject() { ["id"] = id, ["datasets"] = new JArray(datasetIds) };
+		}
+
 		private static JObject Collection(Guid? id, String name)
 		{
 			return new JObject() { ["id"] = id, ["code"] = "code", ["name"] = name };
