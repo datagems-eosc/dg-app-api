@@ -210,11 +210,50 @@ namespace DataGEMS.Gateway.Tests
 			Assert.Equal(OnboardingSteps, configuration["items"].First(x => (int)x["kind"] == 0)["steps"].OrderBy(x => (int)x["order"]).Select(x => (String)x["taskId"]));
 		}
 
+		[Fact]
+		public async Task Queries_return_the_total_only_when_it_is_asked_for()
+		{
+			TestUser admin = new TestUser("dg_admin");
+			Guid datasetId = Guid.NewGuid();
+			List<Guid> processIds = await this.AddProcessesAsync(datasetId, 3);
+			JObject processes = new JObject() { ["datasetIds"] = new JArray(datasetId) };
+			JObject steps = new JObject() { ["processIds"] = new JArray(processIds) };
+
+			foreach ((String url, JObject lookup) in new (String, JObject)[] { ($"{Url}/query", processes), ($"{Url}/step/query", steps) })
+			{
+				foreach ((int offset, bool? countAll, int items, int count) in new (int, bool?, int, int)[] { (0, true, 2, 3), (2, true, 1, 3), (3, true, 0, 3), (0, false, 2, 2), (0, null, 2, 2) })
+				{
+					lookup["page"] = new JObject() { ["offset"] = offset, ["size"] = 2 };
+					lookup["order"] = new JObject() { ["items"] = new JArray("-createdAt") };
+					lookup["metadata"] = countAll == null ? null : new JObject() { ["countAll"] = countAll };
+					lookup["project"] = Fields("id");
+
+					JToken result = await ReadAsync(await this.PostAsync(admin, url, lookup), HttpStatusCode.OK);
+
+					Assert.Equal(items, result["items"].Count());
+					Assert.Equal(count, (int)result["count"]);
+				}
+			}
+		}
+
 		private TestUser Editor(Guid datasetId)
 		{
 			TestUser user = new TestUser("dg_user");
 			this.Keycloak.GrantDataset(user, datasetId, "dg_ds-edit");
 			return user;
+		}
+
+		//finished processes of the dataset, each with one step
+		private Task<List<Guid>> AddProcessesAsync(Guid datasetId, int number)
+		{
+			return this.InDatabaseAsync(async db =>
+			{
+				List<WorkflowProcess> processes = Enumerable.Range(0, number).Select(x => DateTime.UtcNow.AddSeconds(x)).Select(x => new WorkflowProcess() { Id = Guid.NewGuid(), ProcessId = Guid.NewGuid(), DatasetId = datasetId, Status = WorkflowProcessStatus.Succeeded, CreatedAt = x, UpdatedAt = x }).ToList();
+				db.WorkflowProcesses.AddRange(processes);
+				db.WorkflowProcessSteps.AddRange(processes.Select(x => new WorkflowProcessStep() { Id = Guid.NewGuid(), ProcessId = x.Id, StepId = Guid.NewGuid(), Status = x.Status, CreatedAt = x.CreatedAt, UpdatedAt = x.UpdatedAt }));
+				await db.SaveChangesAsync();
+				return processes.Select(x => x.Id).ToList();
+			});
 		}
 
 		private async Task StartMetadataUpdateAsync(TestUser user, Guid datasetId)
