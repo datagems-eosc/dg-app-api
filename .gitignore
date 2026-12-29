@@ -10,3 +10,5 @@ src/DataGEMS.Gateway.Api/DataGEMS.Gateway.Api.csproj.user
 CLAUDE.md
 .claude/
 CLAUDE.local.md
+tests/DataGEMS.Gateway.Tests/bin/
+tests/DataGEMS.Gateway.Tests/obj/

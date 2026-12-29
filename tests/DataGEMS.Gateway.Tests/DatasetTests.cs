@@ -1,0 +1,98 @@
+﻿using DataGEMS.Gateway.Tests.Setup;
+using Newtonsoft.Json.Linq;
+using System.Net;
+using Xunit;
+
+namespace DataGEMS.Gateway.Tests
+{
+	public class DatasetTests : GatewayTest
+	{
+		private const int Forbidden = 101;
+		private const int UnderpinningService = 104;
+		private const int IncompatibleResponse = 115;
+
+		public DatasetTests(GatewayFixture gateway) : base(gateway) { }
+
+		[Fact]
+		public async Task User_with_a_grant_can_read_the_dataset()
+		{
+			TestUser user = new TestUser("dg_user");
+			Guid id = Guid.NewGuid();
+			this.Keycloak.GrantDataset(user, id, "dg_ds-browse");
+			this.Services.AnswerDatasets((id, "Weather"));
+
+			JToken dataset = await ReadAsync(await this.GetAsync(user, $"/api/dataset/{id}?f=id&f=name"), HttpStatusCode.OK);
+
+			Assert.Equal(id.ToString(), (String)dataset["id"]);
+			Assert.Equal("Weather", (String)dataset["name"]);
+		}
+
+		[Fact]
+		public async Task Dataset_is_requested_with_the_token_of_the_user_and_a_correlation_id()
+		{
+			TestUser user = new TestUser("dg_user");
+			Guid id = Guid.NewGuid();
+			this.Keycloak.GrantDataset(user, id, "dg_ds-browse");
+			this.Services.AnswerDatasets((id, "Weather"));
+
+			await ReadAsync(await this.GetAsync(user, $"/api/dataset/{id}?f=id"), HttpStatusCode.OK);
+
+			SimulatedRequest request = Assert.Single(this.Services.Requests, x => x.Url == SimulatedServices.DatasetSearch);
+			Assert.Contains($"nodeIds={id}", request.Uri.Query);
+			Assert.Equal($"Bearer {SimulatedServices.ExchangedToken(user)}", request.Message.Headers.Authorization.ToString());
+			Assert.False(String.IsNullOrEmpty(request.Message.Headers.GetValues("x-tracking-correlation").Single()));
+		}
+
+		[Fact]
+		public async Task Grant_on_one_dataset_gives_no_access_to_another()
+		{
+			TestUser user = new TestUser("dg_user");
+			this.Keycloak.GrantDataset(user, Guid.NewGuid(), "dg_ds-browse");
+
+			await ReadErrorAsync(await this.GetAsync(user, $"/api/dataset/{Guid.NewGuid()}?f=id"), HttpStatusCode.Forbidden, Forbidden);
+
+			Assert.DoesNotContain(this.Services.Requests, x => x.Url == SimulatedServices.DatasetSearch);
+		}
+
+		[Fact]
+		public async Task Administrator_can_read_a_dataset_without_a_grant()
+		{
+			TestUser admin = new TestUser("dg_admin");
+			Guid id = Guid.NewGuid();
+			this.Services.AnswerDatasets((id, "Weather"));
+
+			await ReadAsync(await this.GetAsync(admin, $"/api/dataset/{id}?f=id"), HttpStatusCode.OK);
+		}
+
+		[Fact]
+		public async Task Failing_service_is_reported_in_the_common_error_format()
+		{
+			this.Services.Answer(HttpMethod.Get, SimulatedServices.DatasetSearch, HttpStatusCode.InternalServerError, "internal details");
+
+			JToken error = await ReadErrorAsync(await this.GetAsync(new TestUser("dg_admin"), $"/api/dataset/{Guid.NewGuid()}?f=id"), HttpStatusCode.FailedDependency, UnderpinningService);
+
+			JToken cause = Assert.Single(error["causes"]);
+			Assert.Equal("data-model-management", (String)cause["source"]);
+			Assert.Equal(500, (int)cause["statusCode"]);
+			Assert.DoesNotContain("internal details", error.ToString());
+		}
+
+		[Fact]
+		public async Task Unreachable_service_is_reported_as_failing()
+		{
+			this.Services.Answer(HttpMethod.Get, SimulatedServices.DatasetSearch, x => throw new HttpRequestException("unreachable"));
+
+			await ReadErrorAsync(await this.GetAsync(new TestUser("dg_admin"), $"/api/dataset/{Guid.NewGuid()}?f=id"), HttpStatusCode.FailedDependency, UnderpinningService);
+		}
+
+		[Fact]
+		public async Task Unreadable_answer_of_a_service_is_reported()
+		{
+			this.Services.Answer(HttpMethod.Get, SimulatedServices.DatasetSearch, HttpStatusCode.OK, "<html>not json</html>");
+
+			JToken error = await ReadErrorAsync(await this.GetAsync(new TestUser("dg_admin"), $"/api/dataset/{Guid.NewGuid()}?f=id"), HttpStatusCode.BadGateway, IncompatibleResponse);
+
+			Assert.Equal("data-model-management", (String)Assert.Single(error["causes"])["source"]);
+		}
+	}
+}

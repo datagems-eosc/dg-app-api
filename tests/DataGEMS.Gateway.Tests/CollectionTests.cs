@@ -1,0 +1,138 @@
+﻿using DataGEMS.Gateway.Tests.Setup;
+using Microsoft.EntityFrameworkCore;
+using Newtonsoft.Json.Linq;
+using System.Net;
+using Xunit;
+
+namespace DataGEMS.Gateway.Tests
+{
+	public class CollectionTests : GatewayTest
+	{
+		private const int Forbidden = 101;
+		private const int ModelValidation = 102;
+		private const int NotFound = 113;
+
+		public CollectionTests(GatewayFixture gateway) : base(gateway) { }
+
+		[Fact]
+		public async Task User_with_a_grant_can_read_the_collection()
+		{
+			TestUser user = new TestUser("dg_user");
+			Guid id = await this.AddCollectionAsync("Granted");
+			this.Keycloak.GrantCollection(user, id, "dg_col-browse");
+
+			JToken collection = await ReadAsync(await this.GetAsync(user, $"/api/collection/{id}?f=id&f=name"), HttpStatusCode.OK);
+
+			Assert.Equal(id.ToString(), (String)collection["id"]);
+			Assert.Equal("Granted", (String)collection["name"]);
+		}
+
+		[Fact]
+		public async Task Member_of_a_user_group_with_a_grant_can_read_the_collection()
+		{
+			TestUser user = new TestUser("dg_user");
+			Guid id = await this.AddCollectionAsync();
+			this.Keycloak.GrantCollectionThroughGroup(user, "researchers", id, "dg_col-browse");
+
+			await ReadAsync(await this.GetAsync(user, $"/api/collection/{id}?f=id"), HttpStatusCode.OK);
+		}
+
+		[Fact]
+		public async Task User_without_any_grant_cannot_read_a_collection()
+		{
+			TestUser user = new TestUser("dg_user");
+			Guid id = await this.AddCollectionAsync();
+
+			await ReadErrorAsync(await this.GetAsync(user, $"/api/collection/{id}?f=id"), HttpStatusCode.Forbidden, Forbidden);
+		}
+
+		[Fact]
+		public async Task Grant_on_one_collection_gives_no_access_to_another()
+		{
+			TestUser user = new TestUser("dg_user");
+			this.Keycloak.GrantCollection(user, await this.AddCollectionAsync(), "dg_col-browse");
+			Guid other = await this.AddCollectionAsync();
+
+			await ReadErrorAsync(await this.GetAsync(user, $"/api/collection/{other}?f=id"), HttpStatusCode.NotFound, NotFound);
+		}
+
+		[Fact]
+		public async Task Administrator_can_read_a_collection_without_a_grant()
+		{
+			TestUser admin = new TestUser("dg_admin");
+			Guid id = await this.AddCollectionAsync();
+
+			await ReadAsync(await this.GetAsync(admin, $"/api/collection/{id}?f=id"), HttpStatusCode.OK);
+		}
+
+		[Fact]
+		public async Task Query_returns_only_the_collections_with_a_grant()
+		{
+			TestUser user = new TestUser("dg_user");
+			Guid granted = await this.AddCollectionAsync();
+			Guid other = await this.AddCollectionAsync();
+			this.Keycloak.GrantCollection(user, granted, "dg_col-browse");
+			JObject lookup = new JObject() { ["ids"] = new JArray(granted, other), ["project"] = new JObject() { ["fields"] = new JArray("id") } };
+
+			JToken result = await ReadAsync(await this.PostAsync(user, "/api/collection/query", lookup), HttpStatusCode.OK);
+
+			Assert.Equal(new String[] { granted.ToString() }, result["items"].Select(x => (String)x["id"]));
+		}
+
+		[Fact]
+		public async Task User_without_the_required_role_cannot_create_a_collection()
+		{
+			TestUser user = new TestUser();
+			String name = $"Refused {Guid.NewGuid()}";
+
+			await ReadErrorAsync(await this.PostAsync(user, "/api/collection/persist?f=id", Collection(null, name)), HttpStatusCode.Forbidden, Forbidden);
+
+			Assert.False(await this.InDatabaseAsync(db => db.Collections.AnyAsync(x => x.Name == name)));
+		}
+
+		[Fact]
+		public async Task Creator_can_change_and_delete_the_collection()
+		{
+			TestUser user = new TestUser("dg_user");
+
+			JToken created = await ReadAsync(await this.PostAsync(user, "/api/collection/persist?f=id&f=name", Collection(null, "First name")), HttpStatusCode.OK);
+			Guid id = (Guid)created["id"];
+			Assert.Equal("First name", (String)created["name"]);
+
+			await ReadAsync(await this.PostAsync(user, "/api/collection/persist?f=id", Collection(id, "Second name")), HttpStatusCode.OK);
+			JToken changed = await ReadAsync(await this.GetAsync(user, $"/api/collection/{id}?f=id&f=name"), HttpStatusCode.OK);
+			Assert.Equal("Second name", (String)changed["name"]);
+
+			await ReadAsync(await this.DeleteAsync(user, $"/api/collection/{id}"), HttpStatusCode.OK);
+			Assert.False(await this.InDatabaseAsync(db => db.Collections.AnyAsync(x => x.Id == id)));
+		}
+
+		[Fact]
+		public async Task Grant_to_read_is_not_enough_to_change_or_delete()
+		{
+			TestUser user = new TestUser("dg_user");
+			Guid id = await this.AddCollectionAsync("Unchanged");
+			this.Keycloak.GrantCollection(user, id, "dg_col-browse");
+
+			await ReadErrorAsync(await this.PostAsync(user, "/api/collection/persist?f=id", Collection(id, "Changed")), HttpStatusCode.Forbidden, Forbidden);
+			await ReadErrorAsync(await this.DeleteAsync(user, $"/api/collection/{id}"), HttpStatusCode.Forbidden, Forbidden);
+
+			Assert.Equal("Unchanged", await this.InDatabaseAsync(db => db.Collections.Where(x => x.Id == id).Select(x => x.Name).SingleAsync()));
+		}
+
+		[Fact]
+		public async Task Collection_without_a_name_is_invalid()
+		{
+			TestUser user = new TestUser("dg_user");
+
+			JToken error = await ReadErrorAsync(await this.PostAsync(user, "/api/collection/persist?f=id", Collection(null, null)), HttpStatusCode.BadRequest, ModelValidation);
+
+			Assert.Contains(error["context"]["errors"], x => "Name".Equals((String)x["field"], StringComparison.OrdinalIgnoreCase));
+		}
+
+		private static JObject Collection(Guid? id, String name)
+		{
+			return new JObject() { ["id"] = id, ["code"] = "code", ["name"] = name };
+		}
+	}
+}

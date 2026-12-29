@@ -1,0 +1,43 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>net8.0</TargetFramework>
+    <RollForward>Major</RollForward>
+    <Nullable>disable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <IsPackable>false</IsPackable>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Microsoft.AspNetCore.Mvc.Testing" Version="8.0.17" />
+    <PackageReference Include="Microsoft.NET.Test.Sdk" Version="17.11.1" />
+    <PackageReference Include="Testcontainers.PostgreSql" Version="4.17.0" />
+    <PackageReference Include="xunit" Version="2.9.3" />
+    <PackageReference Include="xunit.runner.visualstudio" Version="2.8.2" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\src\DataGEMS.Gateway.Api\DataGEMS.Gateway.Api.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <None Update="Configuration\env.Test.json" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="..\..\db\*.sql" Link="db\%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+
+  <!-- The settings files of the gateway are copied with it, also the ones of the developer, which hold secrets. -->
+  <Target Name="LeaveOutDeveloperSettings" AfterTargets="GetCopyToOutputDirectoryItems">
+    <ItemGroup>
+      <_SourceItemsToCopyToOutputDirectory Remove="@(_SourceItemsToCopyToOutputDirectory)" Condition="$([System.String]::Copy('%(Filename)%(Extension)').EndsWith('.Development.json')) Or $([System.String]::Copy('%(Filename)%(Extension)').EndsWith('.override.json'))" />
+      <_SourceItemsToCopyToOutputDirectoryAlways Remove="@(_SourceItemsToCopyToOutputDirectoryAlways)" Condition="$([System.String]::Copy('%(Filename)%(Extension)').EndsWith('.Development.json')) Or $([System.String]::Copy('%(Filename)%(Extension)').EndsWith('.override.json'))" />
+    </ItemGroup>
+  </Target>
+
+  <Target Name="CheckDeveloperSettings" AfterTargets="Build">
+    <ItemGroup>
+      <_DeveloperSettings Include="$(OutDir)Configuration\*.Development.json;$(OutDir)Configuration\*.override.json" />
+    </ItemGroup>
+    <Error Condition="'@(_DeveloperSettings)' != ''" Text="Settings of the developer were copied to the test output: @(_DeveloperSettings)" />
+  </Target>
+
+</Project>

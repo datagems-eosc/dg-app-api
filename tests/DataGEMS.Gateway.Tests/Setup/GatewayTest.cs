@@ -1,0 +1,112 @@
+﻿using DataGEMS.Gateway.App.Data;
+using Microsoft.Extensions.DependencyInjection;
+using Newtonsoft.Json.Linq;
+using System.Net;
+using System.Net.Http.Headers;
+using System.Text;
+using Xunit;
+
+namespace DataGEMS.Gateway.Tests.Setup
+{
+	/// <summary>
+	/// Base of all the tests. The tests run one at a time, each with new simulated services. The database keeps its data for the whole run, so use new ids.
+	/// </summary>
+	[Collection(GatewayCollection.Name)]
+	public abstract class GatewayTest : IAsyncLifetime
+	{
+		private readonly GatewayFixture _gateway;
+
+		protected SimulatedServices Services => this._gateway.Simulated;
+		protected SimulatedKeycloak Keycloak => this._gateway.Simulated.Keycloak;
+
+		protected GatewayTest(GatewayFixture gateway)
+		{
+			this._gateway = gateway;
+		}
+
+		public Task InitializeAsync()
+		{
+			this.Services.Reset();
+			return Task.CompletedTask;
+		}
+
+		public Task DisposeAsync()
+		{
+			Assert.True(this.Services.Unexpected.IsEmpty, $"The gateway made calls that the test has no answer for: {String.Join(", ", this.Services.Unexpected)}");
+			return Task.CompletedTask;
+		}
+
+		protected Task<HttpResponseMessage> GetAsync(String token, String url)
+		{
+			return this.SendAsync(token, HttpMethod.Get, url);
+		}
+
+		protected Task<HttpResponseMessage> GetAsync(TestUser user, String url)
+		{
+			return this.SendAsync(user.Token(), HttpMethod.Get, url);
+		}
+
+		protected Task<HttpResponseMessage> PostAsync(TestUser user, String url, JObject body)
+		{
+			return this.SendAsync(user.Token(), HttpMethod.Post, url, body);
+		}
+
+		protected Task<HttpResponseMessage> DeleteAsync(TestUser user, String url)
+		{
+			return this.SendAsync(user.Token(), HttpMethod.Delete, url);
+		}
+
+		private async Task<HttpResponseMessage> SendAsync(String token, HttpMethod method, String url, JObject body = null)
+		{
+			HttpRequestMessage request = new HttpRequestMessage(method, url);
+			if (token != null) request.Headers.Authorization = new AuthenticationHeaderValue("Bearer", token);
+			if (body != null) request.Content = new StringContent(body.ToString(), Encoding.UTF8, "application/json");
+			return await this._gateway.CreateClient().SendAsync(request);
+		}
+
+		/// <summary>
+		/// Checks the status of the response and returns its body.
+		/// </summary>
+		protected static async Task<JToken> ReadAsync(HttpResponseMessage response, HttpStatusCode expected)
+		{
+			String content = await response.Content.ReadAsStringAsync();
+			Assert.True(response.StatusCode == expected, $"Expected {(int)expected} but got {(int)response.StatusCode}: {content}");
+			return String.IsNullOrEmpty(content) ? null : JToken.Parse(content);
+		}
+
+		/// <summary>
+		/// Checks that the response is an error in the common format, and returns it.
+		/// </summary>
+		protected static async Task<JToken> ReadErrorAsync(HttpResponseMessage response, HttpStatusCode expected, int code)
+		{
+			JToken error = await ReadAsync(response, expected);
+			Assert.Equal("dg-app-api", (String)error["source"]);
+			Assert.Equal(code, (int)error["code"]);
+			Assert.False(String.IsNullOrEmpty((String)error["message"]));
+			Assert.False(String.IsNullOrEmpty((String)error["correlationId"]));
+			return error;
+		}
+
+		protected async Task<T> InServicesAsync<T>(Func<IServiceProvider, Task<T>> action)
+		{
+			using IServiceScope scope = this._gateway.Services.CreateScope();
+			return await action(scope.ServiceProvider);
+		}
+
+		protected Task<T> InDatabaseAsync<T>(Func<AppDbContext, Task<T>> action)
+		{
+			return this.InServicesAsync(x => action(x.GetRequiredService<AppDbContext>()));
+		}
+
+		protected Task<Guid> AddCollectionAsync(String name = "Collection")
+		{
+			return this.InDatabaseAsync(async db =>
+			{
+				Collection collection = new Collection() { Id = Guid.NewGuid(), Code = "code", Name = name };
+				db.Collections.Add(collection);
+				await db.SaveChangesAsync();
+				return collection.Id;
+			});
+		}
+	}
+}
