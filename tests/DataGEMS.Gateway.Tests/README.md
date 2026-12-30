@@ -16,6 +16,8 @@ To run some of them:
 dotnet test tests/DataGEMS.Gateway.Tests --filter "FullyQualifiedName~CollectionTests"
 ```
 
+The tests open no port, so they can run next to a gateway on port 50000. If that gateway was started from the same folder in Debug, it locks its files and the build of the tests fails. Add `-c Release` to build them separately.
+
 The first run also downloads PostgreSQL. In Visual Studio, open `DataGEMS.Gateway.Tests.csproj` directly: it isn't part of `src/DataGEMS.Gateway.sln`, because the Docker image is built from that solution with only the `src` folder.
 
 ## What is real and what is simulated
