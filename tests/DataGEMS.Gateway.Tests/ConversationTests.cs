@@ -42,6 +42,33 @@ namespace DataGEMS.Gateway.Tests
 		}
 
 		[Fact]
+		public async Task Change_of_the_datasets_based_on_an_outdated_version_is_refused()
+		{
+			TestUser user = new TestUser("dg_user");
+			JToken created = await this.AddConversationAsync(user, "Name");
+			Guid id = (Guid)created["id"];
+
+			await ReadAsync(await this.PostAsync(user, "/api/conversation/me/patch/dataset?f=id", WithDatasets(id, created["eTag"], Guid.NewGuid())), HttpStatusCode.OK);
+
+			await ReadErrorAsync(await this.PostAsync(user, "/api/conversation/me/patch/dataset?f=id", WithDatasets(id, created["eTag"], Guid.NewGuid())), HttpStatusCode.BadRequest, HashConflict);
+		}
+
+		[Fact]
+		public async Task Adding_or_removing_a_dataset_changes_the_version_of_the_conversation()
+		{
+			TestUser user = new TestUser("dg_user");
+			JToken created = await this.AddConversationAsync(user, "Name");
+			Guid id = (Guid)created["id"];
+			String datasetUrl = $"/api/conversation/dataset/me/{id}/{Guid.NewGuid()}?f=eTag";
+
+			JToken added = await ReadAsync(await this.PostAsync(user, datasetUrl), HttpStatusCode.OK);
+			JToken removed = await ReadAsync(await this.DeleteAsync(user, datasetUrl), HttpStatusCode.OK);
+
+			Assert.NotEqual((String)created["eTag"], (String)added["eTag"]);
+			Assert.NotEqual((String)added["eTag"], (String)removed["eTag"]);
+		}
+
+		[Fact]
 		public async Task Conversation_of_someone_else_cannot_be_read_changed_or_deleted()
 		{
 			TestUser owner = new TestUser("dg_user");

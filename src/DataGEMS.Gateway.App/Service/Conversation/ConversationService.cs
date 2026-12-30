@@ -166,15 +166,24 @@ namespace DataGEMS.Gateway.App.Service.Conversation
 			return data;
 		}
 
+		//GOTCHA: The ETag of a conversation is based on its own UpdatedAt, which doesn't change when only its datasets are saved
+		private async Task UpdateConversationETagAsync(Guid conversationId)
+		{
+			Data.Conversation data = await this._dbContext.Conversations.FindAsync(conversationId);
+			data.UpdatedAt = DateTime.UtcNow;
+			await this._dbContext.SaveChangesAsync();
+			this._eventBroker.EmitConversationTouched(data.Id);
+		}
+
 		public async Task<Model.Conversation> PatchAsync(Model.ConversationDatasetPatch model, IFieldSet fields = null)
 		{
 			this._logger.Debug(new MapLogEntry("persisting").And("type", nameof(App.Model.ConversationDatasetPatch)).And("model", model).And("fields", fields));
 
+			await this.AuthorizeEditForce(model.Id);
+
 			Data.Conversation data = await this._dbContext.Conversations.FindAsync(model.Id.Value);
 			if (data == null) throw new DGNotFoundException(this._localizer["general_notFound", model.Id.Value, nameof(Model.Conversation)]);
 			if (!String.Equals(model.ETag, data.UpdatedAt.ToETag())) throw new DGValidationException(this._errors.HashConflict.Code, string.Format(this._errors.HashConflict.Message, data.Id, nameof(Data.Conversation)));
-
-			await this.AuthorizeEditForce(model.Id);
 
 			List<Guid> existingItems = await this._queryFactory.Query<Query.ConversationDatasetQuery>().ConversationIds(model.Id.Value).IsActive(IsActive.Active).Authorize(AuthorizationFlags.Any).CollectAsync(x => x.Id);
 
@@ -190,6 +199,7 @@ namespace DataGEMS.Gateway.App.Service.Conversation
 
 			await this._conversationDatasetService.DeleteAsync(incomingDeletingIds);
 			await this._conversationDatasetService.PersistAsync(model.ConversationDatasets, null);
+			await this.UpdateConversationETagAsync(data.Id);
 
 			Model.Conversation persisted = await this._builderFactory.Builder<Model.Builder.ConversationBuilder>().Authorize(AuthorizationFlags.Any).Build(FieldSet.Build(fields, nameof(Model.Conversation.Id), nameof(Model.Conversation.ETag)), data);
 			return persisted;
@@ -207,6 +217,7 @@ namespace DataGEMS.Gateway.App.Service.Conversation
 				DatasetId = datasetId,
 				ConversationId = conversationId,
 			});
+			await this.UpdateConversationETagAsync(conversationId);
 
 			IFieldSet fieldsToUse = FieldSet.Build(fields, nameof(Model.Conversation.Id), nameof(Model.Conversation.ETag));
 			Data.Conversation data = await this._queryFactory.Query<ConversationQuery>().DisableTracking().Authorize(AuthorizationFlags.Any).Ids(conversationId).FirstAsync(fieldsToUse);
@@ -225,6 +236,7 @@ namespace DataGEMS.Gateway.App.Service.Conversation
 			if (conversationDatasetId == default(Guid)) throw new DGNotFoundException(this._localizer["general_notFound", $"{conversationId} - {datasetId}", nameof(Model.ConversationDataset)]);
 
 			await this._conversationDatasetService.DeleteAsync(conversationDatasetId);
+			await this.UpdateConversationETagAsync(conversationId);
 
 			IFieldSet fieldsToUse = FieldSet.Build(fields, nameof(Model.Conversation.Id), nameof(Model.Conversation.ETag));
 			Data.Conversation data = await this._queryFactory.Query<ConversationQuery>().DisableTracking().Authorize(AuthorizationFlags.Any).Ids(conversationId).FirstAsync(fieldsToUse);
