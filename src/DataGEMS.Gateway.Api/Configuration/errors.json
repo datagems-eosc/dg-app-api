@@ -14,7 +14,7 @@
       "DatasetPackaging": "dataset-packaging",
       "DatasetLinking": "dataset-linking",
       "IntentDisambiguation": "dg-intent-disambiguation",
-      "APGenerator": "ap-generator",
+      "APGenerator": "ap-management",
       "UserProfiler": "user-profiler"
     }
   },

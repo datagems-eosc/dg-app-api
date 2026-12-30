@@ -106,6 +106,19 @@ namespace DataGEMS.Gateway.Tests
 		}
 
 		[Fact]
+		public async Task Failing_pattern_service_is_named_in_the_error_of_a_keyword_search()
+		{
+			this.Services.Answer(HttpMethod.Post, KeywordsPattern, HttpStatusCode.InternalServerError, "internal details");
+			Guid granted = Guid.NewGuid();
+			TestUser user = new TestUser("dg_user");
+			this.Keycloak.GrantDataset(user, granted, "dg_ds-power-search");
+
+			JToken error = await ReadErrorAsync(await this.PostAsync(user, "/api/search/document/keywords", KeywordsOf(granted, Guid.NewGuid())), HttpStatusCode.FailedDependency, UnderpinningService);
+
+			Assert.Equal("ap-management", (String)Assert.Single(error["causes"])["source"]);
+		}
+
+		[Fact]
 		public async Task Recommended_datasets_keep_their_order_and_leave_out_the_ones_that_the_user_cannot_see()
 		{
 			Guid seed = Guid.NewGuid();
