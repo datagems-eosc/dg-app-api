@@ -19,6 +19,7 @@ using DataGEMS.Gateway.App.ErrorCode;
 using DataGEMS.Gateway.App.Exception;
 using DataGEMS.Gateway.App.Model.Builder;
 using DataGEMS.Gateway.App.Query;
+using DataGEMS.Gateway.App.Service.DataManagement;
 using DataGEMS.Gateway.App.Service.DatasetLinking;
 using DataGEMS.Gateway.App.Service.TaskOrchestrator;
 using DataGEMS.Gateway.App.Service.WorkflowProcess;
@@ -43,6 +44,7 @@ namespace DataGEMS.Gateway.Api.Controllers
 		private readonly ITaskOrchestratorService _taskOrchestratorService;
 		private readonly IDatasetLinkingService _datasetLinkingService;
 		private readonly JsonHandlingService _jsonHandlingService;
+		private readonly DataManagementHttpConfig _dataManagementHttpConfig;
 
 		public DatasetController(
 			CensorFactory censorFactory,
@@ -55,7 +57,8 @@ namespace DataGEMS.Gateway.Api.Controllers
 			IWorkflowProcessService workflowProcessService,
 			ITaskOrchestratorService taskOrchestratorService,
 			IDatasetLinkingService datasetLinkingService,
-			JsonHandlingService jsonHandlingService)
+			JsonHandlingService jsonHandlingService,
+			DataManagementHttpConfig dataManagementHttpConfig)
 		{
 			this._censorFactory = censorFactory;
 			this._queryFactory = queryFactory;
@@ -68,6 +71,7 @@ namespace DataGEMS.Gateway.Api.Controllers
 			this._taskOrchestratorService = taskOrchestratorService;
 			this._datasetLinkingService = datasetLinkingService;
 			this._jsonHandlingService = jsonHandlingService;
+			this._dataManagementHttpConfig = dataManagementHttpConfig;
 		}
 
 		[HttpPost("query")]
@@ -87,7 +91,7 @@ namespace DataGEMS.Gateway.Api.Controllers
 		[Produces(System.Net.Mime.MediaTypeNames.Application.Json)]
 		public async Task<QueryResult<App.Model.Dataset>> Query(
 			[FromBody]
-			[SwaggerRequestBody(description: "The query predicates. The maximum number of results to return is 100.", Required = true)]
+			[SwaggerRequestBody(description: "The query predicates. The maximum number of results to return is 100. Without a page, the first 100 are returned.", Required = true)]
 			DatasetLookup lookup)
 		{
 			this._logger.Debug(new MapLogEntry("querying").And("type", nameof(App.Model.Dataset)).And("lookup", lookup));
@@ -95,7 +99,7 @@ namespace DataGEMS.Gateway.Api.Controllers
 			IFieldSet censoredFields = await this._censorFactory.Censor<DatasetCensor>().Censor(lookup.Project, CensorContext.AsCensor());
 			if (lookup.Project.CensoredAsUnauthorized(censoredFields)) throw new DGForbiddenException(this._errors.Forbidden.Code, this._errors.Forbidden.Message);
 
-			DatasetHttpQuery query = lookup.Enrich(this._queryFactory);
+			DatasetHttpQuery query = lookup.Enrich(this._queryFactory, this._dataManagementHttpConfig.MaximumDatasetQueryPageSize);
 			DatasetHttpQuery.QueryResult queryResult = await query.CollectAsync(censoredFields);
 			int count = (lookup.Metadata != null && lookup.Metadata.CountAll) ? queryResult.Total : queryResult.Count;
 			List<App.Model.Dataset> models = await this._builderFactory.Builder<DatasetBuilder>().Authorize(AuthorizationFlags.Any).Build(censoredFields, queryResult.Items);

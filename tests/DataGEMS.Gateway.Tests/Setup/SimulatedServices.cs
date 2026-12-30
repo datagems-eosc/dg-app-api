@@ -1,6 +1,7 @@
 ﻿using DataGEMS.Gateway.App.Common;
 using Microsoft.IdentityModel.JsonWebTokens;
 using Microsoft.AspNetCore.WebUtilities;
+using Microsoft.Extensions.Primitives;
 using Newtonsoft.Json.Linq;
 using System.Collections.Concurrent;
 using System.Net;
@@ -149,7 +150,8 @@ namespace DataGEMS.Gateway.Tests.Setup
 
 		/// <summary>
 		/// Like <see cref="AnswerDatasets"/>, but with datasets that you build yourself. Simulates the same call, GET api/v1/dataset/search of Data Model Management.
-		/// Like there, a request for certain ids gets only those.
+		/// Like there, a request for certain ids gets only those, a request without a count gets at most 25, and a count over 100 or an offset that isn't a multiple of the count is refused.
+		/// The datasets keep the order in which you give them.
 		/// </summary>
 		/// <param name="datasets">The datasets, made with <see cref="Dataset"/> and changed where needed</param>
 		/// <example>this.Services.AnswerDatasetProfiles(SimulatedServices.Dataset(id, "Weather", "loaded"));</example>
@@ -157,9 +159,16 @@ namespace DataGEMS.Gateway.Tests.Setup
 		{
 			this.Answer(HttpMethod.Get, DatasetSearch, request =>
 			{
-				List<String> ids = QueryHelpers.ParseQuery(request.Uri.Query).TryGetValue("nodeIds", out var value) ? value.ToList() : null;
-				JArray items = new JArray(datasets.Where(x => ids == null || ids.Contains((String)x["nodes"][0]["id"])));
-				return Json(new JObject() { ["code"] = 200, ["datasets"] = items, ["offset"] = 0, ["count"] = items.Count, ["total"] = items.Count });
+				Dictionary<String, StringValues> query = QueryHelpers.ParseQuery(request.Uri.Query);
+				int offset = query.TryGetValue("offset", out StringValues offsetValue) ? int.Parse(offsetValue) : 0;
+				int count = query.TryGetValue("count", out StringValues countValue) ? int.Parse(countValue) : 25;
+				if (offset < 0 || count < 1 || count > 100) return Response(HttpStatusCode.UnprocessableEntity);
+				if (offset % count != 0) return Response(HttpStatusCode.BadRequest);
+
+				HashSet<String> ids = query.TryGetValue("nodeIds", out StringValues idValues) ? idValues.ToHashSet() : null;
+				List<JObject> matching = datasets.Where(x => ids == null || ids.Contains((String)x["nodes"][0]["id"])).ToList();
+				JArray items = new JArray(matching.Skip(offset).Take(count));
+				return Json(new JObject() { ["code"] = 200, ["datasets"] = items, ["offset"] = offset, ["count"] = items.Count, ["total"] = matching.Count });
 			});
 		}
 

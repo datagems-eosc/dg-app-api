@@ -107,27 +107,45 @@ namespace DataGEMS.Gateway.App.Query
 
 		public async Task<QueryResult> CollectAsync(IFieldSet projection)
 		{
-			DatasetQueryList collectedItems = await this.CollectBaseAsync(false, projection);
-
-			if (collectedItems == null || collectedItems.Datasets == null) return new QueryResult() { Items = new List<Dataset>() };
-
-			QueryResult result = new QueryResult() { Count = collectedItems.Count ?? 0, Offset = collectedItems.Offset ?? 0, Total = collectedItems.Total ?? 0 };
-			result.Items = this.ConvertDataset(collectedItems.Datasets);
-			return result;
-		}
-
-		public async Task<DatasetQueryList> CollectBaseAsync(bool useInCount, IFieldSet projection)
-		{
-			if (this.IsFalseQuery()) return null;
+			if (this.IsFalseQuery()) return new QueryResult() { Items = new List<Dataset>() };
 
 			string token = await this._accessTokenService.GetExchangeAccessTokenAsync(this._requestAccessToken.AccessToken, this._config.Scope);
 			if (token == null) throw new DGApplicationException(this._errors.TokenExchange.Code, this._errors.TokenExchange.Message);
 
-			QueryString? qs = await this.CreateFilterQueryAsync();
-			if (!qs.HasValue) return new DatasetQueryList();
-			qs = this.BuildProjection(qs.Value, projection);
-			qs = this.BuildOrdering(qs.Value, this.Order);
-			qs = this.BuildPaging(qs.Value, this.Page);
+			QueryString? filter = await this.CreateFilterQueryAsync();
+			if (!filter.HasValue) return new QueryResult() { Items = new List<Dataset>() };
+			QueryString qs = this.BuildProjection(filter.Value, projection);
+			qs = this.BuildOrdering(qs, this.Order);
+
+			Boolean hasPage = this.Page != null && !this.Page.IsEmpty;
+			long from = hasPage ? this.Page.Offset : 0;
+			long to = hasPage ? from + this.Page.Size : long.MaxValue;
+
+			//GOTCHA: DMM limits the count and needs an offset that is a multiple of it, so any other range is cut out of whole batches
+			int count = this._config.DatasetQueryBatchSize;
+			if (hasPage && this.Page.Size > 0 && this.Page.Size <= count && from % this.Page.Size == 0) count = this.Page.Size;
+
+			List<DatasetQueryList.Dataset> datasets = new List<DatasetQueryList.Dataset>();
+			long offset = from - from % count;
+			int? total;
+			Boolean hasMore;
+			do
+			{
+				DatasetQueryList batch = await this.CollectBatchAsync(qs, offset, count, token);
+				List<DatasetQueryList.Dataset> found = batch.Datasets ?? new List<DatasetQueryList.Dataset>();
+				datasets.AddRange(found.Where((x, index) => offset + index >= from && offset + index < to));
+
+				total = batch.Total;
+				offset += count;
+				hasMore = total.HasValue ? offset < total.Value : found.Count == count;
+			} while (hasMore && offset < to);
+
+			return new QueryResult() { Items = this.ConvertDataset(datasets), Offset = (int)from, Count = datasets.Count, Total = total ?? 0 };
+		}
+
+		private async Task<DatasetQueryList> CollectBatchAsync(QueryString qs, long offset, int count, string token)
+		{
+			qs = qs.Add("offset", offset.ToString()).Add("count", count.ToString());
 			this._logger.Debug("Sending request to {url}", $"{this._config.BaseUrl}{this._config.DatasetQueryEndpoint}{qs.ToString()}");
 			HttpRequestMessage request = new HttpRequestMessage(HttpMethod.Get, $"{this._config.BaseUrl}{this._config.DatasetQueryEndpoint}{qs.ToString()}");
 			request.Headers.Add(HeaderNames.Accept, "application/json");
@@ -187,14 +205,6 @@ namespace DataGEMS.Gateway.App.Query
 			if (this._minSizeBytes != null) qs = qs.Add("minSizeBytes", this._minSizeBytes.Value.ToString());
 			if (this._maxSizeBytes != null) qs = qs.Add("maxSizeBytes", this._maxSizeBytes.Value.ToString());
 
-			return qs;
-		}
-
-		private QueryString BuildPaging(QueryString qs, Paging paging)
-		{
-			if (paging == null || paging.IsEmpty) return qs;
-			qs = qs.Add("offset", paging.Offset.ToString());
-			qs = qs.Add("count", paging.Size.ToString());
 			return qs;
 		}
 

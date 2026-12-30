@@ -39,7 +39,7 @@ namespace DataGEMS.Gateway.Api.Model.Lookup
 		[SwaggerSchema(description: "Limit lookup to items with a size of at most this many bytes (inclusive). If set, items that have no size are excluded from the results.")]
 		public long? MaxSizeBytes { get; set; }
 
-		public DatasetHttpQuery Enrich(QueryFactory factory)
+		public DatasetHttpQuery Enrich(QueryFactory factory, int maximumPageSize)
 		{
 			DatasetHttpQuery query = factory.Query<DatasetHttpQuery>();
 
@@ -58,6 +58,7 @@ namespace DataGEMS.Gateway.Api.Model.Lookup
 			if (this.MaxSizeBytes != null) query.MaxSizeBytes(this.MaxSizeBytes.Value);
 
 			this.EnrichCommon(query);
+			if (query.Page == null || query.Page.IsEmpty) query.Page = new Paging() { Offset = 0, Size = maximumPageSize };
 
 			return query;
 		}

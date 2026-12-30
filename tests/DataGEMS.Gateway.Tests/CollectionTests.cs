@@ -250,6 +250,45 @@ namespace DataGEMS.Gateway.Tests
 		}
 
 		[Fact]
+		public async Task Long_list_of_datasets_is_saved_and_read_completely()
+		{
+			TestUser user = new TestUser("dg_user");
+			Guid[] visible = Enumerable.Range(0, 250).Select(x => Guid.NewGuid()).ToArray();
+			Guid[] requested = visible.Append(Guid.NewGuid()).ToArray();
+			foreach (Guid datasetId in visible) this.Keycloak.GrantDataset(user, datasetId, "dg_ds-browse");
+			this.Services.AnswerDatasets(visible.Select(x => (x, "Weather")).ToArray());
+			JObject model = WithDatasets(null, requested);
+			model["code"] = "code";
+			model["name"] = "Collection";
+
+			Guid id = (Guid)(await ReadAsync(await this.PostAsync(user, "/api/collection/persist/deep?f=id", model), HttpStatusCode.OK))["id"];
+			Assert.Equal(visible.Order(), (await this.DatasetsAsync(id)).Order());
+
+			await ReadAsync(await this.PostAsync(user, "/api/collection/patch/dataset?f=id", WithDatasets(id, requested)), HttpStatusCode.OK);
+			Assert.Equal(visible.Order(), (await this.DatasetsAsync(id)).Order());
+
+			JToken collection = await ReadAsync(await this.GetAsync(user, $"/api/collection/{id}?f=datasets.id"), HttpStatusCode.OK);
+			Assert.Equal(visible.Order(), collection["datasets"].Select(x => (Guid)x["id"]).Order());
+		}
+
+		[Fact]
+		public async Task List_of_datasets_is_unchanged_when_only_a_part_of_the_new_one_can_be_checked()
+		{
+			TestUser user = new TestUser("dg_user");
+			Guid[] datasetIds = Enumerable.Range(0, 150).Select(x => Guid.NewGuid()).ToArray();
+			this.Services.AnswerDatasets(datasetIds.Select(x => (x, "Weather")).ToArray());
+			Guid id = (Guid)(await ReadAsync(await this.PostAsync(user, "/api/collection/persist?f=id", Collection(null, "Collection")), HttpStatusCode.OK))["id"];
+			await ReadAsync(await this.PostAsync(user, "/api/collection/patch/dataset?f=id", WithDatasets(id, datasetIds[0])), HttpStatusCode.OK);
+			this.Services.Answer(HttpMethod.Get, SimulatedServices.DatasetSearch, x => x.Uri.Query.Contains("offset=100")
+				? SimulatedServices.Response(HttpStatusCode.InternalServerError)
+				: SimulatedServices.Json(new JObject() { ["code"] = 200, ["datasets"] = new JArray(datasetIds.Take(100).Select(y => SimulatedServices.Dataset(y, "Weather"))), ["offset"] = 0, ["count"] = 100, ["total"] = 150 }));
+
+			await ReadErrorAsync(await this.PostAsync(user, "/api/collection/patch/dataset?f=id", WithDatasets(id, datasetIds)), HttpStatusCode.FailedDependency, UnderpinningService);
+
+			Assert.Equal(new Guid[] { datasetIds[0] }, await this.DatasetsAsync(id));
+		}
+
+		[Fact]
 		public async Task Collection_that_does_not_exist_is_not_found()
 		{
 			TestUser admin = new TestUser("dg_admin");

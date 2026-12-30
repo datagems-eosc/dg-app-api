@@ -1,5 +1,9 @@
-﻿using DataGEMS.Gateway.Tests.Setup;
+﻿using Cite.Tools.Data.Query;
+using DataGEMS.Gateway.App.AccessToken;
+using DataGEMS.Gateway.App.Query;
+using DataGEMS.Gateway.Tests.Setup;
 using Microsoft.AspNetCore.WebUtilities;
+using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Primitives;
 using Newtonsoft.Json.Linq;
 using System.Net;
@@ -88,6 +92,63 @@ namespace DataGEMS.Gateway.Tests
 			Assert.Equal(11, (int)result["count"]);
 			String query = Uri.UnescapeDataString(Assert.Single(this.Services.Requests, x => x.Url == SimulatedServices.DatasetSearch).Uri.Query);
 			Assert.All(new String[] { "like=*wea*", "offset=10", "count=10", "orderBy=name", "direction=-1" }, x => Assert.Contains(x, query));
+		}
+
+		[Fact]
+		public async Task Query_without_a_page_returns_the_first_100()
+		{
+			this.Services.AnswerDatasets(Numbered(150));
+			JObject lookup = new JObject() { ["metadata"] = new JObject() { ["countAll"] = true }, ["project"] = Fields("name") };
+
+			JToken result = await ReadAsync(await this.PostAsync(new TestUser("dg_admin"), "/api/dataset/query", lookup), HttpStatusCode.OK);
+
+			Assert.Equal(Enumerable.Range(0, 100), result["items"].Select(x => (int)x["name"]));
+			Assert.Equal(150, (int)result["count"]);
+		}
+
+		[Theory]
+		[InlineData(20, 20, 20)]
+		[InlineData(30, 20, 20)]
+		[InlineData(90, 20, 20)]
+		[InlineData(140, 20, 10)]
+		[InlineData(150, 20, 0)]
+		public async Task Query_returns_exactly_the_requested_page(int offset, int size, int expected)
+		{
+			this.Services.AnswerDatasets(Numbered(150));
+			JObject lookup = new JObject()
+			{
+				["page"] = new JObject() { ["offset"] = offset, ["size"] = size },
+				["order"] = new JObject() { ["items"] = new JArray("name") },
+				["project"] = Fields("name")
+			};
+
+			JToken result = await ReadAsync(await this.PostAsync(new TestUser("dg_admin"), "/api/dataset/query", lookup), HttpStatusCode.OK);
+
+			Assert.Equal(Enumerable.Range(offset, expected), result["items"].Select(x => (int)x["name"]));
+			Assert.Equal(expected, (int)result["count"]);
+		}
+
+		//not through the API, because it refuses a page of more than 100
+		[Theory]
+		[InlineData(null, null, 0, 400)]
+		[InlineData(0, 300, 0, 300)]
+		[InlineData(50, 250, 50, 250)]
+		[InlineData(350, 250, 350, 50)]
+		[InlineData(10, 0, 10, 0)]
+		public async Task Page_of_any_size_is_read_completely(int? offset, int? size, int first, int expected)
+		{
+			this.Services.AnswerDatasets(Numbered(400));
+
+			DatasetHttpQuery.QueryResult result = await this.InServicesAsync(services =>
+			{
+				services.GetRequiredService<RequestTokenIntercepted>().AccessToken = new TestUser("dg_admin").Token();
+				DatasetHttpQuery query = services.GetRequiredService<QueryFactory>().Query<DatasetHttpQuery>();
+				if (size.HasValue) query.Page = new Paging() { Offset = offset.Value, Size = size.Value };
+				return query.CollectAsync();
+			});
+
+			Assert.Equal(Enumerable.Range(first, expected), result.Items.Select(x => int.Parse(x.Name)));
+			Assert.Equal((first, expected, 400), (result.Offset, result.Count, result.Total));
 		}
 
 		[Fact]
@@ -230,6 +291,12 @@ namespace DataGEMS.Gateway.Tests
 		private static JObject InCollection(Guid collectionId, params Guid[] ids)
 		{
 			return new JObject() { ["collectionIds"] = new JArray(collectionId), ["ids"] = new JArray(ids), ["project"] = Fields("id") };
+		}
+
+		//each dataset has its position as its name
+		private static (Guid Id, String Name)[] Numbered(int count)
+		{
+			return Enumerable.Range(0, count).Select(x => (Guid.NewGuid(), x.ToString())).ToArray();
 		}
 	}
 }

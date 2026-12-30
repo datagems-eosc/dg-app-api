@@ -6,6 +6,7 @@
         public string BaseUrl { get; set; }
         public string DatasetQueryEndpoint { get; set; }
 		public int MaximumDatasetQueryPageSize { get; set; }
+		public int DatasetQueryBatchSize { get; set; } = 100;
 	}
 }
 
