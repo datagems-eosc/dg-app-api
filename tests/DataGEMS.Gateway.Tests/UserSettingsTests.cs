@@ -18,16 +18,25 @@ namespace DataGEMS.Gateway.Tests
 			TestUser user = new TestUser("dg_user");
 			JToken created = await ReadAsync(await this.PostAsync(user, Persist, Settings(null, "first", null)), HttpStatusCode.OK);
 			Guid id = (Guid)created["id"];
-			//the version is based on the time of the last change, so move that back instead of waiting
-			await this.InDatabaseAsync(db => db.UserSettings.Where(x => x.Id == id).ExecuteUpdateAsync(x => x.SetProperty(y => y.UpdatedAt, DateTime.UtcNow.AddHours(-1))));
-			JToken read = await ReadAsync(await this.GetAsync(user, $"/api/user/settings/id/{id}?f=eTag"), HttpStatusCode.OK);
-			String version = (String)read["eTag"];
+			String version = (String)created["eTag"];
 
 			JToken changed = await ReadAsync(await this.PostAsync(user, Persist, Settings(id, "second", version)), HttpStatusCode.OK);
 			Assert.Equal("second", (String)changed["value"]);
 
 			await ReadErrorAsync(await this.PostAsync(user, Persist, Settings(id, "third", version)), HttpStatusCode.BadRequest, HashConflict);
 			Assert.Equal("second", await this.InDatabaseAsync(db => db.UserSettings.Where(x => x.Id == id).Select(x => x.Value).SingleAsync()));
+		}
+
+		[Fact]
+		public async Task Version_returned_by_a_save_is_the_one_read_later()
+		{
+			TestUser user = new TestUser("dg_user");
+			JToken saved = await ReadAsync(await this.PostAsync(user, Persist, Settings(null, "dark", null)), HttpStatusCode.OK);
+			Guid id = (Guid)saved["id"];
+
+			JToken read = await ReadAsync(await this.GetAsync(user, $"/api/user/settings/id/{id}?f=eTag"), HttpStatusCode.OK);
+
+			Assert.Equal((String)saved["eTag"], (String)read["eTag"]);
 		}
 
 		[Fact]

@@ -1,6 +1,5 @@
 ﻿using Cite.Tools.Common.Extensions;
 using Cite.Tools.FieldSet;
-using Cite.Tools.Time;
 using DataGEMS.Gateway.App.Exception;
 using Newtonsoft.Json.Linq;
 using System.Globalization;
@@ -20,7 +19,9 @@ namespace DataGEMS.Gateway.App.Common
 
 		public static String ToETag(this DateTime updatedAt)
 		{
-			return updatedAt.ToEpoch().ToString();
+			//GOTCHA: In memory the time has 7 decimals, but the database stores only 6. Drop the 7th, or the ETag returned by a save
+			//would not match the stored time, and the next save would be refused. Change this if the database precision changes.
+			return (updatedAt.Ticks / TimeSpan.TicksPerMicrosecond).ToString();
 		}
 
 		public static String ToSha256(this String input)

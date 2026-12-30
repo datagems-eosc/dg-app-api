@@ -29,6 +29,19 @@ namespace DataGEMS.Gateway.Tests
 		}
 
 		[Fact]
+		public async Task Change_based_on_an_outdated_version_is_refused()
+		{
+			TestUser user = new TestUser("dg_user");
+			JToken created = await this.AddConversationAsync(user, "First name");
+			Guid id = (Guid)created["id"];
+
+			await ReadAsync(await this.PostAsync(user, "/api/conversation/me/persist?f=id", new JObject() { ["id"] = id, ["name"] = "Second name", ["eTag"] = created["eTag"] }), HttpStatusCode.OK);
+
+			await ReadErrorAsync(await this.PostAsync(user, "/api/conversation/me/persist?f=id", new JObject() { ["id"] = id, ["name"] = "Third name", ["eTag"] = created["eTag"] }), HttpStatusCode.BadRequest, HashConflict);
+			Assert.Equal("Second name", await this.InDatabaseAsync(db => db.Conversations.Where(x => x.Id == id).Select(x => x.Name).SingleAsync()));
+		}
+
+		[Fact]
 		public async Task Conversation_of_someone_else_cannot_be_read_changed_or_deleted()
 		{
 			TestUser owner = new TestUser("dg_user");
