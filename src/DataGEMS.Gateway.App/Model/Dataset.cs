@@ -4,17 +4,19 @@ using DataGEMS.Gateway.App.Common.Validation;
 using DataGEMS.Gateway.App.ErrorCode;
 using Microsoft.Extensions.Localization;
 using Microsoft.Extensions.Logging;
+using System.ComponentModel;
 
 namespace DataGEMS.Gateway.App.Model
 {
 	public class Dataset
 	{
+		[Description("The services in which the dataset is available. A missing flag means that its service could not be asked, so the value is unknown")]
 		public class FeatureStatus
 		{
-			public bool Profiled { get; set; }
-			public bool Packaged { get; set; }
-			public bool Recommendation { get; set; }
-			public bool CrossDatasetDiscovery { get; set; }
+			public bool? Profiled { get; set; }
+			public bool? Packaged { get; set; }
+			public bool? Recommendation { get; set; }
+			public bool? CrossDatasetDiscovery { get; set; }
 		}
 
 		public Guid? Id { get; set; }

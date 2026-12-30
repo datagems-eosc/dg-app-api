@@ -131,28 +131,64 @@ namespace DataGEMS.Gateway.App.Model.Builder
 			if (!datas.Any()) return null;
 			this._logger.Debug(new MapLogEntry("collecting").And("type", nameof(Model.Dataset.FeatureStatus)).And("fields", fields).And("data", datas?.Count()));
 
-			HashSet<Guid> inRecommender = await this._datasetRecommenderService.IsInRecommender(datas.Select(x => x.Id).ToList());
-			HashSet<Guid> inPackaging = await this._datasetPackagingService.IsInPackaging(datas.Select(x => x.Id).ToList());
-			HashSet<Guid> inCrossDatasetDiscovery = (await this._crossDatasetDiscoveryService.IsInCrossDatasetDiscovery(datas.Select(x => x.Id).ToList()))
-				?.Where(x => x.Status == DatasetIndexStatus.Available)
-				.Select(x => x.DatasetId)
-				.ToHashSet();
+			List<Guid> ids = datas.Select(x => x.Id).ToList();
+			Task<HashSet<Guid>> recommenderTask = this.CollectInRecommender(ids);
+			Task<HashSet<Guid>> packagingTask = this.CollectInPackaging(ids);
+			Task<HashSet<Guid>> discoveryTask = this.CollectInCrossDatasetDiscovery(ids);
+			await Task.WhenAll(recommenderTask, packagingTask, discoveryTask);
 
-			DatasetHttpQuery.QueryResult queryResult = await this._queryFactory.Query<DatasetHttpQuery>().State(Common.Enum.DatasetState.Ready).Ids(datas.Select(x => x.Id)).CollectAsync(new FieldSet(nameof(Model.Dataset.Id)));
-			HashSet<Guid> inDmm = queryResult.Items?.Select(x => x.Id).ToHashSet();
+			HashSet<Guid> inRecommender = await recommenderTask;
+			HashSet<Guid> inPackaging = await packagingTask;
+			HashSet<Guid> inCrossDatasetDiscovery = await discoveryTask;
+
+			HashSet<Guid> inDmm = datas.Where(x => String.Equals(x.Status, nameof(Common.Enum.DatasetState.Ready), StringComparison.OrdinalIgnoreCase)).Select(x => x.Id).ToHashSet();
 
 			Dictionary<Guid, Model.Dataset.FeatureStatus> result = [];
 			foreach (Service.DataManagement.Model.Dataset d in datas)
 			{
 				result.Add(d.Id, new Model.Dataset.FeatureStatus
 				{
-					Profiled = inDmm != null && inDmm.Contains(d.Id),
-					Recommendation = inRecommender != null && inRecommender.Contains(d.Id),
-					Packaged = inPackaging != null && inPackaging.Contains(d.Id),
-					CrossDatasetDiscovery = inCrossDatasetDiscovery != null && inCrossDatasetDiscovery.Contains(d.Id),
+					Profiled = inDmm.Contains(d.Id),
+					Recommendation = inRecommender?.Contains(d.Id),
+					Packaged = inPackaging?.Contains(d.Id),
+					CrossDatasetDiscovery = inCrossDatasetDiscovery?.Contains(d.Id),
 				});
 			}
 			return result;
+		}
+
+		private async Task<HashSet<Guid>> CollectInRecommender(List<Guid> ids)
+		{
+			try { return await this._datasetRecommenderService.IsInRecommender(ids); }
+			catch (System.Exception ex)
+			{
+				this._logger.Error(ex, new MapLogEntry("problem collecting dataset feature. skipping").And("service", nameof(UnderpinningServiceType.DatasetRecommender)).And("datasetIds", ids));
+				return null;
+			}
+		}
+
+		private async Task<HashSet<Guid>> CollectInPackaging(List<Guid> ids)
+		{
+			try { return await this._datasetPackagingService.IsInPackaging(ids); }
+			catch (System.Exception ex)
+			{
+				this._logger.Error(ex, new MapLogEntry("problem collecting dataset feature. skipping").And("service", nameof(UnderpinningServiceType.DatasetPackaging)).And("datasetIds", ids));
+				return null;
+			}
+		}
+
+		private async Task<HashSet<Guid>> CollectInCrossDatasetDiscovery(List<Guid> ids)
+		{
+			try
+			{
+				List<Service.CrossDatasetDiscovery.Model.DatasetStatus> statuses = await this._crossDatasetDiscoveryService.IsInCrossDatasetDiscovery(ids);
+				return statuses.Where(x => x.Status == DatasetIndexStatus.Available).Select(x => x.DatasetId).ToHashSet();
+			}
+			catch (System.Exception ex)
+			{
+				this._logger.Error(ex, new MapLogEntry("problem collecting dataset feature. skipping").And("service", nameof(UnderpinningServiceType.CrossDatasetDiscovery)).And("datasetIds", ids));
+				return null;
+			}
 		}
 	}
 }

@@ -235,7 +235,8 @@ namespace DataGEMS.Gateway.App.Query
 			if (projection.HasField(nameof(Model.Dataset.CiteAs))) fields.Add("citeAs");
 			if (projection.HasField(nameof(Model.Dataset.Country))) fields.Add("country");
 			if (projection.HasField(nameof(Model.Dataset.Doi))) fields.Add("doi");
-			if (projection.HasField(nameof(Model.Dataset.Status))) fields.Add("status");
+			//GOTCHA: the profiled flag of the features is read from the status, so we need it in the projection to avoid an additional query to the DMM
+			if (projection.HasField(nameof(Model.Dataset.Status)) || projection.HasField(nameof(Model.Dataset.Features))) fields.Add("status");
 			if (projection.HasField(nameof(Model.Dataset.UploadedBy))) fields.Add("uploadedBy");
 			if (projection.HasField(nameof(Model.Dataset.Size))) fields.Add("size");
 			if (projection.HasField(nameof(Model.Dataset.EncodingFormat))) fields.Add("encodingFormat");

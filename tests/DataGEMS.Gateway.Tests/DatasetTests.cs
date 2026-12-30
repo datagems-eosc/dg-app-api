@@ -9,6 +9,10 @@ namespace DataGEMS.Gateway.Tests
 {
 	public class DatasetTests : GatewayTest
 	{
+		private const String Recommender = "%{DatasetRecommenderBaseUrl}%dataset/exist";
+		private const String Packaging = "%{DatasetPackagingBaseUrl}%datasets/missing/";
+		private const String CrossDatasetDiscovery = "%{CrossDatasetDiscoveryBaseUrl}%dataset/status/";
+
 		public DatasetTests(GatewayFixture gateway) : base(gateway) { }
 
 		[Fact]
@@ -168,6 +172,59 @@ namespace DataGEMS.Gateway.Tests
 			JToken error = await ReadErrorAsync(await this.GetAsync(new TestUser("dg_admin"), $"/api/dataset/{Guid.NewGuid()}?f=id"), HttpStatusCode.BadGateway, IncompatibleResponse);
 
 			Assert.Equal("data-model-management", (String)Assert.Single(error["causes"])["source"]);
+		}
+
+		[Theory]
+		[InlineData(Recommender, "recommendation")]
+		[InlineData(Packaging, "packaged")]
+		[InlineData(CrossDatasetDiscovery, "crossDatasetDiscovery")]
+		public async Task Failing_service_leaves_out_only_its_own_feature(String failingService, String missingFeature)
+		{
+			Guid id = Guid.NewGuid();
+			this.Services.AnswerDatasets((id, "Weather"));
+			this.Services.Answer(HttpMethod.Post, TestConfiguration.Resolve(Recommender), HttpStatusCode.OK, $"{{'{id}':true}}");
+			this.Services.Answer(HttpMethod.Post, TestConfiguration.Resolve(Packaging), HttpStatusCode.OK, "{'missing_ids':[]}");
+			this.Services.Answer(HttpMethod.Post, TestConfiguration.Resolve(CrossDatasetDiscovery), HttpStatusCode.OK, $"{{'datasets':[{{'dataset_id':'{id}','status':'available'}}]}}");
+			this.Services.Answer(HttpMethod.Post, TestConfiguration.Resolve(failingService), HttpStatusCode.InternalServerError, "");
+
+			JToken dataset = await ReadAsync(await this.GetAsync(new TestUser("dg_admin"), $"/api/dataset/{id}?f=name&f=features"), HttpStatusCode.OK);
+
+			Assert.Equal("Weather", (String)dataset["name"]);
+			Assert.Null(dataset["features"][missingFeature]);
+			Assert.Equal(3, dataset["features"].Count());
+		}
+
+		[Fact]
+		public async Task Dataset_is_returned_when_all_services_of_its_features_fail()
+		{
+			this.Services.AnswerDatasets((Guid.NewGuid(), "Weather"));
+			this.Services.Answer(HttpMethod.Post, TestConfiguration.Resolve(Recommender), HttpStatusCode.Forbidden, "");
+			this.Services.Answer(HttpMethod.Post, TestConfiguration.Resolve(Packaging), HttpStatusCode.OK, "<html>not json</html>");
+			this.Services.Answer(HttpMethod.Post, TestConfiguration.Resolve(CrossDatasetDiscovery), x => throw new HttpRequestException("unreachable"));
+
+			JToken result = await ReadAsync(await this.PostAsync(new TestUser("dg_admin"), "/api/dataset/query", new JObject() { ["project"] = Fields("name", "features") }), HttpStatusCode.OK);
+
+			JToken dataset = Assert.Single(result["items"]);
+			Assert.Equal("Weather", (String)dataset["name"]);
+			Assert.True((Boolean)dataset["features"]["profiled"]);
+			Assert.Single(dataset["features"]);
+		}
+
+		[Fact]
+		public async Task Feature_is_false_when_its_service_does_not_know_the_dataset()
+		{
+			Guid id = Guid.NewGuid();
+			this.Services.AnswerDatasetProfiles(SimulatedServices.Dataset(id, "Weather", "loaded"));
+			this.Services.Answer(HttpMethod.Post, TestConfiguration.Resolve(Recommender), HttpStatusCode.OK, $"{{'{id}':false}}");
+			this.Services.Answer(HttpMethod.Post, TestConfiguration.Resolve(Packaging), HttpStatusCode.OK, $"{{'missing_ids':['{id}']}}");
+			this.Services.Answer(HttpMethod.Post, TestConfiguration.Resolve(CrossDatasetDiscovery), HttpStatusCode.OK, $"{{'datasets':[{{'dataset_id':'{id}','status':'not_indexed'}}]}}");
+
+			JToken dataset = await ReadAsync(await this.GetAsync(new TestUser("dg_admin"), $"/api/dataset/{id}?f=features"), HttpStatusCode.OK);
+
+			Assert.False((Boolean)dataset["features"]["profiled"]);
+			Assert.False((Boolean)dataset["features"]["recommendation"]);
+			Assert.False((Boolean)dataset["features"]["packaged"]);
+			Assert.False((Boolean)dataset["features"]["crossDatasetDiscovery"]);
 		}
 
 		private static JObject InCollection(Guid collectionId, params Guid[] ids)
