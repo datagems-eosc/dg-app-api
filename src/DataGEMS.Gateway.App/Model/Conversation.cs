@@ -114,6 +114,11 @@ namespace DataGEMS.Gateway.App.Model
 						.If(() => !this.IsEmpty(item.Name))
 						.Must(() => this.LessEqual(item.Name, PersistValidator.NameMaxLength))
 						.FailOn(nameof(ConversationPersistDeep.Name)).FailWith(this._localizer["validation_maxLength", nameof(ConversationPersistDeep.Name)]),
+					//conversation datasets must not contain null items
+					this.Spec()
+						.If(() => item.ConversationDatasets != null)
+						.Must(() => item.ConversationDatasets.All(x => x != null))
+						.FailOn(nameof(ConversationPersistDeep.ConversationDatasets)).FailWith(this._localizer["validation_invalidValue", nameof(ConversationPersistDeep.ConversationDatasets)]),
 					//conversation dataset must be valid if set
 					this.NavSpec()
 						.If(() => item.ConversationDatasets != null)
@@ -155,6 +160,11 @@ namespace DataGEMS.Gateway.App.Model
 					this.Spec()
 						.Must(() => this.IsValidHash(item.ETag))
 						.FailOn(nameof(ConversationDatasetPatch.ETag)).FailWith(this._localizer["validation_required", nameof(ConversationDatasetPatch.ETag)]),
+					//conversation datasets must not contain null items
+					this.Spec()
+						.If(() => item.ConversationDatasets != null)
+						.Must(() => item.ConversationDatasets.All(x => x != null))
+						.FailOn(nameof(ConversationDatasetPatch.ConversationDatasets)).FailWith(this._localizer["validation_invalidValue", nameof(ConversationDatasetPatch.ConversationDatasets)]),
 					//attributes must be valid if set
 					this.NavSpec()
 						.If(() => item.ConversationDatasets != null)

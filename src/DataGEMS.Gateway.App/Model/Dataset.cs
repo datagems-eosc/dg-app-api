@@ -120,6 +120,11 @@ namespace DataGEMS.Gateway.App.Model
 					this.Spec()
 						.Must(() => item.DataLocations != null && item.DataLocations.Count > 0)
 						.FailOn(nameof(DatasetPersist.DataLocations)).FailWith(this._localizer["validation_required", nameof(DatasetPersist.DataLocations)]),
+					//data locations must not contain null items
+					this.Spec()
+						.If(() => item.DataLocations != null)
+						.Must(() => item.DataLocations.All(x => x != null))
+						.FailOn(nameof(DatasetPersist.DataLocations)).FailWith(this._localizer["validation_invalidValue", nameof(DatasetPersist.DataLocations)]),
 					//data location must be valid
 					this.NavSpec()
 						.If(() => item.DataLocations != null)
@@ -128,7 +133,7 @@ namespace DataGEMS.Gateway.App.Model
 						.Using(()=>_validatorFactory[typeof(DataLocationValidator)]),
 					//if data location is Staged, it must be only one
 					this.Spec()
-						.If(() => item.DataLocations != null && item.DataLocations.Any(x => x.Kind == DataLocationKind.Staged))
+						.If(() => item.DataLocations != null && item.DataLocations.Any(x => x != null && x.Kind == DataLocationKind.Staged))
 						.Must(() => item.DataLocations.Count() == 1)
 						.FailOn(nameof(DatasetPersist.DataLocations)).FailWith(this._localizer["validation_onlyOneStagedDataStore"]),
 				};
