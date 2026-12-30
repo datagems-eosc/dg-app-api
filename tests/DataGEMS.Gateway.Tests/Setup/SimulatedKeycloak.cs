@@ -26,24 +26,55 @@ namespace DataGEMS.Gateway.Tests.Setup
 		private readonly Object _lock = new Object();
 		private readonly Group _root = new Group() { Name = "ctx-grant" };
 
+		/// <summary>
+		/// Gives the user roles on one dataset.
+		/// Nothing is sent: it sets what the simulated Keycloak answers when the gateway reads the grants, with GET users/{subject}/groups and GET groups/{id}/children.
+		/// Call it before the first request of the user, because the gateway caches the grants. A second call adds roles.
+		/// </summary>
+		/// <param name="user">The user who gets the roles</param>
+		/// <param name="datasetId">The dataset. This doesn't create it: use <see cref="SimulatedServices.AnswerDatasets"/> if the gateway reads it</param>
+		/// <param name="roles">Roles on the dataset, such as dg_ds-browse. Not roles of the user, such as dg_user</param>
+		/// <example>this.Keycloak.GrantDataset(user, id, "dg_ds-browse");</example>
 		public void GrantDataset(TestUser user, Guid datasetId, params String[] roles)
 		{
 			this.Grant(user.Subject, "usr", user, datasetId, "ds", roles);
 		}
 
+		/// <summary>
+		/// Gives the user roles on one collection.
+		/// Nothing is sent: it sets what the simulated Keycloak answers to GET users/{subject}/groups and GET groups/{id}/children.
+		/// Call it before the first request of the user, because the gateway caches the grants. A second call adds roles.
+		/// </summary>
+		/// <param name="user">The user who gets the roles</param>
+		/// <param name="collectionId">The collection, such as from AddCollectionAsync</param>
+		/// <param name="roles">Roles on the collection, such as dg_col-browse</param>
 		public void GrantCollection(TestUser user, Guid collectionId, params String[] roles)
 		{
 			this.Grant(user.Subject, "usr", user, collectionId, "col", roles);
 		}
 
+		/// <summary>
+		/// Gives roles on one collection to a user group, and adds the user to that group. The user has the access only as its member.
+		/// Nothing is sent: it sets what the simulated Keycloak answers to GET users/{subject}/groups and GET groups/{id}/children.
+		/// Call it before the first request of the user, because the gateway caches the grants.
+		/// </summary>
+		/// <param name="member">The user who becomes a member</param>
+		/// <param name="group">The name of the group. It is added if it doesn't exist yet</param>
+		/// <param name="collectionId">The collection, such as from AddCollectionAsync</param>
+		/// <param name="roles">Roles on the collection, such as dg_col-browse</param>
 		public void GrantCollectionThroughGroup(TestUser member, String group, Guid collectionId, params String[] roles)
 		{
 			this.Grant(group, "grp", member, collectionId, "col", roles);
 		}
 
 		/// <summary>
-		/// Adds a user group without any grants and returns its id.
+		/// Adds a user group without any grants.
+		/// Nothing is sent: it sets what the simulated Keycloak answers to GET groups/{id}, GET groups/{id}/children and GET users/{subject}/groups.
+		/// Call it before the first request of its members, because the gateway caches their groups.
 		/// </summary>
+		/// <param name="name">The name of the group</param>
+		/// <param name="members">The users in the group, or none</param>
+		/// <returns>The id of the group, as used in the addresses of the gateway, such as /api/principal/group/{id}/context-grants</returns>
 		public String AddUserGroup(String name, params TestUser[] members)
 		{
 			lock (this._lock)
@@ -73,6 +104,9 @@ namespace DataGEMS.Gateway.Tests.Setup
 			return group;
 		}
 
+		/// <summary>
+		/// Answers a request of the gateway to Keycloak, or returns null if it isn't simulated. Only SimulatedServices calls it.
+		/// </summary>
 		public HttpResponseMessage Answer(SimulatedRequest request)
 		{
 			lock (this._lock)

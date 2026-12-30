@@ -7,14 +7,12 @@ namespace DataGEMS.Gateway.Tests
 {
 	public class SearchTests : GatewayTest
 	{
-		private static readonly String CrossDataset = $"{SimulatedServices.DataModelManagement}/cross-dataset-discovery/search";
-		private static readonly String InData = TestConfiguration.Resolve("%{InDataExplorationBaseUrl}%explore");
-		private static readonly String Intent = TestConfiguration.Resolve("%{IntentDisambiguationBaseUrl}%api/v1/intent");
-		private static readonly String QueryDisambiguation = $"{SimulatedServices.DataModelManagement}/query-disambiguation";
+		private static readonly String CrossDataset = TestConfiguration.Resolve(SimulatedServices.CrossDatasetSearchTemplate);
+		private static readonly String Intent = TestConfiguration.Resolve(SimulatedServices.IntentTemplate);
+		private static readonly String QueryDisambiguation = TestConfiguration.Resolve(SimulatedServices.QueryDisambiguationTemplate);
 		private static readonly String Keywords = $"{SimulatedServices.DataModelManagement}/generic-document/keyword-search";
 		private static readonly String KeywordsPattern = TestConfiguration.Resolve("%{APGeneratorBaseUrl}%api/v1/generic-document/keyword-search");
-		private static readonly String DatasetRecommendation = $"{SimulatedServices.DataModelManagement}/dataset-recsys/recommend";
-		private static readonly String Packages = TestConfiguration.Resolve("%{DatasetPackagingBaseUrl}%recommend/");
+		private static readonly String Packages = TestConfiguration.Resolve(SimulatedServices.PackageRecommendationTemplate);
 
 		public SearchTests(GatewayFixture gateway) : base(gateway) { }
 
@@ -42,7 +40,7 @@ namespace DataGEMS.Gateway.Tests
 		[Fact]
 		public async Task In_data_search_returns_the_rows_that_were_found()
 		{
-			this.Services.Answer(HttpMethod.Get, InData, HttpStatusCode.OK, "{\"question\":\"rain\",\"sql_query\":\"SELECT city\",\"sql_results\":{\"status\":\"success\",\"message\":\"done\",\"data\":[{\"city\":\"Athens\"}]}}");
+			this.Services.Answer(HttpMethod.Get, SimulatedServices.InDataExploration, HttpStatusCode.OK, "{\"question\":\"rain\",\"sql_query\":\"SELECT city\",\"sql_results\":{\"status\":\"success\",\"message\":\"done\",\"data\":[{\"city\":\"Athens\"}]}}");
 			TestUser user = new TestUser("dg_user");
 			JObject lookup = new JObject() { ["query"] = "rain", ["datasetIds"] = new JArray(Guid.NewGuid()), ["project"] = Fields("status", "entries") };
 
@@ -120,7 +118,7 @@ namespace DataGEMS.Gateway.Tests
 				["nodes"] = new JArray(new Guid[] { seed, second, hidden, first }.Select(x => SimulatedServices.Node(x, new JObject(), "sc:Dataset"))),
 				["edges"] = new JArray(Output(operation, second, 3), Output(operation, hidden, 2), Output(operation, first, 1))
 			};
-			this.Services.Answer(HttpMethod.Post, DatasetRecommendation, x => SimulatedServices.Json(new JObject() { ["code"] = 200, ["content"] = new JObject() { ["ap"] = pattern } }));
+			this.Services.Answer(HttpMethod.Post, SimulatedServices.DatasetRecommendation, x => SimulatedServices.Json(new JObject() { ["code"] = 200, ["content"] = new JObject() { ["ap"] = pattern } }));
 			this.Services.AnswerDatasets((second, "Rivers"), (first, "Weather"));
 			TestUser user = new TestUser("dg_user");
 			this.Keycloak.GrantDataset(user, seed, "dg_ds-browse");

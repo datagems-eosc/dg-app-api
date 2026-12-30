@@ -9,7 +9,7 @@ namespace DataGEMS.Gateway.Tests
 {
 	public class ConversationTests : GatewayTest
 	{
-		private static readonly String Recommendations = TestConfiguration.Resolve("%{QueryRecommenderBaseUrl}%api/v1/recommend-next-queries");
+		private static readonly String Recommendations = TestConfiguration.Resolve(SimulatedServices.QueryRecommendationTemplate);
 
 		public ConversationTests(GatewayFixture gateway) : base(gateway) { }
 

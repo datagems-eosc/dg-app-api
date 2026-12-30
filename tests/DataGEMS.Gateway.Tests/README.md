@@ -68,11 +68,13 @@ Read the class that is closest to your subject first, and write yours the same w
 - **Read answers with `ReadAsync` and `ReadErrorAsync`.** They check the status, and for an error also its code and format. Only an answer that isn't JSON, such as a downloaded file, is checked directly.
 - **Separate preparing, the request and the checks with an empty line,** without comments such as `Arrange` or `Act`. Several requests in one test are fine when they belong to one behavior.
 - **Don't write the address of a service.** Use the ones in `SimulatedServices`, or take it from `env.Test.json`: `TestConfiguration.Resolve("%{DatasetPackagingBaseUrl}%recommend/")`. The path is written out, because the test checks it.
+- **Put an address that several classes use in `SimulatedServices`.** If `[InlineData]` needs it, which takes only constants, add it as a constant with the `%{Name}%` text and a name that ends in `Template`. Call `TestConfiguration.Resolve` on it before you use it.
 - **Don't write an error code as a number.** The codes have names in `GatewayTest`, such as `Forbidden`. Add a missing one there.
 - **Give a text that several tests of a class use a name** at the top of the class, for example the address of the endpoint. A value that only one test uses stays in the test.
 - **Build a JSON body with `JObject`,** and the requested fields with `Fields(...)`. In `[InlineData]`, write it as text with single quotes.
 - **Use `[Theory]`** when only the input differs, not a copy of the test.
 - **Put helpers at the end of the class,** as private methods. What several classes need belongs in `Setup/`. Don't add a mocking or assertion library.
 - **Comment only what is surprising,** and say why.
+- **Give what tests use from `Setup/` a short XML comment:** what it does, and which service and endpoint it simulates if that isn't clear. Add an example only if the use isn't obvious.
 
 A new `%{Name}%` value in the configuration of the gateway needs an invented value in `Configuration/env.Test.json`.
