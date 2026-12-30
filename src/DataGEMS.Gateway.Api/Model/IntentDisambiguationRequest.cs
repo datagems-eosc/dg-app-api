@@ -48,12 +48,9 @@ namespace DataGEMS.Gateway.Api.Model
 						.FailOn(nameof(IntentDisambiguationRequest.Query)).FailWith(this._localizer["validation_required", nameof(IntentDisambiguationRequest.Query)]),
 					//query must be at most 2000 characters
 					this.Spec()
-						.Must(() => item.Query.Length >= 1 && item.Query.Length <= 2000)
+						.If(() => !this.IsEmpty(item.Query))
+						.Must(() => this.LessEqual(item.Query, 2000))
 						.FailOn(nameof(IntentDisambiguationRequest.Query)).FailWith(this._localizer["validation_maxLength", nameof(IntentDisambiguationRequest.Query)]),
-					//query must be at least 1 character
-					this.Spec()
-						.Must(() => item.Query.Length >= 1 && item.Query.Length <= 2000)
-						.FailOn(nameof(IntentDisambiguationRequest.Query)).FailWith(this._localizer["validation_minLength", nameof(IntentDisambiguationRequest.Query)]),
 					//if history is set, it must be at most 5 entries
 					this.Spec()
 						.Must(() => item.Context == null || item.Context.History == null || item.Context.History.Count <= 5)

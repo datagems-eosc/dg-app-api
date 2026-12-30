@@ -43,7 +43,7 @@ namespace DataGEMS.Gateway.Tests
 		[InlineData("pilot/language/linguistic-features", "{'query':'rain'}", "query", "datasetIds: []", "includedFeatures: [999]", NewAndExistingConversation)]
 		[InlineData("search/cross-dataset", "{'query':'rain'}", "query", "query: ''", "resultCount: 0", "datasetIds: []", "collectionIds: []", NewAndExistingConversation)]
 		[InlineData("search/in-data-explore", $"{{'query':'rain','datasetIds':['{Id}']}}", "query", "datasetIds", "datasetIds: []", NewAndExistingConversation)]
-		[InlineData("search/disambiguate-intent", "{'query':'rain','context':{'history':['1','2','3','4','5']}}", "query: ''", "context.history: ['1','2','3','4','5','6'] > history")]
+		[InlineData("search/disambiguate-intent", "{'query':'rain','context':{'history':['1','2','3','4','5']}}", "query", "query: ''", "context.history: ['1','2','3','4','5','6'] > history")]
 		[InlineData("search/disambiguate-query", $"{{'query':'rain','datasetIds':['{Id}']}}", "query", "datasetIds", "datasetIds: []", NewAndExistingConversation)]
 		[InlineData("search/document/keywords", $"{{'datasetId':'{Id}','fileObjectIds':['{Id}'],'candidateKeywords':['rain']}}", "datasetId", "fileObjectIds", "fileObjectIds: []", "candidateKeywords", "candidateKeywords: []", "topResultsReturned: 0", NewAndExistingConversation)]
 		[InlineData("search/recommend", "{'query':'rain'}", "query", NewAndExistingConversation)]

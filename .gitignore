@@ -1,4 +1,5 @@
 src/.vs/
+tests/DataGEMS.Gateway.Tests/.vs/
 src/DataGEMS.Gateway.Api/bin/
 src/DataGEMS.Gateway.Api/obj/
 src/DataGEMS.Gateway.App/bin/

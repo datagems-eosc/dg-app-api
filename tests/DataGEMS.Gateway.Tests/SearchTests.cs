@@ -166,6 +166,30 @@ namespace DataGEMS.Gateway.Tests
 			await ReadErrorAsync(await this.PostAsync(new TestUser("dg_admin"), $"/api/search/{url}", lookup), HttpStatusCode.BadRequest, ModelValidation);
 		}
 
+		[Theory]
+		[InlineData("{}")]
+		[InlineData("{'query':null}")]
+		[InlineData("{'query':''}")]
+		public async Task Intent_without_a_query_is_refused_with_one_error(String body)
+		{
+			JToken error = await ReadErrorAsync(await this.PostAsync(new TestUser(), "/api/search/disambiguate-intent?f=searchQuery", JObject.Parse(body)), HttpStatusCode.BadRequest, ModelValidation);
+
+			Assert.Equal("Query is required", (String)Assert.Single(error["context"]["errors"])["message"]);
+		}
+
+		[Fact]
+		public async Task Intent_accepts_a_query_of_1_to_2000_characters()
+		{
+			this.Services.Answer(HttpMethod.Post, Intent, HttpStatusCode.OK, "{\"intent\":\"dataset_search\",\"confidence\":0.9,\"search_query\":\"rain\"}");
+			TestUser user = new TestUser("dg_user");
+
+			await ReadAsync(await this.PostAsync(user, "/api/search/disambiguate-intent?f=searchQuery", new JObject() { ["query"] = "x" }), HttpStatusCode.OK);
+			await ReadAsync(await this.PostAsync(user, "/api/search/disambiguate-intent?f=searchQuery", new JObject() { ["query"] = new String('x', 2000) }), HttpStatusCode.OK);
+
+			JToken error = await ReadErrorAsync(await this.PostAsync(user, "/api/search/disambiguate-intent?f=searchQuery", new JObject() { ["query"] = new String('x', 2001) }), HttpStatusCode.BadRequest, ModelValidation);
+			Assert.Equal("Query too long", (String)Assert.Single(error["context"]["errors"])["message"]);
+		}
+
 		private static JObject Lookup(String field, params Guid[] datasetIds)
 		{
 			return new JObject() { ["query"] = "rain", ["datasetIds"] = new JArray(datasetIds), ["project"] = Fields(field) };
