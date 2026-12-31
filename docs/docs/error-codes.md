@@ -54,7 +54,7 @@ The service exposes the following error codes:
 |---|---|---|---|---|
 | 100 | 500 | system | An unexpected system error occurred | Retry later; if the error persists, report it with the `correlationId` |
 | 101 | 403 | user | Insufficient rights for the requested resource or action | Request access to the resource, or authenticate with a user that has it |
-| 102 | 400 | user | The request is not valid; the offending fields are listed in `context.errors` | Correct the request based on `context.errors` |
+| 102 | 400, 408, 413 | user (400, 413), system (408, and 400 if the body could not be read) | The request is not valid; the offending fields are listed in `context.errors`. With 408 the body arrived too slowly, and with 413 it is too large; these have no `context.errors` | Correct the request based on `context.errors`; retry after a 408, and send a smaller request after a 413 |
 | 103 | 405 | system | Request for an unsupported action | Use a method supported by the endpoint, as documented in the [OpenAPI document](openapi.md) |
 | 104 | 424 | user | An underpinning service failed while serving the request | Inspect `causes` for the initial cause; fix the request if the cause is a client error, otherwise retry later |
 | 105 | 500 | system | Error exchanging tokens for an underpinning service | Retry later; if the error persists, report it with the `correlationId` |

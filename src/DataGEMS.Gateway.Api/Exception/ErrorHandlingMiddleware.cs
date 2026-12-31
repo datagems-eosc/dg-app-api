@@ -2,6 +2,7 @@
 using DataGEMS.Gateway.App.ErrorCode;
 using DataGEMS.Gateway.App.Exception;
 using DataGEMS.Gateway.App.LogTracking;
+using Microsoft.AspNetCore.Connections;
 using Newtonsoft.Json;
 using Newtonsoft.Json.Linq;
 using System.ComponentModel;
@@ -146,6 +147,19 @@ namespace DataGEMS.Gateway.Api.Exception
 					.ToList();
 				if (errors != null && errors.Count > 0) result.Context = new Dictionary<String, Object>() { { "errors", errors } };
 			}
+			else if (exception is BadHttpRequestException badRequest)
+			{
+				logLevel = LogLevel.Debug;
+				statusCode = (HttpStatusCode)badRequest.StatusCode;
+				result = this.BuildForStatusCode(statusCode, correlationId);
+			}
+			else if (exception is ConnectionResetException)
+			{
+				//GOTCHA: the client is gone and never gets this answer. It only keeps a dropped connection from being logged as an error of the gateway
+				logLevel = LogLevel.Debug;
+				statusCode = HttpStatusCode.BadRequest;
+				result = this.BuildForStatusCode(statusCode, correlationId);
+			}
 			else if (exception is DGApplicationException application)
 			{
 				logLevel = LogLevel.Error;
@@ -186,6 +200,8 @@ namespace DataGEMS.Gateway.Api.Exception
 				case HttpStatusCode.Forbidden: return this.Build(this._errors.Forbidden.Code, ErrorVisibility.User, this._errors.Forbidden.Message, correlationId);
 				case HttpStatusCode.NotFound: return this.Build(this._errors.NotFound.Code, ErrorVisibility.User, "The requested resource does not exist.", correlationId);
 				case HttpStatusCode.MethodNotAllowed: return this.Build(this._errors.UnsupportedAction.Code, ErrorVisibility.System, this._errors.UnsupportedAction.Message, correlationId);
+				case HttpStatusCode.RequestTimeout: return this.Build(this._errors.ModelValidation.Code, ErrorVisibility.System, "The request took too long to arrive.", correlationId);
+				case HttpStatusCode.RequestEntityTooLarge: return this.Build(this._errors.ModelValidation.Code, ErrorVisibility.User, "The request is too large.", correlationId);
 				default:
 					{
 						if ((int)statusCode >= 500) return this.Build(this._errors.SystemError.Code, ErrorVisibility.System, this._errors.SystemError.Message, correlationId);

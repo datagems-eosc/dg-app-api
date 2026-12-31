@@ -1,8 +1,10 @@
 ﻿using DataGEMS.Gateway.App.Data;
+using Microsoft.AspNetCore.Http;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 using Newtonsoft.Json;
 using Newtonsoft.Json.Linq;
+using System.IO.Pipelines;
 using System.Net;
 using System.Net.Http.Headers;
 using System.Text;
@@ -17,6 +19,7 @@ namespace DataGEMS.Gateway.Tests.Setup
 	public abstract class GatewayTest : IAsyncLifetime
 	{
 		//the error codes of the gateway, for ReadErrorAsync. Written out and not read from errors.json, so that a test fails when a code changes: clients rely on them
+		protected const int SystemError = 100;
 		protected const int Forbidden = 101;
 		protected const int ModelValidation = 102;
 		protected const int UnsupportedAction = 103;
@@ -140,6 +143,31 @@ namespace DataGEMS.Gateway.Tests.Setup
 			HttpRequestMessage request = new HttpRequestMessage(method, url) { Content = content };
 			if (token != null) request.Headers.Authorization = new AuthenticationHeaderValue("Bearer", token);
 			return await this._gateway.CreateClient().SendAsync(request);
+		}
+
+		/// <summary>
+		/// Sends a POST request whose body fails while the gateway reads it. The test server has no limits of its own, so this simulates what the real web server throws.
+		/// </summary>
+		/// <param name="user">The user who makes the request</param>
+		/// <param name="url">The path in the gateway, such as /api/dataset/query</param>
+		/// <param name="contentType">The content type of the body, such as application/json</param>
+		/// <param name="exception">What reading the body throws</param>
+		/// <returns>The response of the gateway, for <see cref="ReadErrorAsync"/></returns>
+		protected async Task<HttpResponseMessage> PostUnreadableAsync(TestUser user, String url, String contentType, Exception exception)
+		{
+			Pipe body = new Pipe();
+			body.Writer.Complete(exception);
+			//an HttpClient would throw the exception itself, instead of passing it on to the gateway
+			HttpContext context = await this._gateway.Server.SendAsync(x =>
+			{
+				x.Request.Method = HttpMethods.Post;
+				x.Request.Path = url;
+				x.Request.Headers.Authorization = $"Bearer {user.Token()}";
+				x.Request.ContentType = contentType;
+				x.Request.ContentLength = 1;
+				x.Request.Body = body.Reader.AsStream();
+			});
+			return new HttpResponseMessage((HttpStatusCode)context.Response.StatusCode) { Content = new StreamContent(context.Response.Body) };
 		}
 
 		/// <summary>
