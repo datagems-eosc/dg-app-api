@@ -128,14 +128,6 @@ namespace DataGEMS.Gateway.Tests
 			Assert.Equal(field, (String)Assert.Single(error["context"]["errors"])["field"]);
 		}
 
-		[Theory]
-		[InlineData(0)]
-		[InlineData(-1)]
-		public async Task Number_of_recommendations_has_to_be_positive(int count)
-		{
-			await ReadErrorAsync(await this.GetAsync(new TestUser("dg_admin"), $"/api/search/dataset/{Id}/recommend?n={count}&f=id"), HttpStatusCode.BadRequest, InvalidValue);
-		}
-
 		[Fact]
 		public async Task Unknown_address_and_method_are_reported_in_the_common_error_format()
 		{

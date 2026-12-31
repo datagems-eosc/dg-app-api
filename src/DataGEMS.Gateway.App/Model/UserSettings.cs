@@ -44,6 +44,11 @@ namespace DataGEMS.Gateway.App.Model
 			protected override IEnumerable<ISpecification> Specifications(UserSettingsPersist item)
 			{
 				return new ISpecification[]{
+					//id must not be empty if set
+					this.Spec()
+						.If(() => item.Id.HasValue)
+						.Must(() => this.IsValidGuid(item.Id))
+						.FailOn(nameof(UserSettingsPersist.Id)).FailWith(this._localizer["validation_invalidValue", nameof(UserSettingsPersist.Id)]),
 					//creating new item. Hash must not be set
 					this.Spec()
 						.If(() => !this.IsValidGuid(item.Id))

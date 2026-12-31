@@ -78,7 +78,7 @@ namespace DataGEMS.Gateway.App.Model
 				return new ISpecification[]{
 					//id must not be set-1
 					this.Spec()
-						.Must(() => !this.IsValidGuid(item.Id))
+						.Must(() => !item.Id.HasValue)
 						.FailOn(nameof(DatasetPersist.Id)).FailWith(this._localizer["validation_overPosting", nameof(DatasetPersist.Id)]),
 					//name must always be set-1
 					this.Spec()

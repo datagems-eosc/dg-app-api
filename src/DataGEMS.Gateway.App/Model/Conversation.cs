@@ -46,6 +46,11 @@ namespace DataGEMS.Gateway.App.Model
 			protected override IEnumerable<ISpecification> Specifications(ConversationPersist item)
 			{
 				return new ISpecification[] {
+					//id must not be empty if set
+					this.Spec()
+						.If(() => item.Id.HasValue)
+						.Must(() => this.IsValidGuid(item.Id))
+						.FailOn(nameof(ConversationPersist.Id)).FailWith(this._localizer["validation_invalidValue", nameof(ConversationPersist.Id)]),
 					//creating new item. Hash must not be set
 					this.Spec()
 						.If(() => !this.IsValidGuid(item.Id))
@@ -95,6 +100,11 @@ namespace DataGEMS.Gateway.App.Model
 			protected override IEnumerable<ISpecification> Specifications(ConversationPersistDeep item)
 			{
 				return new ISpecification[]{
+					//id must not be empty if set
+					this.Spec()
+						.If(() => item.Id.HasValue)
+						.Must(() => this.IsValidGuid(item.Id))
+						.FailOn(nameof(ConversationPersistDeep.Id)).FailWith(this._localizer["validation_invalidValue", nameof(ConversationPersistDeep.Id)]),
 					//creating new item. Hash must not be set
 					this.Spec()
 						.If(() => !this.IsValidGuid(item.Id))

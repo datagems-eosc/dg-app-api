@@ -43,6 +43,11 @@ namespace DataGEMS.Gateway.App.Model
 			protected override IEnumerable<ISpecification> Specifications(CollectionPersist item)
 			{
 				return new ISpecification[]{
+					//id must not be empty if set
+					this.Spec()
+						.If(() => item.Id.HasValue)
+						.Must(() => this.IsValidGuid(item.Id))
+						.FailOn(nameof(CollectionPersist.Id)).FailWith(this._localizer["validation_invalidValue", nameof(CollectionPersist.Id)]),
 					//code must always be set
 					this.Spec()
 						.Must(() => !this.IsEmpty(item.Code))
@@ -92,6 +97,11 @@ namespace DataGEMS.Gateway.App.Model
 			protected override IEnumerable<ISpecification> Specifications(CollectionPersistDeep item)
 			{
 				return new ISpecification[]{
+					//id must not be empty if set
+					this.Spec()
+						.If(() => item.Id.HasValue)
+						.Must(() => this.IsValidGuid(item.Id))
+						.FailOn(nameof(CollectionPersistDeep.Id)).FailWith(this._localizer["validation_invalidValue", nameof(CollectionPersistDeep.Id)]),
 					//code must always be set
 					this.Spec()
 						.Must(() => !this.IsEmpty(item.Code))
@@ -110,6 +120,11 @@ namespace DataGEMS.Gateway.App.Model
 						.If(() => !this.IsEmpty(item.Name))
 						.Must(() => this.LessEqual(item.Name, PersistValidator.NameMaxLength))
 						.FailOn(nameof(CollectionPersistDeep.Name)).FailWith(this._localizer["validation_maxLength", nameof(CollectionPersistDeep.Name)]),
+					//datasets must not contain an empty id
+					this.Spec()
+						.If(() => item.Datasets != null)
+						.Must(() => item.Datasets.All(x => x != Guid.Empty))
+						.FailOn(nameof(CollectionPersistDeep.Datasets)).FailWith(this._localizer["validation_invalidValue", nameof(CollectionPersistDeep.Datasets)]),
 				};
 			}
 		}
@@ -140,6 +155,11 @@ namespace DataGEMS.Gateway.App.Model
 					this.Spec()
 						.Must(() => this.IsValidGuid(item.Id))
 						.FailOn(nameof(CollectionDatasetPatch.Id)).FailWith(this._localizer["validation_required", nameof(CollectionDatasetPatch.Id)]),
+					//datasets must not contain an empty id
+					this.Spec()
+						.If(() => item.Datasets != null)
+						.Must(() => item.Datasets.All(x => x != Guid.Empty))
+						.FailOn(nameof(CollectionDatasetPatch.Datasets)).FailWith(this._localizer["validation_invalidValue", nameof(CollectionDatasetPatch.Datasets)]),
 				};
 			}
 		}

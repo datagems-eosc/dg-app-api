@@ -80,7 +80,7 @@ namespace DataGEMS.Gateway.App.Service.UserSettings
 			Guid? userId = await this._authorizationContentResolver.CurrentUserId();
 			if (!userId.HasValue) throw new DGForbiddenException(this._errors.Forbidden.Code, this._errors.Forbidden.Message);
 
-			Boolean isUpdate = model.Id.HasValue && model.Id.Value != Guid.Empty;
+			Boolean isUpdate = model.Id.HasValue;
 
 			Data.UserSettings data = null;
 			if (isUpdate)

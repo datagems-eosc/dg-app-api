@@ -34,6 +34,12 @@ namespace DataGEMS.Gateway.Api.Model.Lookup
 						.Must(() => item.DatasetIds != null && item.DatasetIds.Count > 0)
 						.FailOn(nameof(PackageRecommendationLookup.DatasetIds))
 						.FailWith(this._localizer["validation_required", nameof(PackageRecommendationLookup.DatasetIds)]),
+					//datasetIds must not contain an empty id
+					this.Spec()
+						.If(() => item.DatasetIds != null)
+						.Must(() => item.DatasetIds.All(x => x != Guid.Empty))
+						.FailOn(nameof(PackageRecommendationLookup.DatasetIds))
+						.FailWith(this._localizer["validation_invalidValue", nameof(PackageRecommendationLookup.DatasetIds)]),
 					// packages count must be greater than 0
 					this.Spec()
 						.Must(() => item.PackagesCount > 0)

@@ -162,7 +162,7 @@ namespace DataGEMS.Gateway.App.Service.Collection
 
 		private async Task<Data.Collection> PatchAndSave(Model.CollectionPersist model)
 		{
-			bool isUpdate = model.Id.HasValue && model.Id.Value != Guid.Empty;
+			bool isUpdate = model.Id.HasValue;
 
 			Data.Collection data = null;
 			if (isUpdate)

@@ -86,6 +86,21 @@ namespace DataGEMS.Gateway.Tests
 			Assert.False(await this.InDatabaseAsync(db => db.Collections.AnyAsync(x => x.Name == name)));
 		}
 
+		[Theory]
+		[InlineData("persist", "dg_user")]
+		[InlineData("persist", "dg_user", "dg_admin")]
+		[InlineData("persist/deep", "dg_user")]
+		[InlineData("persist/deep", "dg_user", "dg_admin")]
+		public async Task Creator_gets_the_grants_on_the_collection(String action, params String[] roles)
+		{
+			TestUser user = new TestUser(roles);
+
+			String id = (String)(await ReadAsync(await this.PostAsync(user, $"/api/collection/{action}?f=id", Collection(null, "Collection")), HttpStatusCode.OK))["id"];
+
+			JToken grants = await ReadAsync(await this.GetAsync(user, $"/api/principal/me/context-grants/collection?id={id}"), HttpStatusCode.OK);
+			Assert.Equal(new String[] { "dg_col-browse", "dg_col-delete", "dg_col-edit", "dg_col-manage" }, grants[id].Select(x => (String)x).Order());
+		}
+
 		[Fact]
 		public async Task Creator_can_change_and_delete_the_collection()
 		{

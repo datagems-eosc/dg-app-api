@@ -56,6 +56,12 @@ namespace DataGEMS.Gateway.Api.Model.Lookup
 						.Must(() => item.FileObjectIds != null && item.FileObjectIds.Any())
 						.FailOn(nameof(DocumentKeywordSearchLookup.FileObjectIds))
 						.FailWith(this._localizer["validation_required", nameof(DocumentKeywordSearchLookup.FileObjectIds)]),
+					//fileObjectIds must not contain an empty id
+					this.Spec()
+						.If(() => item.FileObjectIds != null)
+						.Must(() => item.FileObjectIds.All(x => x != Guid.Empty))
+						.FailOn(nameof(DocumentKeywordSearchLookup.FileObjectIds))
+						.FailWith(this._localizer["validation_invalidValue", nameof(DocumentKeywordSearchLookup.FileObjectIds)]),
 					//candidate keywords must not be null or empty
 					this.Spec()
 						.Must(() => item.CandidateKeywords != null && item.CandidateKeywords.Any())

@@ -701,7 +701,7 @@ namespace DataGEMS.Gateway.Api.Controllers
 		{
 			this._logger.Debug(new MapLogEntry("context-grants").And("target", "dataset").And("id", id));
 
-			if (id == null || id.Length == 0 || id.Any(x => x == Guid.Empty)) return new List<DatasetContextGrants>();
+			if (id == null || id.Length == 0) return new List<DatasetContextGrants>();
 
 			HashSet<Guid> datasetIds = id.ToHashSet();
 			List<DatasetContextGrants> result = null;

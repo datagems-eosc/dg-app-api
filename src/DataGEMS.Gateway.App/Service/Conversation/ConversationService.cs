@@ -128,7 +128,7 @@ namespace DataGEMS.Gateway.App.Service.Conversation
 
 		private async Task<Data.Conversation> PatchAndSave(Model.ConversationPersist model)
 		{
-			Boolean isUpdate = model.Id.HasValue && model.Id.Value != Guid.Empty;
+			Boolean isUpdate = model.Id.HasValue;
 
 			Data.Conversation data = null;
 			if (isUpdate)

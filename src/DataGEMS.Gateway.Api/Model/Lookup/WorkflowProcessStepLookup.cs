@@ -50,14 +50,29 @@ namespace DataGEMS.Gateway.Api.Model.Lookup
 					this.Spec()
 						.Must(() => !item.Ids.IsNotNullButEmpty())
 						.FailOn(nameof(WorkflowProcessStepLookup.Ids)).FailWith(this._localizer["validation_setButEmpty", nameof(WorkflowProcessStepLookup.Ids)]),
+					//ids must not contain an empty id
+					this.Spec()
+						.If(() => item.Ids != null)
+						.Must(() => item.Ids.All(x => x != Guid.Empty))
+						.FailOn(nameof(WorkflowProcessStepLookup.Ids)).FailWith(this._localizer["validation_invalidValue", nameof(WorkflowProcessStepLookup.Ids)]),
 					//process ids must be null or not empty
 					this.Spec()
 						.Must(() => !item.ProcessIds.IsNotNullButEmpty())
 						.FailOn(nameof(WorkflowProcessStepLookup.ProcessIds)).FailWith(this._localizer["validation_setButEmpty", nameof(WorkflowProcessStepLookup.ProcessIds)]),
+					//processIds must not contain an empty id
+					this.Spec()
+						.If(() => item.ProcessIds != null)
+						.Must(() => item.ProcessIds.All(x => x != Guid.Empty))
+						.FailOn(nameof(WorkflowProcessStepLookup.ProcessIds)).FailWith(this._localizer["validation_invalidValue", nameof(WorkflowProcessStepLookup.ProcessIds)]),
 					//excludedIds must be null or not empty
 					this.Spec()
 						.Must(() => !item.ExcludedIds.IsNotNullButEmpty())
 						.FailOn(nameof(WorkflowProcessStepLookup.ExcludedIds)).FailWith(this._localizer["validation_setButEmpty", nameof(WorkflowProcessStepLookup.ExcludedIds)]),
+					//excludedIds must not contain an empty id
+					this.Spec()
+						.If(() => item.ExcludedIds != null)
+						.Must(() => item.ExcludedIds.All(x => x != Guid.Empty))
+						.FailOn(nameof(WorkflowProcessStepLookup.ExcludedIds)).FailWith(this._localizer["validation_invalidValue", nameof(WorkflowProcessStepLookup.ExcludedIds)]),
 					//paging without ordering not supported
 					this.Spec()
 						.If(()=> item.Page != null && !item.Page.IsEmpty)

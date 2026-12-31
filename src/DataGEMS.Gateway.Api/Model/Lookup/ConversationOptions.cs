@@ -33,6 +33,12 @@ namespace DataGEMS.Gateway.Api.Model.Lookup
 			protected override IEnumerable<ISpecification> Specifications(ConversationOptions item)
 			{
 				return new ISpecification[] { 
+					//conversationId must not be empty if set
+					this.Spec()
+						.If(() => item.ConversationId.HasValue)
+						.Must(() => this.IsValidGuid(item.ConversationId))
+						.FailOn(nameof(ConversationOptions.ConversationId))
+						.FailWith(this._localizer["validation_invalidValue", nameof(ConversationOptions.ConversationId)]),
 					// If conversation specified, autocreate cannot be true
 					this.Spec()
 						.If(() => item.ConversationId.HasValue)

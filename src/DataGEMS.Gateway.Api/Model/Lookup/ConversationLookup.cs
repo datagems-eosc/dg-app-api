@@ -57,14 +57,29 @@ namespace DataGEMS.Gateway.Api.Model.Lookup
 					this.Spec()
 						.Must(() => !item.Ids.IsNotNullButEmpty())
 						.FailOn(nameof(ConversationLookup.Ids)).FailWith(this._localizer["validation_setButEmpty", nameof(ConversationLookup.Ids)]),
+					//ids must not contain an empty id
+					this.Spec()
+						.If(() => item.Ids != null)
+						.Must(() => item.Ids.All(x => x != Guid.Empty))
+						.FailOn(nameof(ConversationLookup.Ids)).FailWith(this._localizer["validation_invalidValue", nameof(ConversationLookup.Ids)]),
 					//user ids must be null or not empty
 					this.Spec()
 						.Must(() => !item.Ids.IsNotNullButEmpty())
 						.FailOn(nameof(ConversationLookup.UserIds)).FailWith(this._localizer["validation_setButEmpty", nameof(ConversationLookup.UserIds)]),
+					//userIds must not contain an empty id
+					this.Spec()
+						.If(() => item.UserIds != null)
+						.Must(() => item.UserIds.All(x => x != Guid.Empty))
+						.FailOn(nameof(ConversationLookup.UserIds)).FailWith(this._localizer["validation_invalidValue", nameof(ConversationLookup.UserIds)]),
 					//excludedIds must be null or not empty
 					this.Spec()
 						.Must(() => !item.ExcludedIds.IsNotNullButEmpty())
 						.FailOn(nameof(ConversationLookup.ExcludedIds)).FailWith(this._localizer["validation_setButEmpty", nameof(ConversationLookup.ExcludedIds)]),
+					//excludedIds must not contain an empty id
+					this.Spec()
+						.If(() => item.ExcludedIds != null)
+						.Must(() => item.ExcludedIds.All(x => x != Guid.Empty))
+						.FailOn(nameof(ConversationLookup.ExcludedIds)).FailWith(this._localizer["validation_invalidValue", nameof(ConversationLookup.ExcludedIds)]),
 					//datasetIds must be null or not empty
 					this.Spec()
 						.Must(() => !item.IsActive.IsNotNullButEmpty())
@@ -98,6 +113,11 @@ namespace DataGEMS.Gateway.Api.Model.Lookup
 					this.Spec()
 						.Must(() => !item.Ids.IsNotNullButEmpty())
 						.FailOn(nameof(ConversationLookup.Ids)).FailWith(this._localizer["validation_setButEmpty", nameof(ConversationLookup.Ids)]),
+					//ids must not contain an empty id
+					this.Spec()
+						.If(() => item.Ids != null)
+						.Must(() => item.Ids.All(x => x != Guid.Empty))
+						.FailOn(nameof(ConversationLookup.Ids)).FailWith(this._localizer["validation_invalidValue", nameof(ConversationLookup.Ids)]),
 					//user ids must not be set
 					this.Spec()
 						.Must(() => !item.Ids.IsNotNullButEmpty())
@@ -106,6 +126,11 @@ namespace DataGEMS.Gateway.Api.Model.Lookup
 					this.Spec()
 						.Must(() => !item.ExcludedIds.IsNotNullButEmpty())
 						.FailOn(nameof(ConversationLookup.ExcludedIds)).FailWith(this._localizer["validation_setButEmpty", nameof(ConversationLookup.ExcludedIds)]),
+					//excludedIds must not contain an empty id
+					this.Spec()
+						.If(() => item.ExcludedIds != null)
+						.Must(() => item.ExcludedIds.All(x => x != Guid.Empty))
+						.FailOn(nameof(ConversationLookup.ExcludedIds)).FailWith(this._localizer["validation_invalidValue", nameof(ConversationLookup.ExcludedIds)]),
 					//datasetIds must be null or not empty
 					this.Spec()
 						.Must(() => !item.IsActive.IsNotNullButEmpty())

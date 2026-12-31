@@ -54,14 +54,29 @@ namespace DataGEMS.Gateway.Api.Model.Lookup
 					this.Spec()
 						.Must(() => !item.Ids.IsNotNullButEmpty())
 						.FailOn(nameof(AdHocQueryLookup.Ids)).FailWith(this._localizer["validation_setButEmpty", nameof(AdHocQueryLookup.Ids)]),
+					//ids must not contain an empty id
+					this.Spec()
+						.If(() => item.Ids != null)
+						.Must(() => item.Ids.All(x => x != Guid.Empty))
+						.FailOn(nameof(AdHocQueryLookup.Ids)).FailWith(this._localizer["validation_invalidValue", nameof(AdHocQueryLookup.Ids)]),
 					//user ids must be null or not empty
 					this.Spec()
 						.Must(() => !item.Ids.IsNotNullButEmpty())
 						.FailOn(nameof(AdHocQueryLookup.UserIds)).FailWith(this._localizer["validation_setButEmpty", nameof(AdHocQueryLookup.UserIds)]),
+					//userIds must not contain an empty id
+					this.Spec()
+						.If(() => item.UserIds != null)
+						.Must(() => item.UserIds.All(x => x != Guid.Empty))
+						.FailOn(nameof(AdHocQueryLookup.UserIds)).FailWith(this._localizer["validation_invalidValue", nameof(AdHocQueryLookup.UserIds)]),
 					//excludedIds must be null or not empty
 					this.Spec()
 						.Must(() => !item.ExcludedIds.IsNotNullButEmpty())
 						.FailOn(nameof(AdHocQueryLookup.ExcludedIds)).FailWith(this._localizer["validation_setButEmpty", nameof(AdHocQueryLookup.ExcludedIds)]),
+					//excludedIds must not contain an empty id
+					this.Spec()
+						.If(() => item.ExcludedIds != null)
+						.Must(() => item.ExcludedIds.All(x => x != Guid.Empty))
+						.FailOn(nameof(AdHocQueryLookup.ExcludedIds)).FailWith(this._localizer["validation_invalidValue", nameof(AdHocQueryLookup.ExcludedIds)]),
 					//statuses must be null or not empty
 					this.Spec()
 						.Must(() => !item.IsActive.IsNotNullButEmpty())

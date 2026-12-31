@@ -54,14 +54,29 @@ namespace DataGEMS.Gateway.Api.Model.Lookup
 					this.Spec()
 						.Must(() => !item.Ids.IsNotNullButEmpty())
 						.FailOn(nameof(ConversationMessageLookup.Ids)).FailWith(this._localizer["validation_setButEmpty", nameof(ConversationMessageLookup.Ids)]),
+					//ids must not contain an empty id
+					this.Spec()
+						.If(() => item.Ids != null)
+						.Must(() => item.Ids.All(x => x != Guid.Empty))
+						.FailOn(nameof(ConversationMessageLookup.Ids)).FailWith(this._localizer["validation_invalidValue", nameof(ConversationMessageLookup.Ids)]),
 					//excludedIds must be null or not empty
 					this.Spec()
 						.Must(() => !item.ExcludedIds.IsNotNullButEmpty())
 						.FailOn(nameof(ConversationMessageLookup.ExcludedIds)).FailWith(this._localizer["validation_setButEmpty", nameof(ConversationMessageLookup.ExcludedIds)]),
+					//excludedIds must not contain an empty id
+					this.Spec()
+						.If(() => item.ExcludedIds != null)
+						.Must(() => item.ExcludedIds.All(x => x != Guid.Empty))
+						.FailOn(nameof(ConversationMessageLookup.ExcludedIds)).FailWith(this._localizer["validation_invalidValue", nameof(ConversationMessageLookup.ExcludedIds)]),
 					//conversationIds must be null or not empty
 					this.Spec()
 						.Must(() => !item.ConversationIds.IsNotNullButEmpty())
 						.FailOn(nameof(ConversationMessageLookup.ConversationIds)).FailWith(this._localizer["validation_setButEmpty", nameof(ConversationMessageLookup.ConversationIds)]),
+					//conversationIds must not contain an empty id
+					this.Spec()
+						.If(() => item.ConversationIds != null)
+						.Must(() => item.ConversationIds.All(x => x != Guid.Empty))
+						.FailOn(nameof(ConversationMessageLookup.ConversationIds)).FailWith(this._localizer["validation_invalidValue", nameof(ConversationMessageLookup.ConversationIds)]),
 					//kinds must be null or not empty
 					this.Spec()
 						.Must(() => !item.Kinds.IsNotNullButEmpty())

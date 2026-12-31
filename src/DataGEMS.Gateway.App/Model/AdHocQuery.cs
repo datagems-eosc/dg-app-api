@@ -52,6 +52,11 @@ namespace DataGEMS.Gateway.App.Model
 					this.Spec()
 						.Must(() => this.IsValidGuid(item.FileObjectId))
 						.FailOn(nameof(AdHocQueryEvaluateArgument.FileObjectId)).FailWith(this._localizer["validation_required", nameof(AdHocQueryEvaluateArgument.FileObjectId)]),
+					//databaseConnectionId must not be empty if set
+					this.Spec()
+						.If(() => item.DatabaseConnectionId.HasValue)
+						.Must(() => this.IsValidGuid(item.DatabaseConnectionId))
+						.FailOn(nameof(AdHocQueryEvaluateArgument.DatabaseConnectionId)).FailWith(this._localizer["validation_invalidValue", nameof(AdHocQueryEvaluateArgument.DatabaseConnectionId)]),
 				];
 			}
 		}

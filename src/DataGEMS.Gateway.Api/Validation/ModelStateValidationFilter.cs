@@ -23,6 +23,13 @@ namespace DataGEMS.Gateway.Api.Validation
 
 			public async Task OnActionExecutionAsync(ActionExecutingContext context, ActionExecutionDelegate next)
 			{
+				foreach (KeyValuePair<String, Object> argument in context.ActionArguments)
+				{
+					Boolean isEmptyId = argument.Value is Guid id && id == Guid.Empty;
+					Boolean containsEmptyId = argument.Value is IEnumerable<Guid> ids && ids.Contains(Guid.Empty);
+					if (isEmptyId || containsEmptyId) context.ModelState.AddModelError(argument.Key, "The value is not valid.");
+				}
+
 				if (context.ModelState.IsValid)
 				{
 					var resultContext = await next();

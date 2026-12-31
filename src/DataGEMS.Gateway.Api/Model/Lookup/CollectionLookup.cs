@@ -63,14 +63,29 @@ namespace DataGEMS.Gateway.Api.Model.Lookup
 					this.Spec()
 						.Must(() => !item.Ids.IsNotNullButEmpty())
 						.FailOn(nameof(CollectionLookup.Ids)).FailWith(this._localizer["validation_setButEmpty", nameof(CollectionLookup.Ids)]),
+					//ids must not contain an empty id
+					this.Spec()
+						.If(() => item.Ids != null)
+						.Must(() => item.Ids.All(x => x != Guid.Empty))
+						.FailOn(nameof(CollectionLookup.Ids)).FailWith(this._localizer["validation_invalidValue", nameof(CollectionLookup.Ids)]),
 					//excludedIds must be null or not empty
 					this.Spec()
 						.Must(() => !item.ExcludedIds.IsNotNullButEmpty())
 						.FailOn(nameof(CollectionLookup.ExcludedIds)).FailWith(this._localizer["validation_setButEmpty", nameof(CollectionLookup.ExcludedIds)]),
+					//excludedIds must not contain an empty id
+					this.Spec()
+						.If(() => item.ExcludedIds != null)
+						.Must(() => item.ExcludedIds.All(x => x != Guid.Empty))
+						.FailOn(nameof(CollectionLookup.ExcludedIds)).FailWith(this._localizer["validation_invalidValue", nameof(CollectionLookup.ExcludedIds)]),
 					//datasetIds must be null or not empty
 					this.Spec()
 						.Must(() => !item.DatasetIds.IsNotNullButEmpty())
 						.FailOn(nameof(CollectionLookup.DatasetIds)).FailWith(this._localizer["validation_setButEmpty", nameof(CollectionLookup.DatasetIds)]),
+					//datasetIds must not contain an empty id
+					this.Spec()
+						.If(() => item.DatasetIds != null)
+						.Must(() => item.DatasetIds.All(x => x != Guid.Empty))
+						.FailOn(nameof(CollectionLookup.DatasetIds)).FailWith(this._localizer["validation_invalidValue", nameof(CollectionLookup.DatasetIds)]),
 					//contextRoles must be null or not empty
 					this.Spec()
 						.Must(() => !item.ContextRoles.IsNotNullButEmpty())

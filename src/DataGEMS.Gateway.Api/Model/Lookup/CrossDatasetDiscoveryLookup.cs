@@ -59,10 +59,20 @@ namespace DataGEMS.Gateway.Api.Model
 					this.Spec()
 						.Must(() => !item.DatasetIds.IsNotNullButEmpty())
 						.FailOn(nameof(CrossDatasetDiscoveryLookup.DatasetIds)).FailWith(this._localizer["validation_setButEmpty", nameof(CrossDatasetDiscoveryLookup.DatasetIds)]),
+					//datasetIds must not contain an empty id
+					this.Spec()
+						.If(() => item.DatasetIds != null)
+						.Must(() => item.DatasetIds.All(x => x != Guid.Empty))
+						.FailOn(nameof(CrossDatasetDiscoveryLookup.DatasetIds)).FailWith(this._localizer["validation_invalidValue", nameof(CrossDatasetDiscoveryLookup.DatasetIds)]),
 					//collectionIds must be null or not empty
 					this.Spec()
 						.Must(() => !item.CollectionIds.IsNotNullButEmpty())
 						.FailOn(nameof(CrossDatasetDiscoveryLookup.CollectionIds)).FailWith(this._localizer["validation_setButEmpty", nameof(CrossDatasetDiscoveryLookup.CollectionIds)]),
+					//collectionIds must not contain an empty id
+					this.Spec()
+						.If(() => item.CollectionIds != null)
+						.Must(() => item.CollectionIds.All(x => x != Guid.Empty))
+						.FailOn(nameof(CrossDatasetDiscoveryLookup.CollectionIds)).FailWith(this._localizer["validation_invalidValue", nameof(CrossDatasetDiscoveryLookup.CollectionIds)]),
 				};
 			}
 		}

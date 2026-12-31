@@ -43,6 +43,12 @@ namespace DataGEMS.Gateway.Api.Model.Lookup
 						.Must(() => item.DatasetIds != null && item.DatasetIds.Count > 0)
 						.FailOn(nameof(InDataExplorationLookup.DatasetIds))
 						.FailWith(this._localizer["validation_required", nameof(InDataExplorationLookup.DatasetIds)]),
+					//datasetIds must not contain an empty id
+					this.Spec()
+						.If(() => item.DatasetIds != null)
+						.Must(() => item.DatasetIds.All(x => x != Guid.Empty))
+						.FailOn(nameof(InDataExplorationLookup.DatasetIds))
+						.FailWith(this._localizer["validation_invalidValue", nameof(InDataExplorationLookup.DatasetIds)]),
 					//conversation options must be valid if set
 					this.RefSpec()
 						.If(() => item.ConversationOptions != null)

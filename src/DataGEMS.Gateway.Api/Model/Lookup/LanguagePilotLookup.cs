@@ -44,6 +44,11 @@ namespace DataGEMS.Gateway.Api.Model.Lookup
 						.If(() => item.DatasetIds != null)
 						.Must(() => item.DatasetIds.Count > 0)
 						.FailOn(nameof(LanguagePilotLookup.DatasetIds)).FailWith(this._localizer["validation_required", nameof(LanguagePilotLookup.DatasetIds)]),
+					//datasetIds must not contain an empty id
+					this.Spec()
+						.If(() => item.DatasetIds != null)
+						.Must(() => item.DatasetIds.All(x => x != Guid.Empty))
+						.FailOn(nameof(LanguagePilotLookup.DatasetIds)).FailWith(this._localizer["validation_invalidValue", nameof(LanguagePilotLookup.DatasetIds)]),
 					//included features must be among the allowed set
 					this.Spec()
 						.If(() => item.IncludedFeatures != null)

@@ -57,18 +57,38 @@ namespace DataGEMS.Gateway.Api.Model.Lookup
 					this.Spec()
 						.Must(() => !item.Ids.IsNotNullButEmpty())
 						.FailOn(nameof(ConversationDatasetLookup.Ids)).FailWith(this._localizer["validation_setButEmpty", nameof(ConversationDatasetLookup.Ids)]),
+					//ids must not contain an empty id
+					this.Spec()
+						.If(() => item.Ids != null)
+						.Must(() => item.Ids.All(x => x != Guid.Empty))
+						.FailOn(nameof(ConversationDatasetLookup.Ids)).FailWith(this._localizer["validation_invalidValue", nameof(ConversationDatasetLookup.Ids)]),
 					//excludedIds must be null or not empty
 					this.Spec()
 						.Must(() => !item.ExcludedIds.IsNotNullButEmpty())
 						.FailOn(nameof(ConversationDatasetLookup.ExcludedIds)).FailWith(this._localizer["validation_setButEmpty", nameof(ConversationDatasetLookup.ExcludedIds)]),
+					//excludedIds must not contain an empty id
+					this.Spec()
+						.If(() => item.ExcludedIds != null)
+						.Must(() => item.ExcludedIds.All(x => x != Guid.Empty))
+						.FailOn(nameof(ConversationDatasetLookup.ExcludedIds)).FailWith(this._localizer["validation_invalidValue", nameof(ConversationDatasetLookup.ExcludedIds)]),
 					//conversationIds must be null or not empty
 					this.Spec()
 						.Must(() => !item.ConversationIds.IsNotNullButEmpty())
 						.FailOn(nameof(ConversationDatasetLookup.ConversationIds)).FailWith(this._localizer["validation_setButEmpty", nameof(ConversationDatasetLookup.ConversationIds)]),
+					//conversationIds must not contain an empty id
+					this.Spec()
+						.If(() => item.ConversationIds != null)
+						.Must(() => item.ConversationIds.All(x => x != Guid.Empty))
+						.FailOn(nameof(ConversationDatasetLookup.ConversationIds)).FailWith(this._localizer["validation_invalidValue", nameof(ConversationDatasetLookup.ConversationIds)]),
 					//datasetIds must be null or not empty
 					this.Spec()
 						.Must(() => !item.DatasetIds.IsNotNullButEmpty())
 						.FailOn(nameof(ConversationDatasetLookup.DatasetIds)).FailWith(this._localizer["validation_setButEmpty", nameof(ConversationDatasetLookup.DatasetIds)]),
+					//datasetIds must not contain an empty id
+					this.Spec()
+						.If(() => item.DatasetIds != null)
+						.Must(() => item.DatasetIds.All(x => x != Guid.Empty))
+						.FailOn(nameof(ConversationDatasetLookup.DatasetIds)).FailWith(this._localizer["validation_invalidValue", nameof(ConversationDatasetLookup.DatasetIds)]),
 					//isactive must be null or not empty
 					this.Spec()
 						.Must(() => !item.IsActive.IsNotNullButEmpty())

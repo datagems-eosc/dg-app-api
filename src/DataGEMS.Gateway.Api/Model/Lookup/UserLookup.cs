@@ -54,10 +54,20 @@ namespace DataGEMS.Gateway.Api.Model.Lookup
 					this.Spec()
 						.Must(() => !item.Ids.IsNotNullButEmpty())
 						.FailOn(nameof(UserLookup.Ids)).FailWith(this._localizer["validation_setButEmpty", nameof(UserLookup.Ids)]),
+					//ids must not contain an empty id
+					this.Spec()
+						.If(() => item.Ids != null)
+						.Must(() => item.Ids.All(x => x != Guid.Empty))
+						.FailOn(nameof(UserLookup.Ids)).FailWith(this._localizer["validation_invalidValue", nameof(UserLookup.Ids)]),
 					//excludedIds must be null or not empty
 					this.Spec()
 						.Must(() => !item.ExcludedIds.IsNotNullButEmpty())
 						.FailOn(nameof(UserLookup.ExcludedIds)).FailWith(this._localizer["validation_setButEmpty", nameof(UserLookup.ExcludedIds)]),
+					//excludedIds must not contain an empty id
+					this.Spec()
+						.If(() => item.ExcludedIds != null)
+						.Must(() => item.ExcludedIds.All(x => x != Guid.Empty))
+						.FailOn(nameof(UserLookup.ExcludedIds)).FailWith(this._localizer["validation_invalidValue", nameof(UserLookup.ExcludedIds)]),
 					//datasetIds must be null or not empty
 					this.Spec()
 						.Must(() => !item.IdpSubjectIds.IsNotNullButEmpty())

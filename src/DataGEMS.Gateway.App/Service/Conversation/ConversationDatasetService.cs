@@ -113,7 +113,7 @@ namespace DataGEMS.Gateway.App.Service.Conversation
 			List<Data.ConversationDataset> persistedData = new List<Data.ConversationDataset>();
 			foreach (Model.ConversationDatasetPersist model in models)
 			{
-				Boolean isUpdate = model.Id.HasValue && model.Id.Value != Guid.Empty;
+				Boolean isUpdate = model.Id.HasValue;
 
 				Data.ConversationDataset data = null;
 				if (isUpdate)
